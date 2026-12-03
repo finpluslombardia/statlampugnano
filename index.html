@@ -4916,7 +4916,29 @@ function collabCoverPage(doc, c) {
     const kv = (pairs) => { const cw = (W - 2 * M) / 2; for (let i = 0; i < pairs.length; i += 2) { pairs.slice(i, i + 2).forEach(([l, v], j) => { if (!l) return; const x = M + j * cw; doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139); doc.text(l.toUpperCase(), x, y); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(v ? 15 : 148, v ? 23 : 163, v ? 42 : 184); doc.text(doc.splitTextToSize(v || '-', cw - 4)[0], x, y + 6); }); y += 15; } };
     sec('Dati del collaboratore');
     const mans = [c.mansione, c.mansione2, c.mansione3].filter(Boolean).map(clean).join(', ');
-    kv([['Luogo di nascita', clean(c.natoA)], ['Data di nascita', dm(c.dataNascita)], ['Codice fiscale', clean(c.cf).toUpperCase()], ['Telefono', clean(c.cellulare)], ['Mail', clean(c.mail)], ['Mansione', mans]]);
+    {   // blocco dati: scheda chiara, 3 colonne, testi lunghi ridotti per stare nella cella
+        const phone = ((t) => { const d = t.replace(/[^\d+]/g, ''); return /^3\d{9}$/.test(d) ? d.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') : t; })(clean(c.cellulare));
+        const rowsD = [
+            [['Luogo di nascita', clean(c.natoA), 62], ['Data di nascita', dm(c.dataNascita), 52], ['Codice fiscale', clean(c.cf).toUpperCase(), 64]],
+            [['Telefono', phone, 62], ['Mail', clean(c.mail), 116]],
+            [['Mansione', mans, 178]]];
+        const h = rowsD.length * 15 + 2;
+        doc.setFillColor(248, 250, 252); doc.setDrawColor(226, 232, 240); doc.setLineWidth(.3); doc.roundedRect(M, y - 5, W - 2 * M, h, 2, 2, 'FD');
+        let yy = y;
+        rowsD.forEach((row, ri) => {
+            let x = M + 4;
+            row.forEach(([l, v, w]) => {
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 116, 139); doc.text(l.toUpperCase(), x, yy);
+                doc.setFont('helvetica', 'bold'); let fs = 11.5; doc.setFontSize(fs); const mw = w - 8;
+                while (fs > 7.5 && doc.getTextWidth(v || '-') > mw) { fs -= .5; doc.setFontSize(fs); }
+                doc.setTextColor(v ? 15 : 148, v ? 23 : 163, v ? 42 : 184); doc.text(v || '-', x, yy + 5.6);
+                x += w;
+            });
+            if (ri < rowsD.length - 1) { doc.setDrawColor(226, 232, 240); doc.line(M + 4, yy + 8.6, W - M - 4, yy + 8.6); }
+            yy += 15;
+        });
+        y = yy - 15 + 15 + 3;
+    }
     y += 2; sec('Brevetti e certificati');
     const rows = [
         ['Brevetto salvamento', clean(c.brevSalv), clean(c.nBrevSalv), c.scadBrevSalv],
