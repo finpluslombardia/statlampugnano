@@ -1947,6 +1947,9 @@
                     <div class="ex-hint">Scarica in Excel tutti i collaboratori della stagione selezionata, scegliendo quali dati includere (puoi modificarlo e ricaricarlo).</div>
                     <div id="collab-exp-sel" class="exp-sel"></div>
                     <button class="btn btn-primary" style="margin-top:10px" onclick="collabExport()">⬇️ Scarica Excel</button>
+                    <h4 style="margin:22px 0 6px">📁 Copertine per i documenti cartacei</h4>
+                    <div class="ex-hint">Una pagina A4 per collaboratore da mettere sulla cartella dei documenti: nome, nascita, telefono, mail, brevetti e certificati con caselle da spuntare (senza scadenze, così non va ristampata). Niente codice fiscale, IBAN o indirizzo. La singola copertina si scarica anche dalla scheda del collaboratore (📁).</div>
+                    <button class="btn btn-primary" style="margin-top:8px" onclick="collabCoversAll()">⬇️ Copertine di tutta la stagione (PDF)</button>
                     <h4 style="margin:22px 0 6px">📝 Raccogli i dati dai collaboratori</h4>
                     <div class="ex-hint">Un modulo A4 vuoto da stampare e far compilare, oppure l'elenco dei dati richiesti da mandare per messaggio. Il modulo non include i dati del contratto, che compili tu.</div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px"><button class="btn btn-primary" onclick="collabBlankPdf()">⬇️ Modulo A4 vuoto (PDF)</button><button class="btn" style="border:1px solid rgba(0,0,0,.15)" onclick="collabListCopy()">📋 Copia elenco dati</button><button class="btn" style="border:1px solid rgba(0,0,0,.15)" onclick="collabListWa()">💬 Condividi su WhatsApp</button></div>
@@ -4770,7 +4773,8 @@ function collabContactBtns(c, mode) {
     const ml = mail ? `<a href="mailto:${collabEsc(mail)}" title="Scrivi una mail a ${collabEsc(mail)}" class="btn btn-icon" style="${st} background:#eff6ff; color:#1d4ed8">✉️</a>` : `<span title="Mail mancante" class="btn btn-icon" style="${st} background:#f1f5f9; opacity:.4">✉️</span>`;
     const pdf = `<button onclick="collabPdf('${c.id}')" title="Scarica la scheda in PDF (A4)" class="btn btn-icon" style="${st} background:#fef2f2; color:#b91c1c; cursor:pointer; font-size:.7rem; font-weight:800">PDF</button>`;
     const ed = `<button onclick="collabEdit('${c.id}')" title="Modifica" class="btn btn-icon" style="${st} background:#eef2ff; color:var(--primary); cursor:pointer">✏️</button>`;
-    return wa + ml + (mode === 'row' ? ed : pdf);
+    const cov = `<button onclick="collabCover('${c.id}')" title="Copertina per la cartella dei documenti (senza dati sensibili)" class="btn btn-icon" style="${st} background:#f5f3ff; color:#6d28d9; cursor:pointer; font-size:.95rem">📁</button>`;
+    return wa + ml + (mode === 'row' ? ed : cov + pdf);
 }
 // ---- Scadenze + messaggi pre-impostati ----
 const COLLAB_TPL_DEF = {
@@ -4896,6 +4900,65 @@ window.collabPdf = (id) => {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
     doc.text(`Generato il ${collabDM(fmtDateISO(new Date()))} - Documento riservato: contiene dati personali`, M, 291);
     doc.save(`Scheda_${clean(c.cognome).replace(/\W+/g, '')}_${clean(c.nome).replace(/\W+/g, '')}_${(c.stagione || collabSeason).replace('/', '-')}.pdf`);
+};
+// ---- Copertina PDF per la cartella dei documenti cartacei (senza dati sensibili) ----
+function collabCoverPage(doc, c) {
+    const W = 210, M = 16, clean = (t) => String(t == null ? '' : t).replace(/[–—]/g, '-').replace(/[^\x20-\x7E\xA0-\xFF]/g, '').trim();
+    const dm = (v) => (collabIsoOk(v) ? v.split('-').reverse().join('/') : clean(v));
+    const today = new Date(fmtDateISO(new Date()) + 'T12:00:00');
+    const st = (v) => { if (!collabIsoOk(v)) return null; const d = Math.round((new Date(v + 'T12:00:00') - today) / 86400000); return d < 0 ? ['scaduto', [220, 38, 38]] : d <= 60 ? ['in scadenza', [234, 88, 12]] : ['valido', [22, 163, 74]]; };
+    // intestazione
+    doc.setFillColor(30, 41, 59); doc.rect(0, 0, W, 34, 'F');
+    doc.setTextColor(203, 213, 225); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(clean(`CF Lampugnano  |  Raccolta documenti  |  Stagione ${c.stagione || collabSeason}`), M, 11);
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.text(clean(`${(c.cognome || '').toUpperCase()} ${c.nome || ''}`), M, 25);
+    let y = 46;
+    const sec = (t) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(37, 99, 235); doc.text(t.toUpperCase(), M, y); doc.setDrawColor(203, 213, 225); doc.setLineWidth(.3); doc.line(M, y + 2, W - M, y + 2); y += 9; };
+    const kv = (pairs) => { const cw = (W - 2 * M) / 2; for (let i = 0; i < pairs.length; i += 2) { pairs.slice(i, i + 2).forEach(([l, v], j) => { if (!l) return; const x = M + j * cw; doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139); doc.text(l.toUpperCase(), x, y); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(v ? 15 : 148, v ? 23 : 163, v ? 42 : 184); doc.text(doc.splitTextToSize(v || '-', cw - 4)[0], x, y + 6); }); y += 15; } };
+    sec('Dati del collaboratore');
+    const mans = [c.mansione, c.mansione2, c.mansione3].filter(Boolean).map(clean).join(', ');
+    kv([['Luogo di nascita', clean(c.natoA)], ['Data di nascita', dm(c.dataNascita)], ['Telefono', clean(c.cellulare)], ['Mail', clean(c.mail)], ['Mansione', mans]]);
+    y += 2; sec('Brevetti e certificati');
+    const rows = [
+        ['Brevetto salvamento', clean(c.brevSalv), clean(c.nBrevSalv), c.scadBrevSalv],
+        ['Brevetto SIT', clean(c.brevSit), clean(c.nBrevSit), c.scadBrevSit],
+        ['BLSD', clean(c.brevBlsd), '', c.scadBlsd],
+        ['Certificato medico', clean(c.certMedico), '', c.scadCM],
+        ['Formazione generale', '', '', c.formGenerale],
+        ['Formazione specifica', '', '', c.formSpecifica],
+        ['Formazione antincendio', '', '', c.formAntincendio],
+        ['Formazione primo soccorso', '', '', c.formPrimoSoccorso]];
+    const X = [M, M + 62, M + 114, M + 158], hdr = ['Documento', 'Tipo / stato', 'Numero', 'Copia ric.'];
+    doc.setFillColor(241, 245, 249); doc.rect(M, y - 5, W - 2 * M, 8, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(71, 85, 105); hdr.forEach((h, i) => doc.text(h.toUpperCase(), X[i] + 2, y));
+    y += 8;
+    rows.forEach(([lab, tipo, num], i) => {
+        if (i % 2) { doc.setFillColor(248, 250, 252); doc.rect(M, y - 5.5, W - 2 * M, 10, 'F'); }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 23, 42); doc.text(lab, X[0] + 2, y);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(51, 65, 85);
+        doc.text(doc.splitTextToSize(tipo || '-', 48)[0], X[1] + 2, y); doc.text(doc.splitTextToSize(num || '-', 40)[0], X[2] + 2, y);
+        doc.setDrawColor(148, 163, 184); doc.setLineWidth(.35); doc.rect(X[3] + 6, y - 3.8, 4.6, 4.6);
+        y += 10;
+    });
+    y += 6; sec('Altri documenti consegnati');
+    ['Documento d\'identità', 'Casellario giudiziale', 'Contratto firmato', 'Privacy / consensi firmati'].forEach(t => { doc.setDrawColor(148, 163, 184); doc.rect(M, y - 3.8, 4.6, 4.6); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(15, 23, 42); doc.text(t, M + 8, y); y += 8; });
+    y += 4; sec('Note');
+    doc.setDrawColor(226, 232, 240); for (let i = 0; i < 4 && y < 280; i++) { doc.line(M, y + 2, W - M, y + 2); y += 9; }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+    doc.text(clean(`Copertina generata il ${dm(fmtDateISO(new Date()))}`), M, 290);
+}
+window.collabCover = (id) => {
+    const c = dataCollab.find(x => x.id === id); if (!c) return;
+    const J = window.jspdf && window.jspdf.jsPDF; if (!J) return showToast('Libreria PDF non caricata: controlla la connessione e ricarica la pagina', 'error');
+    const doc = new J({ unit: 'mm', format: 'a4' }); collabCoverPage(doc, c);
+    const n = (t) => String(t || '').normalize('NFD').replace(/[^\w]+/g, '');
+    doc.save(`Copertina_${n(c.cognome)}_${n(c.nome)}_${(c.stagione || collabSeason).replace('/', '-')}.pdf`);
+};
+window.collabCoversAll = () => {
+    const L = collabOfSeason().sort((a, b) => (a.cognome || '').localeCompare(b.cognome || '', 'it') || (a.nome || '').localeCompare(b.nome || '', 'it'));
+    if (!L.length) return showToast('Nessun collaboratore in questa stagione', 'error');
+    const J = window.jspdf && window.jspdf.jsPDF; if (!J) return showToast('Libreria PDF non caricata: controlla la connessione e ricarica la pagina', 'error');
+    const doc = new J({ unit: 'mm', format: 'a4' }); L.forEach((c, i) => { if (i) doc.addPage(); collabCoverPage(doc, c); });
+    doc.save(`Copertine_collaboratori_${collabSeason.replace('/', '-')}.pdf`);
 };
 // ---- Modulo vuoto A4 + elenco dati richiesti ----
 const COLLAB_FORM_SKIP = ['certMedico'];
