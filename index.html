@@ -1948,7 +1948,7 @@
                     <div id="collab-exp-sel" class="exp-sel"></div>
                     <button class="btn btn-primary" style="margin-top:10px" onclick="collabExport()">⬇️ Scarica Excel</button>
                     <h4 style="margin:22px 0 6px">📁 Copertine per i documenti cartacei</h4>
-                    <div class="ex-hint">Una pagina A4 per collaboratore da mettere sulla cartella dei documenti: nome, nascita, telefono, mail, brevetti e certificati con caselle da spuntare (senza scadenze, così non va ristampata). Niente codice fiscale, IBAN o indirizzo. La singola copertina si scarica anche dalla scheda del collaboratore (📁).</div>
+                    <div class="ex-hint">Una pagina A4 per collaboratore da mettere sulla cartella dei documenti: nome, nascita, codice fiscale, telefono, mail, brevetti e certificati (solo numero, senza stati né scadenze) con caselle da spuntare (senza scadenze, così non va ristampata). Niente IBAN o indirizzo. La singola copertina si scarica anche dalla scheda del collaboratore (📁).</div>
                     <button class="btn btn-primary" style="margin-top:8px" onclick="collabCoversAll()">⬇️ Copertine di tutta la stagione (PDF)</button>
                     <h4 style="margin:22px 0 6px">📝 Raccogli i dati dai collaboratori</h4>
                     <div class="ex-hint">Un modulo A4 vuoto da stampare e far compilare, oppure l'elenco dei dati richiesti da mandare per messaggio. Il modulo non include i dati del contratto, che compili tu.</div>
@@ -4916,7 +4916,7 @@ function collabCoverPage(doc, c) {
     const kv = (pairs) => { const cw = (W - 2 * M) / 2; for (let i = 0; i < pairs.length; i += 2) { pairs.slice(i, i + 2).forEach(([l, v], j) => { if (!l) return; const x = M + j * cw; doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139); doc.text(l.toUpperCase(), x, y); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(v ? 15 : 148, v ? 23 : 163, v ? 42 : 184); doc.text(doc.splitTextToSize(v || '-', cw - 4)[0], x, y + 6); }); y += 15; } };
     sec('Dati del collaboratore');
     const mans = [c.mansione, c.mansione2, c.mansione3].filter(Boolean).map(clean).join(', ');
-    kv([['Luogo di nascita', clean(c.natoA)], ['Data di nascita', dm(c.dataNascita)], ['Telefono', clean(c.cellulare)], ['Mail', clean(c.mail)], ['Mansione', mans]]);
+    kv([['Luogo di nascita', clean(c.natoA)], ['Data di nascita', dm(c.dataNascita)], ['Codice fiscale', clean(c.cf).toUpperCase()], ['Telefono', clean(c.cellulare)], ['Mail', clean(c.mail)], ['Mansione', mans]]);
     y += 2; sec('Brevetti e certificati');
     const rows = [
         ['Brevetto salvamento', clean(c.brevSalv), clean(c.nBrevSalv), c.scadBrevSalv],
@@ -4927,7 +4927,7 @@ function collabCoverPage(doc, c) {
         ['Formazione specifica', '', '', c.formSpecifica],
         ['Formazione antincendio', '', '', c.formAntincendio],
         ['Formazione primo soccorso', '', '', c.formPrimoSoccorso]];
-    const X = [M, M + 62, M + 114, M + 158], hdr = ['Documento', 'Tipo / stato', 'Numero', 'Copia ric.'];
+    const X = [M, M + 100, M + 158], hdr = ['Documento', 'Numero', 'Copia ric.'];
     doc.setFillColor(241, 245, 249); doc.rect(M, y - 5, W - 2 * M, 8, 'F');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(71, 85, 105); hdr.forEach((h, i) => doc.text(h.toUpperCase(), X[i] + 2, y));
     y += 8;
@@ -4935,8 +4935,8 @@ function collabCoverPage(doc, c) {
         if (i % 2) { doc.setFillColor(248, 250, 252); doc.rect(M, y - 5.5, W - 2 * M, 10, 'F'); }
         doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 23, 42); doc.text(lab, X[0] + 2, y);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(51, 65, 85);
-        doc.text(doc.splitTextToSize(tipo || '-', 48)[0], X[1] + 2, y); doc.text(doc.splitTextToSize(num || '-', 40)[0], X[2] + 2, y);
-        doc.setDrawColor(148, 163, 184); doc.setLineWidth(.35); doc.rect(X[3] + 6, y - 3.8, 4.6, 4.6);
+        doc.text(doc.splitTextToSize(num || '-', 50)[0], X[1] + 2, y);
+        doc.setDrawColor(148, 163, 184); doc.setLineWidth(.35); doc.rect(X[2] + 6, y - 3.8, 4.6, 4.6);
         y += 10;
     });
     y += 6; sec('Altri documenti consegnati');
