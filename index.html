@@ -525,6 +525,10 @@
     .imp-seg button.on { background:#fff; color:#1d4ed8; box-shadow:0 2px 8px rgba(30,41,59,.15); }
     #module-collab.imp-mec .imp-seg button.on { color:#0f766e; }
     #module-collab.imp-mec #collab-title-imp { color:#0f766e; }
+
+    .collab-hdr { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; }
+    .collab-hdr > div:last-child { justify-self:end; }
+    @media (max-width:760px) { .collab-hdr { grid-template-columns:1fr; } .collab-hdr .imp-seg { justify-self:start; } .collab-hdr > div:last-child { justify-self:start; } }
 </style>
 </head>
 <body>
@@ -1900,9 +1904,9 @@
 <!-- ============ MODULO: COLLABORATORI (solo cflampugnano@gmail.com) ============ -->
 <div id="module-collab" class="module-container hidden" style="display:flex; flex-direction:column; height:100%">
     <div class="control-bar collab-box" style="padding:16px 20px">
-        <div class="cb-header" style="margin:0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
+        <div class="cb-header collab-hdr" style="margin:0">
             <span class="cb-title cb-title-lg">👥 Collaboratori<span id="collab-title-imp"></span></span>
-            <div class="imp-seg"><button type="button" id="collab-imp-p" class="on" onclick="collabSetImp('')">Piscina</button><button type="button" id="collab-imp-m" onclick="collabSetImp('mecenate')">Mecenate</button></div>
+            <div class="imp-seg"><button type="button" id="collab-imp-p" class="on" onclick="collabSetImp('')">Lampugnano</button><button type="button" id="collab-imp-m" onclick="collabSetImp('mecenate')">Mecenate</button></div>
             <div style="display:flex; align-items:center; gap:10px"><span style="font-size:.8rem; font-weight:700; color:#64748b">Stagione sportiva</span><select id="collab-season" class="filter-select" style="font-weight:800" onchange="collabSetSeason(this.value)"></select></div>
         </div>
     </div>
