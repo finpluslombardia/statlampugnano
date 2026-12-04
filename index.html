@@ -519,6 +519,12 @@
     .gs-foot { display: flex; gap: 16px; flex-wrap: wrap; padding: 9px 20px; border-top: 1px solid rgba(100,116,139,.14); font-size: .72rem; color: #94a3b8; }
     @media (max-width: 1600px) { .gs-btn span, .gs-btn kbd { display: none; } .gs-btn { width: 34px; padding: 0 !important; justify-content: center; } }
     @media (max-width: 700px) { #gs-overlay { padding-top: 6vh; } .gs-foot { display: none; } }
+
+    .imp-seg { display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:rgba(255,255,255,.55); border:1px solid rgba(100,116,139,.25); backdrop-filter:blur(14px); }
+    .imp-seg button { border:0; background:transparent; padding:7px 16px; border-radius:999px; font-weight:800; font-size:.85rem; color:#64748b; cursor:pointer; font-family:inherit; }
+    .imp-seg button.on { background:#fff; color:#1d4ed8; box-shadow:0 2px 8px rgba(30,41,59,.15); }
+    #module-collab.imp-mec .imp-seg button.on { color:#0f766e; }
+    #module-collab.imp-mec #collab-title-imp { color:#0f766e; }
 </style>
 </head>
 <body>
@@ -1895,7 +1901,8 @@
 <div id="module-collab" class="module-container hidden" style="display:flex; flex-direction:column; height:100%">
     <div class="control-bar collab-box" style="padding:16px 20px">
         <div class="cb-header" style="margin:0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
-            <span class="cb-title cb-title-lg">👥 Collaboratori</span>
+            <span class="cb-title cb-title-lg">👥 Collaboratori<span id="collab-title-imp"></span></span>
+            <div class="imp-seg"><button type="button" id="collab-imp-p" class="on" onclick="collabSetImp('')">Piscina</button><button type="button" id="collab-imp-m" onclick="collabSetImp('mecenate')">Mecenate</button></div>
             <div style="display:flex; align-items:center; gap:10px"><span style="font-size:.8rem; font-weight:700; color:#64748b">Stagione sportiva</span><select id="collab-season" class="filter-select" style="font-weight:800" onchange="collabSetSeason(this.value)"></select></div>
         </div>
     </div>
@@ -2375,10 +2382,10 @@ function startListening() {
             if(!document.getElementById('module-incassi').classList.contains('hidden')) debouncedRefresh();
         }, errHandler);
 
-        if (exportAllowed) onSnapshot(collection(db, "collaboratori"), (snap) => {
-            dataCollab = snap.docs.map(d => { const o = { id: d.id, ...d.data() }; ['mansione', 'mansione2', 'mansione3'].forEach(k => { if (o[k]) o[k] = collabMansCanon(o[k]); }); if (o.tipoContratto) o.tipoContratto = collabContrCanon(o.tipoContratto); o.certMedico = collabCMState(o.certMedico, collabNormDate(o.scadCM)); if (o.brevBlsd || o.scadBlsd) o.brevBlsd = collabBlsdState(o.brevBlsd, collabNormDate(o.scadBlsd)); COLLAB_FORM_KEYS.concat(['inizioContratto','fineContratto']).forEach(k => { if (o[k] && !collabIsoOk(o[k])) { const n = collabNormDate(o[k]); if (collabIsoOk(n)) o[k] = n; } }); return o; });
+        if (exportAllowed) [["collaboratori", "P"], ["collaboratori_mecenate", "M"]].forEach(([cn, ck]) => onSnapshot(collection(db, cn), (snap) => {
+            const arr = snap.docs.map(d => { const o = { id: d.id, ...d.data() }; ['mansione', 'mansione2', 'mansione3'].forEach(k => { if (o[k]) o[k] = collabMansCanon(o[k]); }); if (o.tipoContratto) o.tipoContratto = collabContrCanon(o.tipoContratto); o.certMedico = collabCMState(o.certMedico, collabNormDate(o.scadCM)); if (o.brevBlsd || o.scadBlsd) o.brevBlsd = collabBlsdState(o.brevBlsd, collabNormDate(o.scadBlsd)); COLLAB_FORM_KEYS.concat(['inizioContratto','fineContratto']).forEach(k => { if (o[k] && !collabIsoOk(o[k])) { const n = collabNormDate(o[k]); if (collabIsoOk(n)) o[k] = n; } }); return o; }); if (ck === "P") dataCollabP = arr; else dataCollabM = arr; collabSyncData();
             try { collabBadge(); if (!document.getElementById('module-collab').classList.contains('hidden')) collabRender(); } catch (e) { console.warn('collab', e); }
-        }, (e) => { console.warn('collaboratori non leggibili (regole Firestore da aggiornare?)', e); showToast('Collaboratori: pubblica le regole Firestore aggiornate', 'error'); });
+        }, (e) => { console.warn(cn + ' non leggibile (regole Firestore da aggiornare?)', e); showToast('Collaboratori' + (ck === 'M' ? ' Mecenate' : '') + ': pubblica le regole Firestore aggiornate', 'error'); }));
 
         onSnapshot(collection(db, "obiettivi"), (snap) => {
             dataObiettivi = {}; snap.docs.forEach(d => { dataObiettivi[d.id] = d.data(); }); goalsPermErr = false;
@@ -2886,9 +2893,9 @@ function gsBuildIndex() {
         R.push({ g: 'Vai a', ic, t: lab, s: 'Apri la sezione', hay: gsNorm(lab), go: () => switchModule(m) });
         subs.forEach(([k, l]) => R.push({ g: 'Vai a', ic, t: lab + ' · ' + l, s: 'Apri la schermata', hay: gsNorm(lab + ' ' + l), go: () => { switchModule(m); if (m === 'collab') collabTab(k); else fn()(k); } }));
     });
-    if (typeof exportAllowed !== 'undefined' && exportAllowed && gsNavOk('collab')) (dataCollab || []).forEach(c => {
+    if (typeof exportAllowed !== 'undefined' && exportAllowed && gsNavOk('collab')) (dataCollabP.concat(dataCollabM)).forEach(c => {
         const mans = [c.mansione, c.mansione2, c.mansione3].filter(Boolean).join(' · ');
-        R.push({ g: 'Collaboratori', ic: '👥', t: `${c.cognome || ''} ${c.nome || ''}`.trim(), s: [mans, c.stagione ? 'stagione ' + c.stagione : ''].filter(Boolean).join(' · '), hay: gsNorm([c.cognome, c.nome, c.nome + ' ' + c.cognome, c.cf, mans, c.mail, c.cellulare, c.comune, c.via].join(' ')), go: () => { switchModule('collab'); collabTab('list'); collabView(c.id); } });
+        R.push({ g: 'Collaboratori', ic: '👥', t: `${c.cognome || ''} ${c.nome || ''}`.trim(), s: [dataCollabM.includes(c) ? 'Mecenate' : '', mans, c.stagione ? 'stagione ' + c.stagione : ''].filter(Boolean).join(' · '), hay: gsNorm([c.cognome, c.nome, c.nome + ' ' + c.cognome, c.cf, mans, c.mail, c.cellulare, c.comune, c.via].join(' ')), go: () => { collabSetImp(dataCollabM.includes(c) ? 'mecenate' : ''); switchModule('collab'); collabTab('list'); collabView(c.id); } });
     });
     if (gsNavOk('note')) (dataNote || []).forEach(n => R.push({ g: 'Note', ic: '📝', t: String(n.testo || '').replace(/\s+/g, ' ').slice(0, 90), s: [n.destinatario, n.operatore, n.date].filter(Boolean).join(' · '), hay: gsNorm([n.testo, n.destinatario, n.operatore, gsDateHay((n.date || '').split('-').reverse().join('-').length === 10 && /^\d{4}/.test(n.date) ? n.date : (n.date || '').split('-').reverse().join('-'))].join(' ')), go: () => { switchModule('note'); openNotaGrande(null, n.id); } }));
     if (gsNavOk('incassi')) (dataIncassi || []).forEach(d => { if (!d.date) return; R.push({ g: 'Incassi', ic: '💰', t: gsDM(d.date) + (d.incasso_totale != null ? ' · ' + fmtEUR(d.incasso_totale) : ''), s: d.note || 'Giornata di incasso', hay: gsNorm(gsDateHay(d.date) + ' ' + (d.note || '') + ' incasso incassi'), date: d.date, go: () => { switchModule('incassi'); switchSubViewIncassi('archive'); gsSetDates('inc-arch-date-start', 'inc-arch-date-end', d.date); renderIncassiArchive(true); } }); });
@@ -3275,7 +3282,7 @@ window.aiSummary = () => {
         U_RES.forEach(([r, lab, u]) => { const a = days.filter(d => d.date.startsWith(mk) && d.date <= upTo && d[r] != null), b = days.filter(d => d.date.startsWith(py) && d.date <= cutPy && d[r] != null); if (!a.length) return; const s = a.reduce((x, d) => x + d[r], 0), sb = b.reduce((x, d) => x + d[r], 0); const ma = s / a.length, mb = b.length ? sb / b.length : null; parts.push(`${lab.slice(2).trim().toLowerCase()} ${aiN(ma, 1)} ${u}/giorno${mb ? ` (${aiPct(ma / mb - 1)})` : ''}`); });
         if (parts.length) P.push(`Utenze (media giornaliera, confronto con un anno fa): ${parts.join(', ')}.`); } catch (e) {}
     // collaboratori
-    if (typeof exportAllowed !== 'undefined' && exportAllowed) { try { const al = collabAlerts(dataCollab.filter(d => d.stagione === getSeasonLabel(getSeasonStartYear(today)))); const sc = al.filter(a => a.days < 0).length, s30 = al.filter(a => a.days >= 0 && a.days <= 30).length; if (al.length) P.push(`Collaboratori: ${sc} documenti scaduti o mancanti, ${s30} in scadenza entro 30 giorni.`); } catch (e) {} }
+    if (typeof exportAllowed !== 'undefined' && exportAllowed) { try { const al = collabAlerts(dataCollabP.concat(dataCollabM).filter(d => d.stagione === getSeasonLabel(getSeasonStartYear(today)))); const sc = al.filter(a => a.days < 0).length, s30 = al.filter(a => a.days >= 0 && a.days <= 30).length; if (al.length) P.push(`Collaboratori: ${sc} documenti scaduti o mancanti, ${s30} in scadenza entro 30 giorni.`); } catch (e) {} }
     if (P.length === 1) P.push('Nessun dato registrato per questo mese.');
     out.value = P.join('\n\n');
 };
@@ -4644,7 +4651,7 @@ window.renderIncassi = () => {
 
 
 // ============ COLLABORATORI ============
-let dataCollab = [], collabSeason = null, collabPending = null, collabEditId = null;
+let dataCollab = [], dataCollabP = [], dataCollabM = [], collabImp = (() => { try { return localStorage.getItem('collabImp') === 'mecenate' ? 'mecenate' : ''; } catch (e) { return ''; } })(), collabSeason = null, collabPending = null, collabEditId = null;
 const COLLAB_FIELDS = [
     // [chiave, etichetta, tipo, gruppo]
     ['cognome','Cognome','text','Anagrafica'],['nome','Nome','text','Anagrafica'],['sesso','Sesso','sex','Anagrafica'],['cf','Codice Fiscale','cf','Anagrafica'],['natoA','Nato a','text','Anagrafica'],['dataNascita','Data di nascita','date','Anagrafica'],
@@ -4726,12 +4733,17 @@ const collabSeasons = () => {
     const set = new Set(dataCollab.map(d => d.stagione).filter(Boolean)); set.add(getSeasonLabel(cur)); set.add(getSeasonLabel(cur + 1));
     return [...set].sort().reverse();
 };
+const collabSyncData = () => { dataCollab = collabImp === 'mecenate' ? dataCollabM : dataCollabP; };
+const collabCol = () => collabImp === 'mecenate' ? 'collaboratori_mecenate' : 'collaboratori';
+const collabImpName = () => collabImp === 'mecenate' ? 'Mecenate' : '';
+const collabImpUI = () => { const m = collabImp === 'mecenate'; const p = document.getElementById('collab-imp-p'), q = document.getElementById('collab-imp-m'); if (p) p.classList.toggle('on', !m); if (q) q.classList.toggle('on', m); const mod = document.getElementById('module-collab'); if (mod) mod.classList.toggle('imp-mec', m); const t = document.getElementById('collab-title-imp'); if (t) t.textContent = m ? ' · Mecenate' : ''; };
+window.collabSetImp = (v) => { collabImp = v === 'mecenate' ? 'mecenate' : ''; try { localStorage.setItem('collabImp', collabImp); } catch (e) {} collabSyncData(); collabPending = null; collabEditId = null; collabImpUI(); collabRender(); };
 const collabOfSeason = () => dataCollab.filter(d => d.stagione === collabSeason);
 const collabKey = (r) => (String(r.cf || '').length >= 11 ? r.cf : collabNorm((r.cognome || '') + (r.nome || '')));
 const collabDocId = (st, r) => st.replace('/', '-') + '_' + collabKey(r);
 function collabBadge() {
     const b = document.getElementById('collab-badge'); if (!b) return;
-    const n = collabAlerts(dataCollab.filter(d => d.stagione === getSeasonLabel(getSeasonStartYear(fmtDateISO(new Date()))))).filter(a => a.days <= 30).length;
+    const n = collabAlerts(dataCollabP.concat(dataCollabM).filter(d => d.stagione === getSeasonLabel(getSeasonStartYear(fmtDateISO(new Date()))))).filter(a => a.days <= 30).length;
     b.innerText = n; b.classList.toggle('hidden', !n);
 }
 function collabAlerts(list) {
@@ -4751,6 +4763,7 @@ window.collabTab = (t) => {
     collabRender();
 };
 window.collabRender = () => {
+    collabImpUI();
     const sel = document.getElementById('collab-season'); if (!sel) return;
     const ss = collabSeasons(); if (!collabSeason || !ss.includes(collabSeason)) collabSeason = getSeasonLabel(getSeasonStartYear(fmtDateISO(new Date())));
     sel.innerHTML = ss.map(x => `<option value="${x}" ${x === collabSeason ? 'selected' : ''}>${x}</option>`).join('');
@@ -4866,7 +4879,7 @@ window.collabPdf = (id) => {
     doc.setFillColor(30, 41, 59); doc.rect(0, 0, W, 26, 'F');
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text(clean(`${c.cognome || ''} ${c.nome || ''}`.trim()), M, 12);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(203, 213, 225);
-    doc.text(clean(`Scheda collaboratore - Stagione sportiva ${c.stagione || collabSeason}${c.cf ? '  |  CF ' + c.cf : ''}`), M, 19);
+    doc.text(clean(`Scheda collaboratore${collabImp ? ' ' + collabImpName() : ''} - Stagione sportiva ${c.stagione || collabSeason}${c.cf ? '  |  CF ' + c.cf : ''}`), M, 19);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(255, 255, 255); doc.text('CF Lampugnano', W - M, 12, { align: 'right' });
     let y = 31;
     const groups = collabGroups();
@@ -4909,7 +4922,7 @@ function collabCoverPage(doc, c) {
     const st = (v) => { if (!collabIsoOk(v)) return null; const d = Math.round((new Date(v + 'T12:00:00') - today) / 86400000); return d < 0 ? ['scaduto', [220, 38, 38]] : d <= 60 ? ['in scadenza', [234, 88, 12]] : ['valido', [22, 163, 74]]; };
     // intestazione
     doc.setFillColor(30, 41, 59); doc.rect(0, 0, W, 34, 'F');
-    doc.setTextColor(203, 213, 225); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(clean(`CF Lampugnano  |  Raccolta documenti  |  Stagione ${c.stagione || collabSeason}`), M, 11);
+    doc.setTextColor(203, 213, 225); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(clean(`CF Lampugnano${collabImp ? ' - Mecenate' : ''}  |  Raccolta documenti  |  Stagione ${c.stagione || collabSeason}`), M, 11);
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.text(clean(`${(c.cognome || '').toUpperCase()} ${c.nome || ''}`), M, 25);
     let y = 46;
     const sec = (t) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(37, 99, 235); doc.text(t.toUpperCase(), M, y); doc.setDrawColor(203, 213, 225); doc.setLineWidth(.3); doc.line(M, y + 2, W - M, y + 2); y += 9; };
@@ -4980,7 +4993,7 @@ window.collabCoversAll = () => {
     if (!L.length) return showToast('Nessun collaboratore in questa stagione', 'error');
     const J = window.jspdf && window.jspdf.jsPDF; if (!J) return showToast('Libreria PDF non caricata: controlla la connessione e ricarica la pagina', 'error');
     const doc = new J({ unit: 'mm', format: 'a4' }); L.forEach((c, i) => { if (i) doc.addPage(); collabCoverPage(doc, c); });
-    doc.save(`Copertine_collaboratori_${collabSeason.replace('/', '-')}.pdf`);
+    doc.save(`Copertine_collaboratori${collabImp ? '_' + collabImpName() : ''}_${collabSeason.replace('/', '-')}.pdf`);
 };
 // ---- Modulo vuoto A4 + elenco dati richiesti ----
 const COLLAB_FORM_SKIP = ['certMedico'];
@@ -5100,10 +5113,10 @@ window.collabSave = async () => {
     if (!r.cognome || !r.nome) return showToast('Cognome e nome sono obbligatori', 'error');
     const id = collabEditId || collabDocId(collabSeason, r);
     if (!collabEditId && dataCollab.some(d => d.id === id) && !confirm('Esiste già un collaboratore con questo codice fiscale / nome in questa stagione. Sovrascriverlo?')) return;
-    try { await setDoc(doc(db, 'collaboratori', id), { ...r, stagione: collabSeason, updatedAt: new Date().toISOString() }, { merge: true }); document.getElementById('collab-modal').remove(); showToast('Collaboratore salvato'); }
+    try { await setDoc(doc(db, collabCol(), id), { ...r, stagione: collabSeason, updatedAt: new Date().toISOString() }, { merge: true }); document.getElementById('collab-modal').remove(); showToast('Collaboratore salvato'); }
     catch (e) { console.error(e); showToast('Errore nel salvataggio: ' + e.message, 'error'); }
 };
-window.collabDelete = async (id) => { const c = dataCollab.find(x => x.id === id); if (!c || !confirm(`Eliminare ${c.cognome} ${c.nome} dalla stagione ${c.stagione}?`)) return; try { await deleteDoc(doc(db, 'collaboratori', id)); showToast('Eliminato'); } catch (e) { showToast('Errore: ' + e.message, 'error'); } };
+window.collabDelete = async (id) => { const c = dataCollab.find(x => x.id === id); if (!c || !confirm(`Eliminare ${c.cognome} ${c.nome} dalla stagione ${c.stagione}?`)) return; try { await deleteDoc(doc(db, collabCol(), id)); showToast('Eliminato'); } catch (e) { showToast('Errore: ' + e.message, 'error'); } };
 window.collabReadFile = (file) => {
     const box = document.getElementById('collab-preview'); collabPending = null; if (!file) { box.innerHTML = ''; return; }
     const fr = new FileReader();
@@ -5134,7 +5147,7 @@ window.collabReadFile = (file) => {
 window.collabImport = async () => {
     if (!collabPending) return; const { rows, ids } = collabPending, now = new Date().toISOString();
     try {
-        for (let i = 0; i < rows.length; i += 20) await Promise.all(rows.slice(i, i + 20).map((r, j) => setDoc(doc(db, 'collaboratori', ids[i + j]), { ...r, stagione: collabSeason, updatedAt: now }, { merge: true })));
+        for (let i = 0; i < rows.length; i += 20) await Promise.all(rows.slice(i, i + 20).map((r, j) => setDoc(doc(db, collabCol(), ids[i + j]), { ...r, stagione: collabSeason, updatedAt: now }, { merge: true })));
         showToast(`Importati ${rows.length} collaboratori nella stagione ${collabSeason}`); collabPending = null; document.getElementById('collab-preview').innerHTML = ''; document.getElementById('collab-file').value = ''; collabTab('list');
     } catch (e) { console.error(e); showToast('Errore nell\'importazione: ' + e.message + ' (regole Firestore aggiornate?)', 'error'); }
 };
@@ -5143,7 +5156,7 @@ window.collabCopy = async () => {
     const src = dataCollab.filter(d => d.stagione === from), todo = src.filter(c => !dataCollab.some(d => d.id === collabDocId(collabSeason, c)));
     if (!todo.length) return showToast('Niente da copiare: sono già tutti presenti');
     if (!confirm(`Copiare ${todo.length} collaboratori dalla stagione ${from} alla ${collabSeason}?`)) return;
-    try { await Promise.all(todo.map(c => { const { id, ...r } = c; return setDoc(doc(db, 'collaboratori', collabDocId(collabSeason, r)), { ...r, stagione: collabSeason, updatedAt: new Date().toISOString() }); })); showToast(`Copiati ${todo.length} collaboratori`); collabTab('list'); }
+    try { await Promise.all(todo.map(c => { const { id, ...r } = c; return setDoc(doc(db, collabCol(), collabDocId(collabSeason, r)), { ...r, stagione: collabSeason, updatedAt: new Date().toISOString() }); })); showToast(`Copiati ${todo.length} collaboratori`); collabTab('list'); }
     catch (e) { showToast('Errore: ' + e.message, 'error'); }
 };
 const COLLAB_HDR_COL = (k, g) => g === 'Formazione' ? '6B7280' : /^(brevSalv|nBrevSalv|scadBrevSalv)$/.test(k) ? 'A61C1C' : /^(brevSit|nBrevSit|scadBrevSit)$/.test(k) ? '1F4E9C' : /^(brevBlsd|scadBlsd)$/.test(k) ? '7A1F4A' : /^(certMedico|scadCM)$/.test(k) ? 'BF9000' : /^(casellario|cartaIdentita)$/.test(k) ? '7F5A1F' : /^mansione/.test(k) ? '4FB3C8' : '355E3B';
@@ -5180,7 +5193,7 @@ window.collabExport = () => {
     if (!L.length) return showToast('Nessun collaboratore in questa stagione', 'error');
     const sel = collabExpLoad(), fields = COLLAB_FIELDS.filter(f => sel.has(f[0]));
     const ws = XLSX.utils.json_to_sheet(L.map(c => collabSheetRow(c, fields)), { header: fields.map(f => f[1]) }); ws['!cols'] = fields.map(f => ({ wch: Math.max(12, f[1].length + 2) })); collabStyleHeader(ws, fields);
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Collaboratori ' + collabSeason.replace('/', '-')); XLSX.writeFile(wb, `collaboratori_${collabSeason.replace('/', '-')}.xlsx`);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Collaboratori ' + (collabImp ? 'Mecenate ' : '') + collabSeason.replace('/', '-')); XLSX.writeFile(wb, `collaboratori${collabImp ? '_mecenate' : ''}_${collabSeason.replace('/', '-')}.xlsx`);
 };
 collabExpRender();
 window.collabTemplate = () => {
