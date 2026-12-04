@@ -5082,27 +5082,45 @@ window.collabEdit = (id) => {
 };
 // Autocompletamento indirizzo (Photon/OpenStreetMap) per "Via Residenza"
 let collabAddrT = null, collabAddrRes = [], collabAddrSeq = 0;
+const collabAddrMsg = (box, t) => { box.innerHTML = `<div style="cursor:default; color:#64748b">${t}</div>`; };
+const collabAddrFetch = async (url, ms = 7000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } };
+const collabAddrPhoton = async (q) => {
+    const j = await collabAddrFetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=12&lat=45.46&lon=9.19');
+    const out = [];
+    (j.features || []).forEach(ft => { const p = ft.properties || {}; if (p.countrycode && p.countrycode.toUpperCase() !== 'IT') return; const street = p.street || (p.osm_key === 'highway' ? p.name : ''); if (!street) return;
+        const city = p.city || p.town || p.village || p.locality || p.county || '', num = p.housenumber || '';
+        out.push({ label: street + (num ? ' ' + num : ''), street, num, city, postcode: p.postcode || '', sub: [p.postcode, city, p.county && p.county !== city ? p.county : ''].filter(Boolean).join(' · '), lon: ft.geometry?.coordinates?.[0], lat: ft.geometry?.coordinates?.[1] }); });
+    return out;
+};
+const collabAddrNomi = async (q) => {
+    const j = await collabAddrFetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=it&limit=10&accept-language=it&viewbox=8.9,45.65,9.5,45.3&q=' + encodeURIComponent(q));
+    const out = [];
+    (Array.isArray(j) ? j : []).forEach(x => { const ad = x.address || {}; const street = ad.road || ad.pedestrian || ad.footway || ''; if (!street) return;
+        const city = ad.city || ad.town || ad.village || ad.municipality || '', num = ad.house_number || '', prov = (ad['ISO3166-2-lvl6'] || '').replace(/^IT-/, '');
+        out.push({ label: street + (num ? ' ' + num : ''), street, num, city, postcode: (ad.postcode || '').split(';')[0], prov, sub: [ad.postcode, city, prov].filter(Boolean).join(' · '), lon: null, lat: null }); });
+    return out;
+};
 window.collabAddr = (inp) => {
     clearTimeout(collabAddrT); const box = document.getElementById('collab-addr-list'), q = inp.value.trim();
-    if (q.length < 4) { box.innerHTML = ''; return; }
-    const my = ++collabAddrSeq;
+    if (q.length < 3) { box.innerHTML = ''; return; }
+    const my = ++collabAddrSeq; collabAddrMsg(box, 'Ricerca in corso…');
     collabAddrT = setTimeout(async () => {
-        try {
-            const r = await fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&lang=it&limit=10&lat=45.46&lon=9.19'); const j = await r.json();
-            if (my !== collabAddrSeq) return;
-            const seen = new Set(); collabAddrRes = [];
-            (j.features || []).forEach(ft => { const p = ft.properties || {}; if (p.countrycode && p.countrycode !== 'IT') return; const street = p.street || p.name; if (!street) return;
-                const city = p.city || p.town || p.village || p.locality || p.county || '', num = p.housenumber || '', label = street + (num ? ' ' + num : ''), sub = [p.postcode, city, p.county && p.county !== city ? p.county : ''].filter(Boolean).join(' · '), key = label + '|' + sub; if (seen.has(key)) return; seen.add(key);
-                collabAddrRes.push({ label, street, num, city, postcode: p.postcode || '', sub, lon: ft.geometry?.coordinates?.[0], lat: ft.geometry?.coordinates?.[1] }); });
-            box.innerHTML = collabAddrRes.slice(0, 6).map((a, i) => `<div onmousedown="collabAddrPick(${i}); event.preventDefault()">${collabEsc(a.label)}<small>${collabEsc(a.sub)}</small></div>`).join('');
-        } catch (e) { box.innerHTML = ''; }
-    }, 350);
+        let res = [], err = false;
+        try { res = await collabAddrPhoton(q); } catch (e) { err = true; console.warn('Photon', e); }
+        if (my !== collabAddrSeq) return;
+        if (!res.length) { try { res = await collabAddrNomi(q); err = false; } catch (e) { console.warn('Nominatim', e); } }
+        if (my !== collabAddrSeq) return;
+        const seen = new Set(); collabAddrRes = res.filter(a => { const k = (a.label + '|' + a.city).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+        if (!collabAddrRes.length) { collabAddrMsg(box, err ? 'Servizio indirizzi non raggiungibile: scrivi a mano' : 'Nessun risultato: prova ad aggiungere il comune (es. Via Roma Milano)'); return; }
+        box.innerHTML = collabAddrRes.map((a, i) => `<div onmousedown="collabAddrPick(${i}); event.preventDefault()">${collabEsc(a.label)}<small>${collabEsc(a.sub)}</small></div>`).join('');
+    }, 400);
 };
 window.collabAddrPick = async (i) => {
     const a = collabAddrRes[i]; if (!a) return; const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
     const typed = (document.getElementById('cf-via').value.match(/\b(\d+\s?[a-zA-Z]?(?:\/\w+)?)\b/) || [])[1] || '';
     set('cf-via', a.street + (a.num || typed ? ' ' + (a.num || typed) : '')); set('cf-comune', a.city); set('cf-cap', a.postcode);
     document.getElementById('collab-addr-list').innerHTML = ''; collabAddrSeq++;
+    if (a.prov) set('cf-provincia', a.prov);
     if (a.lat == null) return;
     try {
         const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=it&lat=${a.lat}&lon=${a.lon}`), j = await r.json(), ad = j.address || {};
