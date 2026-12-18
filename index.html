@@ -566,6 +566,45 @@
     .proc-rec small { display:block; color:#64748b; font-size:.75rem; margin-top:2px; } .proc-opt { font-weight:500; color:#94a3b8; font-size:.75rem; text-transform:none; }
     .proc-ta { width:100%; resize:vertical; font-family:inherit; font-size:.92rem; line-height:1.5; padding:10px 12px; border-radius:10px; border:1px solid rgba(0,0,0,.12); }
     @media (max-width: 900px) { .proc-wrap { grid-template-columns:1fr; } .proc-side { position:static; max-height:none; } .proc-wrap.has-sel .proc-side { display:none; } .proc-wrap:not(.has-sel) .proc-main { display:none; } .proc-back { display:block; } .proc-main { padding:20px 18px; } }
+
+    /* ---- Procedure: liquid glass + editor a blocchi ---- */
+    .proc-side, .proc-main { background: linear-gradient(150deg, rgba(255,255,255,.46), rgba(206,224,255,.30) 60%, rgba(228,214,255,.26)); border: 1px solid rgba(255,255,255,.78); box-shadow: 0 18px 50px rgba(30,41,59,.16), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.25); backdrop-filter: blur(26px) saturate(170%); -webkit-backdrop-filter: blur(26px) saturate(170%); }
+    .proc-search { background: rgba(255,255,255,.5); border: 1px solid rgba(100,116,139,.30); box-shadow: inset 0 1px 3px rgba(30,41,59,.07); }
+    .proc-chips button { background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 1px 4px rgba(30,41,59,.08); }
+    .proc-it.sel { background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 6px 18px rgba(30,41,59,.16); }
+    .proc-steps li { background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 3px 10px rgba(30,41,59,.07); }
+    .proc-rec { background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); }
+    .proc-tip { font-size:.74rem; color:#94a3b8; font-weight:600; margin:6px 2px 0; }
+    .proc-body2 > * + * { margin-top: 18px; } .proc-body2 { margin-top: 16px; }
+    .proc-b-h1 { margin:26px 0 0; font-size:1.3rem; color:#0f172a; padding-bottom:6px; border-bottom:2px solid rgba(37,99,235,.25); }
+    .proc-b-h2 { margin:20px 0 0; font-size:1.02rem; color:#1d4ed8; letter-spacing:.02em; }
+    .proc-b-txt { font-size:.98rem; line-height:1.65; color:#1e293b; word-break:break-word; }
+    .proc-b-ul { margin:0; padding-left:22px; line-height:1.65; color:#1e293b; } .proc-b-ul li { margin:3px 0; }
+    .proc-b-note { background:rgba(37,99,235,.08); border:1px solid rgba(37,99,235,.25); border-left:5px solid #3b82f6; border-radius:14px; padding:12px 16px; color:#1e3a8a; line-height:1.55; } .proc-b-note b { display:block; margin-bottom:3px; }
+    .proc-warn { white-space:normal; }
+    #proc-modal-overlay { background: rgba(15,23,42,.38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .proc-modal { width:100%; max-width:820px; max-height:92vh; overflow-y:auto; padding:24px 26px; border-radius:30px; background: linear-gradient(150deg, rgba(255,255,255,.66), rgba(206,224,255,.52) 55%, rgba(228,214,255,.48)); border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 30px 90px rgba(15,23,42,.40); backdrop-filter: blur(36px) saturate(180%); -webkit-backdrop-filter: blur(36px) saturate(180%); }
+    .proc-modal input[type=text], .proc-modal select { background: rgba(255,255,255,.55) !important; border: 1px solid rgba(100,116,139,.30) !important; box-shadow: inset 0 1px 3px rgba(30,41,59,.08); }
+    .proc-modal label { color:#334155; }
+    .pe-tools { display:flex; align-items:center; gap:6px; margin:14px 0 8px; padding:7px 10px; border-radius:14px; background:rgba(240,246,255,.92); border:1px solid rgba(255,255,255,.95); box-shadow:0 4px 14px rgba(30,41,59,.12); position:sticky; top:-24px; z-index:5; backdrop-filter:blur(12px); }
+    .pe-tl { font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#64748b; margin-right:4px; }
+    .pe-tools button { width:34px; height:32px; border-radius:9px; border:1px solid rgba(100,116,139,.25); background:rgba(255,255,255,.75); cursor:pointer; font-size:.95rem; font-family:inherit; } .pe-tools button:hover { background:#fff; }
+    .pe-sep { width:1px; height:20px; background:rgba(100,116,139,.3); margin:0 6px; } .pe-hint { font-size:.74rem; color:#64748b; font-weight:600; }
+    #proc-blocks { display:flex; flex-direction:column; gap:10px; }
+    .pb { --pc:#94a3b8; background:rgba(255,255,255,.42); border:1px solid rgba(255,255,255,.85); border-left:5px solid var(--pc); border-radius:16px; padding:8px 12px 12px; box-shadow:0 4px 16px rgba(30,41,59,.08); }
+    .pb-h1, .pb-h2 { --pc:#0f172a; } .pb-testo { --pc:#3b82f6; } .pb-passi { --pc:#16a34a; } .pb-elenco { --pc:#8b5cf6; } .pb-attenzione { --pc:#f59e0b; } .pb-nota { --pc:#0ea5e9; }
+    .pb-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; } .pb-lab { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#475569; }
+    .pb-ctl { display:flex; gap:4px; } .pb-ctl button { width:26px; height:26px; border:0; border-radius:8px; background:rgba(100,116,139,.12); cursor:pointer; font-size:.8rem; } .pb-ctl button:hover { background:rgba(100,116,139,.26); }
+    .pb-ed { min-height:38px; padding:8px 11px; border-radius:10px; background:rgba(255,255,255,.62); border:1px solid rgba(100,116,139,.22); font-size:.93rem; line-height:1.55; outline:none; color:#0f172a; white-space:pre-wrap; word-break:break-word; }
+    .pb-ed:focus { border-color:#60a5fa; box-shadow:0 0 0 3px rgba(96,165,250,.25); }
+    .pb-ed:empty::before { content:attr(data-ph); color:#94a3b8; pointer-events:none; }
+    .pb-h1 .pb-ed { font-size:1.2rem; font-weight:800; } .pb-h2 .pb-ed { font-size:1.02rem; font-weight:700; color:#1d4ed8; }
+    .pb-list { display:flex; flex-direction:column; gap:6px; counter-reset:pbs; } .pb-li { display:flex; gap:10px; align-items:flex-start; } .pb-li .pb-ed { flex:1; min-height:34px; padding:6px 10px; }
+    .pb-n { flex:none; width:26px; height:26px; margin-top:4px; border-radius:50%; background:var(--pc); color:#fff; font-size:.75rem; font-weight:800; display:flex; align-items:center; justify-content:center; }
+    .pb-passi .pb-n::before { counter-increment:pbs; content:counter(pbs); } .pb-elenco .pb-n { background:transparent; } .pb-elenco .pb-n::before { content:'•'; color:var(--pc); font-size:1.3rem; }
+    .pb-addli { margin-top:8px; border:1px dashed rgba(100,116,139,.45); background:transparent; border-radius:10px; padding:6px 12px; font-size:.8rem; font-weight:700; color:#475569; cursor:pointer; font-family:inherit; }
+    .pe-add { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; } .pe-add span { font-size:.78rem; font-weight:800; color:#475569; margin-right:4px; }
+    .pe-add button { border:1px solid rgba(255,255,255,.9); background:rgba(255,255,255,.6); border-radius:999px; padding:6px 12px; font-size:.8rem; font-weight:700; color:#1e293b; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(30,41,59,.10); } .pe-add button:hover { background:#fff; }
 </style>
 </head>
 <body>
@@ -2205,23 +2244,30 @@
 </div>
 
 <!-- Modale: Procedure -->
-<div id="proc-modal-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px" onclick="if(event.target===this) closeProcModal()">
-    <div class="glass-card" style="width:100%; max-width:780px; max-height:92vh; overflow-y:auto; padding:24px; background:rgba(255,255,255,0.97)">
+<div id="proc-modal-overlay" class="hidden" style="position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px" onclick="if(event.target===this) closeProcModal()">
+    <div class="proc-modal">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px">
             <h3 id="proc-modal-title" style="margin:0; font-size:1.15rem">📚 Nuova voce</h3>
-            <button class="btn btn-icon" style="background:rgba(0,0,0,0.05)" onclick="closeProcModal()">✕</button>
+            <button class="btn btn-icon" style="background:rgba(255,255,255,.55)" onclick="closeProcModal()">✕</button>
         </div>
         <div class="cb-row" style="flex-wrap:wrap">
-            <div class="inp-field" style="flex:1; min-width:150px"><label>1 · Tipo</label><select id="proc-categoria"><option>Procedura</option><option>Cambiamento</option><option>Novità</option><option>Appunto</option></select></div>
-            <div class="inp-field" style="flex:1.3; min-width:200px"><label>2 · Area di lavoro</label><input type="text" id="proc-area" list="proc-area-list" placeholder="Scegli o scrivi (es. Cassa e pagamenti)"><datalist id="proc-area-list"></datalist></div>
+            <div class="inp-field" style="flex:1; min-width:150px"><label>Tipo</label><select id="proc-categoria"><option>Procedura</option><option>Cambiamento</option><option>Novità</option><option>Appunto</option></select></div>
+            <div class="inp-field" style="flex:1.3; min-width:200px"><label>Area di lavoro</label><input type="text" id="proc-area" list="proc-area-list" placeholder="Scegli o scrivi (es. Cassa e pagamenti)"><datalist id="proc-area-list"></datalist></div>
             <div class="inp-field" style="flex:1; min-width:150px"><label>Cognome Operatore</label><select id="proc-operatore"><option value="Andrea">Andrea</option><option value="Russo">Russo</option><option value="Baccheschi">Baccheschi</option><option value="Pezzano">Pezzano</option><option value="Sangiorgi">Sangiorgi</option></select></div>
         </div>
-        <div class="cb-row"><div class="inp-field" style="flex:1"><label>3 · Titolo</label><input type="text" id="proc-titolo" placeholder="Es. Chiusura cassa a fine turno"></div></div>
-        <div class="cb-row"><div class="inp-field" style="flex:1"><label>4 · In breve <span class="proc-opt">(a cosa serve / quando si usa)</span></label><input type="text" id="proc-sintesi" placeholder="Es. Da fare ogni sera prima di chiudere la segreteria"></div></div>
-        <div class="cb-row"><div class="inp-field" style="flex:1"><label>5 · Passaggi <span class="proc-opt">(uno per riga, vengono numerati da soli)</span></label><textarea id="proc-passaggi" rows="7" class="proc-ta" placeholder="Stampa il riepilogo incassi&#10;Conta il contante e confronta il totale&#10;Metti il fondo cassa nella cassaforte"></textarea></div></div>
-        <div class="cb-row"><div class="inp-field" style="flex:1"><label>6 · Attenzione <span class="proc-opt">(facoltativo, comparirà evidenziato)</span></label><textarea id="proc-attenzione" rows="2" class="proc-ta" placeholder="Es. Non lasciare mai la cassa aperta incustodita"></textarea></div></div>
-        <div class="cb-row"><div class="inp-field" style="flex:1"><label>7 · Note aggiuntive <span class="proc-opt">(facoltativo)</span></label><textarea id="proc-testo" rows="3" class="proc-ta" placeholder="Contatti, eccezioni, riferimenti, spiegazioni più lunghe…"></textarea></div></div>
-        <div class="cb-row" style="margin-bottom:0">
+        <div class="cb-row"><div class="inp-field" style="flex:1"><label>Titolo della voce</label><input type="text" id="proc-titolo" placeholder="Es. Chiusura cassa a fine turno" style="font-weight:700"></div></div>
+        <div class="pe-tools">
+            <span class="pe-tl">Formato</span>
+            <button type="button" title="Grassetto (Ctrl+B)" onmousedown="event.preventDefault(); document.execCommand('bold')"><b>B</b></button>
+            <button type="button" title="Corsivo (Ctrl+I)" onmousedown="event.preventDefault(); document.execCommand('italic')"><i>I</i></button>
+            <button type="button" title="Sottolineato (Ctrl+U)" onmousedown="event.preventDefault(); document.execCommand('underline')"><u>U</u></button>
+            <span class="pe-sep"></span><span class="pe-hint">Seleziona il testo e scegli il formato. Riordina i blocchi con le frecce.</span>
+        </div>
+        <div id="proc-blocks"></div>
+        <div class="pe-add"><span>Aggiungi un blocco:</span>
+            <button type="button" onclick="procAddBlock('h1')">Titolo</button><button type="button" onclick="procAddBlock('h2')">Sottotitolo</button><button type="button" onclick="procAddBlock('testo')">📝 Spiegazione</button><button type="button" onclick="procAddBlock('passi')">🔢 Passaggi</button><button type="button" onclick="procAddBlock('elenco')">• Elenco puntato</button><button type="button" onclick="procAddBlock('attenzione')">⚠️ Attenzione</button><button type="button" onclick="procAddBlock('nota')">💡 Nota</button>
+        </div>
+        <div class="cb-row" style="margin:12px 0 0">
             <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:700; color:#334155; cursor:pointer"><input type="checkbox" id="proc-fissata" style="width:18px; height:18px"> 📍 Metti in evidenza (in cima all'elenco)</label>
         </div>
         <div style="display:flex; justify-content:flex-end; margin-top:10px"><button class="btn btn-primary" style="height:44px; min-width:140px" onclick="saveProc()">💾 SALVA</button></div>
@@ -2979,7 +3025,7 @@ function gsBuildIndex() {
         const mans = [c.mansione, c.mansione2, c.mansione3].filter(Boolean).join(' · ');
         R.push({ g: 'Collaboratori', ic: '👥', t: `${c.cognome || ''} ${c.nome || ''}`.trim(), s: [dataCollabM.includes(c) ? 'Mecenate' : '', mans, c.stagione ? 'stagione ' + c.stagione : ''].filter(Boolean).join(' · '), hay: gsNorm([c.cognome, c.nome, c.nome + ' ' + c.cognome, c.cf, mans, c.mail, c.cellulare, c.comune, c.via].join(' ')), go: () => { collabSetImp(dataCollabM.includes(c) ? 'mecenate' : ''); switchModule('collab'); collabTab('list'); collabView(c.id); } });
     });
-    if (gsNavOk('note')) (dataProc || []).forEach(x => R.push({ g: 'Procedure', ic: '📚', t: x.titolo || '', s: [x.categoria, x.area, x.operatore].filter(Boolean).join(' · '), hay: gsNorm([x.titolo, x.sintesi, x.passaggi, x.attenzione, x.testo, x.categoria, x.area, x.operatore].join(' ')), go: () => { switchModule('note'); procSel = x.id; noteTab('p'); } }));
+    if (gsNavOk('note')) (dataProc || []).forEach(x => R.push({ g: 'Procedure', ic: '📚', t: x.titolo || '', s: [x.categoria, x.area, x.operatore].filter(Boolean).join(' · '), hay: gsNorm([x.titolo, procPlain(x), x.categoria, x.area, x.operatore].join(' ')), go: () => { switchModule('note'); procSel = x.id; noteTab('p'); } }));
     if (gsNavOk('note')) (dataNote || []).forEach(n => R.push({ g: 'Note', ic: '📝', t: String(n.testo || '').replace(/\s+/g, ' ').slice(0, 90), s: [n.destinatario, n.operatore, n.date].filter(Boolean).join(' · '), hay: gsNorm([n.testo, n.destinatario, n.operatore, gsDateHay((n.date || '').split('-').reverse().join('-').length === 10 && /^\d{4}/.test(n.date) ? n.date : (n.date || '').split('-').reverse().join('-'))].join(' ')), go: () => { switchModule('note'); openNotaGrande(null, n.id); } }));
     if (gsNavOk('incassi')) (dataIncassi || []).forEach(d => { if (!d.date) return; R.push({ g: 'Incassi', ic: '💰', t: gsDM(d.date) + (d.incasso_totale != null ? ' · ' + fmtEUR(d.incasso_totale) : ''), s: d.note || 'Giornata di incasso', hay: gsNorm(gsDateHay(d.date) + ' ' + (d.note || '') + ' incasso incassi'), date: d.date, go: () => { switchModule('incassi'); switchSubViewIncassi('archive'); gsSetDates('inc-arch-date-start', 'inc-arch-date-end', d.date); renderIncassiArchive(true); } }); });
     if (gsNavOk('ingressi')) { const by = {}; (dataIngressi || []).forEach(x => { if (!x.date) return; const o = by[x.date] || (by[x.date] = { tot: 0, hay: [], meteo: {} }); o.tot += x.totale || 0; o.hay.push(x.fascia, x.type, x.meteo, x.note); if (x.meteo) o.meteo[x.meteo] = 1; }); Object.keys(by).forEach(ds => { const o = by[ds]; R.push({ g: 'Nuoto Libero', ic: '🎫', t: gsDM(ds) + ' · ' + o.tot + ' ingressi', s: Object.keys(o.meteo).join(' · ') || 'Giornata registrata', hay: gsNorm(gsDateHay(ds) + ' ' + o.hay.filter(Boolean).join(' ') + ' ingressi nuoto libero'), date: ds, go: () => { switchModule('ingressi'); switchSubView('archive'); gsSetDates('arch-date-start', 'arch-date-end', ds); renderIngressiArchive(true); } }); }); }
@@ -4346,6 +4392,54 @@ const procAge = (iso) => iso ? (Date.now() - new Date(iso).getTime()) / 86400000
 const procFlag = (x) => procAge(x.createdAt) <= 14 ? 'Nuovo' : (x.updatedAt && x.updatedAt !== x.createdAt && procAge(x.updatedAt) <= 14 ? 'Aggiornato' : '');
 const procDate = (iso) => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
 const procSteps = (t) => String(t || '').split('\n').map(l => l.replace(/^\s*(?:\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean);
+const PB = { h1: ['Titolo', 'Titolo della sezione'], h2: ['Sottotitolo', 'Sottotitolo'], testo: ['📝 Spiegazione', 'Scrivi qui la spiegazione…'], passi: ['🔢 Passaggi', ''], elenco: ['• Elenco puntato', ''], attenzione: ['⚠️ Attenzione', 'Cosa non dimenticare o evitare…'], nota: ['💡 Nota', 'Nota, eccezione o riferimento…'] };
+const procClean = (html) => {
+    const tpl = document.createElement('template'); tpl.innerHTML = String(html == null ? '' : html);
+    const walk = (n) => { let o = ''; n.childNodes.forEach(c => {
+        if (c.nodeType === 3) { o += procEsc(c.nodeValue); return; } if (c.nodeType !== 1) return;
+        const tg = c.tagName, inner = walk(c), st = c.style || {};
+        let w = inner;
+        if (tg === 'BR') { o += '<br>'; return; }
+        if (tg === 'DIV' || tg === 'P' || tg === 'LI') { if (o && !o.endsWith('<br>')) o += '<br>'; o += inner; return; }
+        if (w && (tg === 'B' || tg === 'STRONG' || /^(bold|[6-9]00)$/.test(st.fontWeight || ''))) w = '<b>' + w + '</b>';
+        if (w && (tg === 'I' || tg === 'EM' || st.fontStyle === 'italic')) w = '<i>' + w + '</i>';
+        if (w && (tg === 'U' || /underline/.test(st.textDecorationLine || st.textDecoration || ''))) w = '<u>' + w + '</u>';
+        o += w; }); return o; };
+    let r = walk(tpl.content).replace(/(<br>)+$/, '').replace(/^(<br>)+/, '');
+    const chk = document.createElement('div'); chk.innerHTML = r; return chk.textContent.trim() ? r : '';
+};
+const procBlocks = (x) => {
+    if (Array.isArray(x.blocchi)) return x.blocchi;
+    const b = [], e = (t) => procEsc(t).replace(/\n/g, '<br>'), st = procSteps(x.passaggi);
+    if (x.sintesi) b.push({ t: 'testo', v: e(x.sintesi) }); if (st.length) b.push({ t: 'passi', v: st.map(procEsc) });
+    if (x.attenzione) b.push({ t: 'attenzione', v: e(x.attenzione) }); if (x.testo) b.push({ t: 'testo', v: e(x.testo) });
+    return b;
+};
+const procPlain = (x) => procBlocks(x).map(b => Array.isArray(b.v) ? b.v.join(' ') : b.v).join(' ').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g, ' ');
+window.procLi = (L, html, focus, after) => {
+    const li = document.createElement('div'); li.className = 'pb-li'; li.innerHTML = '<span class="pb-n"></span><div class="pb-ed pb-line" contenteditable="true" data-ph="Scrivi un punto…"></div>';
+    const ed = li.querySelector('.pb-ed'); ed.innerHTML = html || ''; if (after && after.nextSibling) L.insertBefore(li, after.nextSibling); else L.appendChild(li); if (focus) ed.focus();
+};
+window.procAddBlock = (t, v, focus = true) => {
+    const box = document.getElementById('proc-blocks'), m = PB[t]; if (!m) return; const d = document.createElement('div'), isList = t === 'passi' || t === 'elenco', isLine = t === 'h1' || t === 'h2';
+    d.className = 'pb pb-' + t; d.dataset.t = t;
+    d.innerHTML = `<div class="pb-bar"><span class="pb-lab">${m[0]}</span><span class="pb-ctl"><button type="button" title="Sposta su" onclick="procBMove(this,-1)">↑</button><button type="button" title="Sposta giù" onclick="procBMove(this,1)">↓</button><button type="button" title="Rimuovi blocco" onclick="this.closest('.pb').remove()">✕</button></span></div>`
+        + (isList ? `<div class="pb-list"></div><button type="button" class="pb-addli" onclick="procLi(this.previousElementSibling,'',true)">+ ${t === 'passi' ? 'Aggiungi passaggio' : 'Aggiungi voce'}</button>` : `<div class="pb-ed${isLine ? ' pb-line' : ''}" contenteditable="true" data-ph="${m[1]}"></div>`);
+    box.appendChild(d);
+    if (isList) { const L = d.querySelector('.pb-list'); (Array.isArray(v) && v.length ? v : ['']).forEach(x => procLi(L, x, false)); } else d.querySelector('.pb-ed').innerHTML = v || '';
+    if (focus) { const el = d.querySelector('.pb-ed'); if (el) el.focus(); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+};
+window.procBMove = (btn, dir) => { const b = btn.closest('.pb'); if (dir < 0 && b.previousElementSibling) b.parentNode.insertBefore(b, b.previousElementSibling); else if (dir > 0 && b.nextElementSibling) b.parentNode.insertBefore(b.nextElementSibling, b); };
+const procReadBlocks = () => { const out = []; document.querySelectorAll('#proc-blocks .pb').forEach(d => { const t = d.dataset.t;
+    if (d.querySelector('.pb-list')) { const items = Array.from(d.querySelectorAll('.pb-li .pb-ed')).map(e => procClean(e.innerHTML)).filter(Boolean); if (items.length) out.push({ t, v: items }); }
+    else { const v = procClean(d.querySelector('.pb-ed').innerHTML); if (v) out.push({ t, v }); } }); return out; };
+document.addEventListener('keydown', (e) => {
+    const ed = e.target && e.target.closest ? e.target.closest('#proc-blocks .pb-line') : null; if (!ed) return;
+    const li = ed.closest('.pb-li');
+    if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey && !li) return; if (li) procLi(li.parentNode, '', true, li); }
+    else if (e.key === 'Backspace' && li && !ed.textContent && li.parentNode.children.length > 1) { e.preventDefault(); const prev = li.previousElementSibling || li.nextElementSibling; li.remove(); const pe = prev && prev.querySelector('.pb-ed'); if (pe) { pe.focus(); const r = document.createRange(); r.selectNodeContents(pe); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+});
+document.addEventListener('paste', (e) => { if (!e.target || !e.target.closest || !e.target.closest('#proc-blocks .pb-ed')) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
 window.noteTab = (t) => {
     const p = t === 'p'; document.getElementById('note-sec-board').classList.toggle('hidden', p); document.getElementById('note-sec-proc').classList.toggle('hidden', !p);
     document.getElementById('note-tab-b').classList.toggle('on', !p); document.getElementById('note-tab-p').classList.toggle('on', p);
@@ -4358,7 +4452,7 @@ window.procRender = () => {
     const q = (document.getElementById('proc-q').value || '').trim().toLowerCase();
     const chips = [['', 'Tutto']].concat(Object.entries(PROC_CAT).map(([k, v]) => [k, v[2] + ' ' + v[3]]));
     document.getElementById('proc-chips').innerHTML = chips.map(([k, l]) => `<button class="${procTipo === k ? 'on' : ''}" onclick="procTipoSet('${k}')">${l}</button>`).join('');
-    const L = dataProc.filter(x => (!procTipo || x.categoria === procTipo) && (!q || [x.titolo, x.sintesi, x.passaggi, x.attenzione, x.testo, x.area, x.categoria].join(' ').toLowerCase().includes(q)));
+    const L = dataProc.filter(x => (!procTipo || x.categoria === procTipo) && (!q || [x.titolo, procPlain(x), x.area, x.categoria].join(' ').toLowerCase().includes(q)));
     const byArea = {}; L.forEach(x => { (byArea[procArea(x)] = byArea[procArea(x)] || []).push(x); });
     const cmp = (a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''));
     const item = (x) => { const c = PROC_CAT[x.categoria] || PROC_CAT['Appunto'], f = procFlag(x); return `<button class="proc-it${procSel === x.id ? ' sel' : ''}" onclick="procPick('${x.id}')"><span class="proc-ic" style="background:${c[1]}">${c[2]}</span><span class="proc-it-t">${procEsc(x.titolo || '(senza titolo)')}</span>${f ? `<span class="proc-flag ${f === 'Nuovo' ? 'n' : 'u'}">${f}</span>` : ''}</button>`; };
@@ -4375,37 +4469,42 @@ window.procRender = () => {
             ${rec.length ? `<div class="proc-home-s">Ultimi aggiornamenti</div>${rec.map(r => { const c = PROC_CAT[r.categoria] || PROC_CAT['Appunto']; return `<button class="proc-rec" onclick="procPick('${r.id}')"><span class="proc-ic" style="background:${c[1]}">${c[2]}</span><span><b>${procEsc(r.titolo || '')}</b><small>${procEsc(procArea(r))} · ${procDate(r.updatedAt || r.createdAt)}</small></span></button>`; }).join('')}` : '<p class="proc-none">Ancora nessuna voce: con “+ Nuova voce” aggiungi la prima.</p>'}</div>`;
         return;
     }
-    const c = PROC_CAT[x.categoria] || PROC_CAT['Appunto'], st = procSteps(x.passaggi), upd = x.updatedAt && x.updatedAt !== x.createdAt ? ` · aggiornato il ${procDate(x.updatedAt)}` : '';
+    const c = PROC_CAT[x.categoria] || PROC_CAT['Appunto'], upd = x.updatedAt && x.updatedAt !== x.createdAt ? ` · aggiornato il ${procDate(x.updatedAt)}` : '';
+    const body = procBlocks(x).map((b, bi) => { const v = b.v;
+        if (b.t === 'h1') return `<h3 class="proc-b-h1">${procClean(v)}</h3>`; if (b.t === 'h2') return `<h4 class="proc-b-h2">${procClean(v)}</h4>`;
+        if (b.t === 'testo') return `<div class="proc-b-txt">${procClean(v)}</div>`;
+        if (b.t === 'passi') return `<ol class="proc-steps">${(v || []).map((t, i) => `<li class="${procDone.has(x.id + ':' + bi + ':' + i) ? 'done' : ''}" onclick="procStep('${x.id}',${bi},${i})"><span class="proc-n">${i + 1}</span><span class="proc-st">${procClean(t)}</span></li>`).join('')}</ol><div class="proc-tip">Tocca un passaggio per segnarlo come fatto</div>`;
+        if (b.t === 'elenco') return `<ul class="proc-b-ul">${(v || []).map(t => `<li>${procClean(t)}</li>`).join('')}</ul>`;
+        if (b.t === 'attenzione') return `<div class="proc-warn"><b>⚠️ Attenzione</b><div>${procClean(v)}</div></div>`;
+        if (b.t === 'nota') return `<div class="proc-b-note"><b>💡 Nota</b><div>${procClean(v)}</div></div>`; return ''; }).join('');
     main.innerHTML = `<button class="proc-back" onclick="procSel=null; procRender()">← Tutte le voci</button>
         <div class="proc-head"><div><span class="proc-pill" style="color:${c[0]}; background:${c[1]}">${c[2]} ${procEsc(x.categoria || 'Appunto')}</span><span class="proc-area">${procEsc(procArea(x))}</span>${x.fissata ? '<span class="proc-pinned">📍 In evidenza</span>' : ''}</div>
             <div class="proc-btns"><button title="${x.fissata ? 'Togli da in evidenza' : 'Metti in evidenza'}" onclick="procPin('${x.id}')">📍</button><button title="Modifica" onclick="editProc('${x.id}')">✏️ Modifica</button><button title="Elimina" onclick="procDel('${x.id}')">🗑️</button></div></div>
         <h2 class="proc-h2">${procEsc(x.titolo || '')}</h2>
         <div class="proc-meta">Scritto da ${procEsc(x.operatore || '-')} il ${procDate(x.createdAt)}${upd}</div>
-        ${x.sintesi ? `<div class="proc-lead">${procEsc(x.sintesi)}</div>` : ''}
-        ${st.length ? `<div class="proc-sh">Passaggi <small>tocca un passaggio per segnarlo come fatto</small></div><ol class="proc-steps">${st.map((t, i) => `<li class="${procDone.has(x.id + ':' + i) ? 'done' : ''}" onclick="procStep('${x.id}',${i})"><span class="proc-n">${i + 1}</span><span class="proc-st">${procEsc(t)}</span></li>`).join('')}</ol>` : ''}
-        ${x.attenzione ? `<div class="proc-warn"><b>⚠️ Attenzione</b><div>${procEsc(x.attenzione)}</div></div>` : ''}
-        ${x.testo ? `<div class="proc-sh">${st.length || x.sintesi ? 'Note' : 'Dettagli'}</div><div class="proc-note">${procEsc(x.testo)}</div>` : ''}`;
+        <div class="proc-body2">${body || '<div class="proc-none">Questa voce è vuota: usa “Modifica” per aggiungere contenuto.</div>'}</div>`;
 };
-window.procStep = (id, i) => { const k = id + ':' + i; if (procDone.has(k)) procDone.delete(k); else procDone.add(k); procRender(); };
+window.procStep = (id, bi, i) => { const k = id + ':' + bi + ':' + i; if (procDone.has(k)) procDone.delete(k); else procDone.add(k); procRender(); };
 window.procPin = async (id) => { const x = dataProc.find(d => d.id === id); if (!x) return; try { await updateDoc(doc(db, 'procedure_log', id), { fissata: !x.fissata }); } catch (e) { showToast(e.message, 'error'); } };
 window.procDel = async (id) => { if (!confirm('Eliminare questa voce?')) return; try { await deleteDoc(doc(db, 'procedure_log', id)); procSel = null; showToast('Eliminata'); } catch (e) { showToast(e.message, 'error'); } };
-const procFields = ['proc-titolo', 'proc-area', 'proc-sintesi', 'proc-passaggi', 'proc-attenzione', 'proc-testo'];
 window.openProcModal = () => {
-    procEditId = null; document.getElementById('proc-modal-title').textContent = '📚 Nuova voce'; procFields.forEach(i => document.getElementById(i).value = '');
+    procEditId = null; document.getElementById('proc-modal-title').textContent = '📚 Nuova voce'; ['proc-titolo', 'proc-area'].forEach(i => document.getElementById(i).value = '');
     document.getElementById('proc-categoria').value = procTipo || 'Procedura'; document.getElementById('proc-operatore').value = 'Andrea'; document.getElementById('proc-fissata').checked = false;
+    document.getElementById('proc-blocks').innerHTML = ''; procAddBlock('testo', '', false);
     document.getElementById('proc-modal-overlay').classList.remove('hidden');
 };
 window.editProc = (id) => {
     const x = dataProc.find(d => d.id === id); if (!x) return; procEditId = id; document.getElementById('proc-modal-title').textContent = '✏️ Modifica voce';
-    document.getElementById('proc-titolo').value = x.titolo || ''; document.getElementById('proc-area').value = x.area || ''; document.getElementById('proc-sintesi').value = x.sintesi || ''; document.getElementById('proc-passaggi').value = x.passaggi || ''; document.getElementById('proc-attenzione').value = x.attenzione || ''; document.getElementById('proc-testo').value = x.testo || '';
+    document.getElementById('proc-titolo').value = x.titolo || ''; document.getElementById('proc-area').value = x.area || '';
     document.getElementById('proc-categoria').value = x.categoria || 'Procedura'; document.getElementById('proc-operatore').value = x.operatore || 'Andrea'; document.getElementById('proc-fissata').checked = !!x.fissata;
+    document.getElementById('proc-blocks').innerHTML = ''; const bl = procBlocks(x); if (bl.length) bl.forEach(b => procAddBlock(b.t, b.v, false)); else procAddBlock('testo', '', false);
     document.getElementById('proc-modal-overlay').classList.remove('hidden');
 };
 window.closeProcModal = () => { document.getElementById('proc-modal-overlay').classList.add('hidden'); procEditId = null; };
 window.saveProc = async () => {
-    const v = (i) => document.getElementById(i).value.trim(), titolo = v('proc-titolo');
-    if (!titolo) return showToast('Scrivi un titolo', 'error'); if (!v('proc-sintesi') && !v('proc-passaggi') && !v('proc-testo')) return showToast('Aggiungi almeno “In breve”, i passaggi o le note', 'error');
-    const now = new Date().toISOString(), common = { titolo, area: v('proc-area') || 'Generale', sintesi: v('proc-sintesi'), passaggi: v('proc-passaggi'), attenzione: v('proc-attenzione'), testo: v('proc-testo'), categoria: document.getElementById('proc-categoria').value, operatore: document.getElementById('proc-operatore').value, fissata: document.getElementById('proc-fissata').checked };
+    const titolo = document.getElementById('proc-titolo').value.trim(), blocchi = procReadBlocks();
+    if (!titolo) return showToast('Scrivi un titolo', 'error'); if (!blocchi.length) return showToast('Aggiungi almeno un blocco con del contenuto', 'error');
+    const now = new Date().toISOString(), common = { titolo, area: document.getElementById('proc-area').value.trim() || 'Generale', blocchi, sintesi: '', passaggi: '', attenzione: '', testo: '', categoria: document.getElementById('proc-categoria').value, operatore: document.getElementById('proc-operatore').value, fissata: document.getElementById('proc-fissata').checked };
     try {
         if (procEditId) { await updateDoc(doc(db, 'procedure_log', procEditId), { ...common, updatedAt: now }); showToast('Voce aggiornata!'); procSel = procEditId; }
         else { const ref = await addDoc(collection(db, 'procedure_log'), { ...common, createdAt: now, updatedAt: now }); showToast('Voce salvata!'); if (ref && ref.id) procSel = ref.id; }
