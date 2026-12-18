@@ -529,6 +529,23 @@
     .collab-hdr { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; }
     .collab-hdr > div:last-child { justify-self:end; }
     @media (max-width:760px) { .collab-hdr { grid-template-columns:1fr; } .collab-hdr .imp-seg { justify-self:start; } .collab-hdr > div:last-child { justify-self:start; } }
+
+    #note-sec-proc { padding-bottom: 40px; }
+    #proc-feed { display:grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; align-items:start; }
+    .proc-card { background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); border-radius: 22px; padding: 16px 18px 14px; box-shadow: 0 10px 30px rgba(30,41,59,.10), inset 0 1px 0 rgba(255,255,255,.9); backdrop-filter: blur(18px); }
+    .proc-card.pin { border-color: rgba(251,146,60,.55); }
+    .proc-top { display:flex; align-items:center; gap:8px; }
+    .proc-pill { font-size:.72rem; font-weight:800; padding:4px 10px; border-radius:999px; }
+    .proc-pinned { font-size:.72rem; font-weight:700; color:#c2410c; }
+    .proc-btns { margin-left:auto; display:flex; gap:4px; }
+    .proc-btns button { border:0; background:rgba(100,116,139,.10); border-radius:9px; width:30px; height:30px; cursor:pointer; font-size:.85rem; }
+    .proc-btns button:hover { background:rgba(100,116,139,.22); }
+    .proc-title { margin:10px 0 6px; font-size:1.05rem; color:#0f172a; }
+    .proc-body { white-space:pre-wrap; font-size:.9rem; line-height:1.55; color:#334155; word-break:break-word; }
+    .proc-body.clip { max-height:7.8em; overflow:hidden; -webkit-mask-image:linear-gradient(#000 60%, transparent); mask-image:linear-gradient(#000 60%, transparent); }
+    .proc-more { border:0; background:none; color:#2563eb; font-weight:700; font-size:.82rem; cursor:pointer; padding:6px 0 0; }
+    .proc-meta { margin-top:10px; padding-top:8px; border-top:1px solid rgba(100,116,139,.18); font-size:.75rem; color:#64748b; font-weight:600; }
+    .proc-empty { grid-column:1/-1; text-align:center; padding:40px 10px; color:#64748b; font-weight:600; }
 </style>
 </head>
 <body>
@@ -2124,10 +2141,12 @@
 <div id="module-note" class="module-container hidden" style="display:flex; flex-direction:column; height:100%">
     <div class="control-bar" style="padding:16px 20px">
         <div class="cb-header" style="margin:0">
-            <span class="cb-title cb-title-lg">📌 Bacheca</span>
+            <span class="cb-title cb-title-lg" id="note-title">📌 Bacheca</span>
+            <div class="imp-seg"><button type="button" id="note-tab-b" class="on" onclick="noteTab('b')">📌 Bacheca</button><button type="button" id="note-tab-p" onclick="noteTab('p')">📚 Procedure</button></div>
+            <span></span>
         </div>
     </div>
-    <div class="scroll-area">
+    <div class="scroll-area" id="note-sec-board">
         <div class="filter-row" style="justify-content:flex-start; align-items:flex-end; background:rgba(255,255,255,0.4); padding:15px; border-radius:16px; border:var(--glass-border); margin-bottom:22px; gap:16px">
             <div class="inp-field" style="width:260px; flex:none"><label>Rivolto a</label>
                 <select id="note-filter-destinatario" onchange="renderNote()">
@@ -2151,6 +2170,37 @@
             <button class="btn btn-primary" style="height:44px; padding:0 22px; margin-left:auto" onclick="openNoteModal()">+ Nuova Nota</button>
         </div>
         <div id="note-board"><div id="note-feed"></div><details id="note-done-wrap" class="hidden"><summary id="note-done-sum"></summary><div id="note-done-feed"></div></details></div>
+    </div>
+    <div class="scroll-area hidden" id="note-sec-proc">
+        <div class="filter-row" style="justify-content:flex-start; align-items:flex-end; background:rgba(255,255,255,0.4); padding:15px; border-radius:16px; border:var(--glass-border); margin-bottom:18px; gap:16px">
+            <div class="inp-field" style="flex:1; min-width:220px"><label>Cerca</label><input type="text" id="proc-q" placeholder="🔎 Cerca per titolo o testo…" oninput="procRender()"></div>
+            <div class="inp-field" style="width:220px; flex:none"><label>Tipo</label><select id="proc-cat" onchange="procRender()"><option value="">Tutti i tipi</option><option>Procedura</option><option>Cambiamento</option><option>Novità</option><option>Appunto</option></select></div>
+            <button class="btn btn-primary" style="height:44px; padding:0 22px; margin-left:auto" onclick="openProcModal()">+ Nuova voce</button>
+        </div>
+        <div id="proc-count" style="font-size:.82rem; font-weight:700; color:#64748b; margin:0 4px 10px"></div>
+        <div id="proc-feed"></div>
+    </div>
+</div>
+
+<!-- Modale: Procedure -->
+<div id="proc-modal-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px" onclick="if(event.target===this) closeProcModal()">
+    <div class="glass-card" style="width:100%; max-width:760px; max-height:92vh; overflow-y:auto; padding:24px; background:rgba(255,255,255,0.97)">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px">
+            <h3 id="proc-modal-title" style="margin:0; font-size:1.15rem">📚 Nuova voce</h3>
+            <button class="btn btn-icon" style="background:rgba(0,0,0,0.05)" onclick="closeProcModal()">✕</button>
+        </div>
+        <div class="cb-row" style="flex-wrap:wrap">
+            <div class="inp-field" style="flex:2; min-width:240px"><label>Titolo</label><input type="text" id="proc-titolo" placeholder="Es. Chiusura cassa a fine turno"></div>
+            <div class="inp-field" style="flex:1; min-width:150px"><label>Tipo</label><select id="proc-categoria"><option>Procedura</option><option>Cambiamento</option><option>Novità</option><option>Appunto</option></select></div>
+            <div class="inp-field" style="flex:1; min-width:150px"><label>Cognome Operatore</label><select id="proc-operatore"><option value="Andrea">Andrea</option><option value="Russo">Russo</option><option value="Baccheschi">Baccheschi</option><option value="Pezzano">Pezzano</option><option value="Sangiorgi">Sangiorgi</option></select></div>
+        </div>
+        <div class="cb-row">
+            <div class="inp-field" style="flex:1"><label>Contenuto</label><textarea id="proc-testo" rows="11" placeholder="Scrivi i passaggi, le novità o gli appunti. Vai a capo per ogni punto (puoi usare 1. 2. 3. oppure - )" style="width:100%; resize:vertical; font-family:inherit; font-size:0.92rem; line-height:1.5; padding:10px 12px; border-radius:10px; border:1px solid rgba(0,0,0,0.12)"></textarea></div>
+        </div>
+        <div class="cb-row" style="margin-bottom:0">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:700; color:#334155; cursor:pointer"><input type="checkbox" id="proc-fissata" style="width:18px; height:18px"> 📍 Fissa in cima</label>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:10px"><button class="btn btn-primary" style="height:44px; min-width:140px" onclick="saveProc()">💾 SALVA</button></div>
     </div>
 </div>
 
@@ -2401,6 +2451,10 @@ function startListening() {
             updateNoteBadge();
             if(!document.getElementById('module-note').classList.contains('hidden')) renderNote();
         }, errHandler);
+        onSnapshot(query(collection(db, "procedure_log"), orderBy("createdAt", "desc"), limit(1000)), (snap) => {
+            dataProc = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            try { if (!document.getElementById('note-sec-proc').classList.contains('hidden')) procRender(); } catch (e) {}
+        }, (e) => { console.warn('procedure_log non leggibile (regole Firestore da aggiornare?)', e); showToast('Procedure: pubblica le regole Firestore aggiornate', 'error'); });
     } catch(e) { console.error(e); showToast("Errore Init: " + e.message, "error"); }
 }
 
@@ -2901,6 +2955,7 @@ function gsBuildIndex() {
         const mans = [c.mansione, c.mansione2, c.mansione3].filter(Boolean).join(' · ');
         R.push({ g: 'Collaboratori', ic: '👥', t: `${c.cognome || ''} ${c.nome || ''}`.trim(), s: [dataCollabM.includes(c) ? 'Mecenate' : '', mans, c.stagione ? 'stagione ' + c.stagione : ''].filter(Boolean).join(' · '), hay: gsNorm([c.cognome, c.nome, c.nome + ' ' + c.cognome, c.cf, mans, c.mail, c.cellulare, c.comune, c.via].join(' ')), go: () => { collabSetImp(dataCollabM.includes(c) ? 'mecenate' : ''); switchModule('collab'); collabTab('list'); collabView(c.id); } });
     });
+    if (gsNavOk('note')) (dataProc || []).forEach(x => R.push({ g: 'Procedure', ic: '📚', t: x.titolo || '', s: [x.categoria, x.operatore].filter(Boolean).join(' · '), hay: gsNorm([x.titolo, x.testo, x.categoria, x.operatore].join(' ')), go: () => { switchModule('note'); noteTab('p'); document.getElementById('proc-q').value = x.titolo || ''; procRender(); } }));
     if (gsNavOk('note')) (dataNote || []).forEach(n => R.push({ g: 'Note', ic: '📝', t: String(n.testo || '').replace(/\s+/g, ' ').slice(0, 90), s: [n.destinatario, n.operatore, n.date].filter(Boolean).join(' · '), hay: gsNorm([n.testo, n.destinatario, n.operatore, gsDateHay((n.date || '').split('-').reverse().join('-').length === 10 && /^\d{4}/.test(n.date) ? n.date : (n.date || '').split('-').reverse().join('-'))].join(' ')), go: () => { switchModule('note'); openNotaGrande(null, n.id); } }));
     if (gsNavOk('incassi')) (dataIncassi || []).forEach(d => { if (!d.date) return; R.push({ g: 'Incassi', ic: '💰', t: gsDM(d.date) + (d.incasso_totale != null ? ' · ' + fmtEUR(d.incasso_totale) : ''), s: d.note || 'Giornata di incasso', hay: gsNorm(gsDateHay(d.date) + ' ' + (d.note || '') + ' incasso incassi'), date: d.date, go: () => { switchModule('incassi'); switchSubViewIncassi('archive'); gsSetDates('inc-arch-date-start', 'inc-arch-date-end', d.date); renderIncassiArchive(true); } }); });
     if (gsNavOk('ingressi')) { const by = {}; (dataIngressi || []).forEach(x => { if (!x.date) return; const o = by[x.date] || (by[x.date] = { tot: 0, hay: [], meteo: {} }); o.tot += x.totale || 0; o.hay.push(x.fascia, x.type, x.meteo, x.note); if (x.meteo) o.meteo[x.meteo] = 1; }); Object.keys(by).forEach(ds => { const o = by[ds]; R.push({ g: 'Nuoto Libero', ic: '🎫', t: gsDM(ds) + ' · ' + o.tot + ' ingressi', s: Object.keys(o.meteo).join(' · ') || 'Giornata registrata', hay: gsNorm(gsDateHay(ds) + ' ' + o.hay.filter(Boolean).join(' ') + ' ingressi nuoto libero'), date: ds, go: () => { switchModule('ingressi'); switchSubView('archive'); gsSetDates('arch-date-start', 'arch-date-end', ds); renderIngressiArchive(true); } }); }); }
@@ -4257,6 +4312,56 @@ function setNoteModalMode(editing) {
     document.getElementById('note-save-btn').innerText = editing ? '💾 SALVA MODIFICHE' : '📌 PUBBLICA';
 }
 
+// ---- Note: sezione "Procedure" (procedure di segreteria, cambiamenti, novità, appunti) ----
+let dataProc = [], procEditId = null; const procOpen = new Set();
+const procEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PROC_CAT = { 'Procedura': ['#1d4ed8', '#dbeafe', '📋'], 'Cambiamento': ['#b45309', '#fef3c7', '🔄'], 'Novità': ['#15803d', '#dcfce7', '✨'], 'Appunto': ['#475569', '#e2e8f0', '🗒️'] };
+window.noteTab = (t) => {
+    const p = t === 'p'; document.getElementById('note-sec-board').classList.toggle('hidden', p); document.getElementById('note-sec-proc').classList.toggle('hidden', !p);
+    document.getElementById('note-tab-b').classList.toggle('on', !p); document.getElementById('note-tab-p').classList.toggle('on', p);
+    document.getElementById('note-title').textContent = p ? '📚 Procedure' : '📌 Bacheca';
+    if (p) procRender(); else renderNote();
+};
+window.procRender = () => {
+    const q = (document.getElementById('proc-q').value || '').trim().toLowerCase(), cat = document.getElementById('proc-cat').value;
+    const L = dataProc.filter(x => (!cat || x.categoria === cat) && (!q || ((x.titolo || '') + ' ' + (x.testo || '') + ' ' + (x.categoria || '')).toLowerCase().includes(q)))
+        .sort((a, b) => (b.fissata ? 1 : 0) - (a.fissata ? 1 : 0) || String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+    document.getElementById('proc-count').textContent = L.length ? `${L.length} ${L.length === 1 ? 'voce' : 'voci'}` : '';
+    const fd = (iso) => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+    document.getElementById('proc-feed').innerHTML = L.length ? L.map(x => {
+        const c = PROC_CAT[x.categoria] || PROC_CAT['Appunto'], open = procOpen.has(x.id), long = (x.testo || '').length > 260 || (x.testo || '').split('\n').length > 5;
+        const upd = x.updatedAt && x.updatedAt !== x.createdAt ? ` · aggiornato ${fd(x.updatedAt)}` : '';
+        return `<div class="proc-card${x.fissata ? ' pin' : ''}"><div class="proc-top"><span class="proc-pill" style="color:${c[0]}; background:${c[1]}">${c[2]} ${procEsc(x.categoria || 'Appunto')}</span>${x.fissata ? '<span class="proc-pinned">📍 In evidenza</span>' : ''}
+            <div class="proc-btns"><button title="${x.fissata ? 'Togli da in evidenza' : 'Metti in evidenza'}" onclick="procPin('${x.id}')">📍</button><button title="Modifica" onclick="editProc('${x.id}')">✏️</button><button title="Elimina" onclick="delDoc('procedure_log','${x.id}')">🗑️</button></div></div>
+            <h4 class="proc-title">${procEsc(x.titolo || '(senza titolo)')}</h4>
+            <div class="proc-body${open || !long ? '' : ' clip'}">${procEsc(x.testo || '')}</div>
+            ${long ? `<button class="proc-more" onclick="procToggle('${x.id}')">${open ? 'Mostra meno' : 'Leggi tutto'}</button>` : ''}
+            <div class="proc-meta">${procEsc(x.operatore || '')} · ${fd(x.createdAt)}${upd}</div></div>`;
+    }).join('') : `<div class="proc-empty">${dataProc.length ? 'Nessuna voce corrisponde alla ricerca.' : 'Ancora nessuna voce. Con “+ Nuova voce” aggiungi procedure, cambiamenti, novità o appunti di lavoro.'}</div>`;
+};
+window.procToggle = (id) => { if (procOpen.has(id)) procOpen.delete(id); else procOpen.add(id); procRender(); };
+window.procPin = async (id) => { const x = dataProc.find(d => d.id === id); if (!x) return; try { await updateDoc(doc(db, 'procedure_log', id), { fissata: !x.fissata }); } catch (e) { showToast(e.message, 'error'); } };
+window.openProcModal = () => {
+    procEditId = null; document.getElementById('proc-modal-title').textContent = '📚 Nuova voce';
+    ['proc-titolo', 'proc-testo'].forEach(i => document.getElementById(i).value = ''); document.getElementById('proc-categoria').value = 'Procedura'; document.getElementById('proc-operatore').value = 'Andrea'; document.getElementById('proc-fissata').checked = false;
+    document.getElementById('proc-modal-overlay').classList.remove('hidden');
+};
+window.editProc = (id) => {
+    const x = dataProc.find(d => d.id === id); if (!x) return; procEditId = id; document.getElementById('proc-modal-title').textContent = '✏️ Modifica voce';
+    document.getElementById('proc-titolo').value = x.titolo || ''; document.getElementById('proc-testo').value = x.testo || ''; document.getElementById('proc-categoria').value = x.categoria || 'Procedura'; document.getElementById('proc-operatore').value = x.operatore || 'Andrea'; document.getElementById('proc-fissata').checked = !!x.fissata;
+    document.getElementById('proc-modal-overlay').classList.remove('hidden');
+};
+window.closeProcModal = () => { document.getElementById('proc-modal-overlay').classList.add('hidden'); procEditId = null; };
+window.saveProc = async () => {
+    const titolo = document.getElementById('proc-titolo').value.trim(), testo = document.getElementById('proc-testo').value.trim();
+    if (!titolo) return showToast('Scrivi un titolo', 'error'); if (!testo) return showToast('Scrivi il contenuto', 'error');
+    const now = new Date().toISOString(), common = { titolo, testo, categoria: document.getElementById('proc-categoria').value, operatore: document.getElementById('proc-operatore').value, fissata: document.getElementById('proc-fissata').checked };
+    try {
+        if (procEditId) { await updateDoc(doc(db, 'procedure_log', procEditId), { ...common, updatedAt: now }); showToast('Voce aggiornata!'); }
+        else { await addDoc(collection(db, 'procedure_log'), { ...common, createdAt: now, updatedAt: now }); showToast('Voce salvata!'); }
+        closeProcModal();
+    } catch (e) { showToast(e.message, 'error'); }
+};
 window.openNoteModal = () => {
     editIdNote = null;
     setNoteModalMode(false);
