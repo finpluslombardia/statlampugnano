@@ -622,6 +622,15 @@
     .proc-prev { font-size:.88rem; line-height:1.5; color:#475569; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; flex:1; }
     .proc-chip2 { align-self:flex-start; margin-top:10px; font-size:.74rem; font-weight:800; color:#15803d; background:rgba(220,252,231,.8); border-radius:999px; padding:3px 10px; }
     .proc-cf { display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:9px; border-top:1px solid rgba(100,116,139,.2); font-size:.75rem; color:#64748b; font-weight:600; } .proc-open { color:#2563eb; font-weight:800; }
+
+    /* barre di sezione (Bacheca / Procedure): compatte, a destra, stessa altezza */
+    .sec-bar { display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .sec-bar.proc-row { justify-content:space-between; } .sec-right { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .sec-ctl { height:40px !important; min-height:0 !important; box-sizing:border-box; border-radius:12px; border:1px solid rgba(100,116,139,.30); background:rgba(255,255,255,.55); box-shadow:inset 0 1px 3px rgba(30,41,59,.06); padding:0 12px; font-family:inherit; font-size:.85rem; font-weight:600; color:#334155; margin:0; width:auto; }
+    input.sec-ctl { width:210px; } select.sec-ctl { min-width:150px; }
+    .sec-chk { display:inline-flex; align-items:center; gap:7px; cursor:pointer; white-space:nowrap; } .sec-chk input { width:16px; height:16px; margin:0; }
+    .sec-btn.btn-primary { padding:0 18px !important; background:linear-gradient(180deg, rgba(96,165,250,.95), rgba(59,130,246,.95)); border:1px solid rgba(255,255,255,.5); box-shadow:0 4px 14px rgba(37,99,235,.3); color:#fff !important; font-weight:700; }
+    .proc-row .imp-seg button { padding:6px 13px; font-size:.82rem; }
 </style>
 </head>
 <body>
@@ -2216,16 +2225,15 @@
 
 <div id="module-note" class="module-container hidden" style="display:flex; flex-direction:column; height:100%">
     <div class="control-bar" style="padding:16px 20px">
-        <div class="cb-header" style="margin:0">
+        <div class="cb-header collab-hdr" style="margin:0">
             <span class="cb-title cb-title-lg" id="note-title">📌 Bacheca</span>
             <div class="imp-seg"><button type="button" id="note-tab-b" class="on" onclick="noteTab('b')">📌 Bacheca</button><button type="button" id="note-tab-p" onclick="noteTab('p')">📚 Procedure</button></div>
             <span></span>
         </div>
     </div>
     <div class="scroll-area" id="note-sec-board">
-        <div class="filter-row" style="justify-content:flex-start; align-items:flex-end; background:rgba(255,255,255,0.4); padding:15px; border-radius:16px; border:var(--glass-border); margin-bottom:22px; gap:16px">
-            <div class="inp-field" style="width:260px; flex:none"><label>Rivolto a</label>
-                <select id="note-filter-destinatario" onchange="renderNote()">
+        <div class="sec-bar">
+            <select id="note-filter-destinatario" class="sec-ctl" onchange="renderNote()" title="Rivolto a">
                     <option value="all">Tutti i destinatari</option>
                     <option value="Tutti">Tutti</option>
                     <option value="Apertura">Apertura</option>
@@ -2239,22 +2247,21 @@
                     <option value="Pezzano">Pezzano</option>
                     <option value="Sangiorgi">Sangiorgi</option>
                 </select>
-            </div>
-            <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; font-weight:600; color:#475569; cursor:pointer; height:44px">
-                <input type="checkbox" id="note-show-expired" onchange="renderNote()"> Mostra anche le note scadute
-            </label>
-            <button class="btn btn-primary" style="height:44px; padding:0 22px; margin-left:auto" onclick="openNoteModal()">+ Nuova Nota</button>
+            <label class="sec-ctl sec-chk"><input type="checkbox" id="note-show-expired" onchange="renderNote()"> Mostra anche le note scadute</label>
+            <button class="btn btn-primary sec-ctl sec-btn" onclick="openNoteModal()">+ Nuova Nota</button>
         </div>
         <div id="note-board"><div id="note-feed"></div><details id="note-done-wrap" class="hidden"><summary id="note-done-sum"></summary><div id="note-done-feed"></div></details></div>
     </div>
     <div class="scroll-area hidden" id="note-sec-proc">
         <div id="proc-home">
-            <div class="proc-bar">
-                <input type="text" id="proc-q" class="proc-search" placeholder="🔎 Cerca nelle procedure…" oninput="procRender()">
-                <select id="proc-areaf" class="proc-areaf" onchange="procAreaSet(this.value)"></select>
-                <button class="btn btn-primary" style="height:44px; padding:0 22px" onclick="openProcModal()">+ Nuova voce</button>
+            <div class="sec-bar proc-row">
+                <div class="imp-seg" id="proc-chips"></div>
+                <div class="sec-right">
+                    <input type="text" id="proc-q" class="sec-ctl" placeholder="🔎 Cerca nelle procedure…" oninput="procRender()">
+                    <select id="proc-areaf" class="sec-ctl" onchange="procAreaSet(this.value)"></select>
+                    <button class="btn btn-primary sec-ctl sec-btn" onclick="openProcModal()">+ Nuova voce</button>
+                </div>
             </div>
-            <div class="proc-chips" id="proc-chips"></div>
             <div id="proc-count"></div>
             <div id="proc-grid"></div>
         </div>
@@ -2271,7 +2278,7 @@
             <button class="btn btn-icon" style="background:rgba(255,255,255,.55)" onclick="closeProcModal()">✕</button>
         </div>
         <div class="cb-row" style="flex-wrap:wrap">
-            <div class="inp-field" style="flex:1; min-width:150px"><label>Tipo</label><select id="proc-categoria"><option>Procedura</option><option>Cambiamento</option><option>Novità</option><option>Appunto</option></select></div>
+            <div class="inp-field" style="flex:1; min-width:150px"><label>Tipo</label><select id="proc-categoria"><option>Standard</option><option>Procedura</option><option>Cambiamento</option><option>Novità</option><option>Appunto</option></select></div>
             <div class="inp-field" style="flex:1.3; min-width:200px"><label>Area di lavoro</label><input type="text" id="proc-area" list="proc-area-list" placeholder="Scegli o scrivi (es. Cassa e pagamenti)"><datalist id="proc-area-list"></datalist></div>
             <div class="inp-field" style="flex:1; min-width:150px"><label>Cognome Operatore</label><select id="proc-operatore"><option value="Andrea">Andrea</option><option value="Russo">Russo</option><option value="Baccheschi">Baccheschi</option><option value="Pezzano">Pezzano</option><option value="Sangiorgi">Sangiorgi</option></select></div>
         </div>
@@ -4405,7 +4412,7 @@ function setNoteModalMode(editing) {
 // ---- Note: sezione "Procedure" (procedure di segreteria, cambiamenti, novità, appunti) ----
 let dataProc = [], procEditId = null, procSel = null, procTipo = '', procAreaF = ''; const procDone = new Set();
 const procEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const PROC_CAT = { 'Procedura': ['#1d4ed8', '#dbeafe', '📋', 'Procedure'], 'Cambiamento': ['#b45309', '#fef3c7', '🔄', 'Cambiamenti'], 'Novità': ['#15803d', '#dcfce7', '✨', 'Novità'], 'Appunto': ['#475569', '#e2e8f0', '🗒️', 'Appunti'] };
+const PROC_CAT = { 'Standard': ['#6d28d9', '#ede9fe', '⭐', 'Standard'], 'Procedura': ['#1d4ed8', '#dbeafe', '📋', 'Procedure'], 'Cambiamento': ['#b45309', '#fef3c7', '🔄', 'Cambiamenti'], 'Novità': ['#15803d', '#dcfce7', '✨', 'Novità'], 'Appunto': ['#475569', '#e2e8f0', '🗒️', 'Appunti'] };
 const PROC_AREE = ['Cassa e pagamenti', 'Iscrizioni e abbonamenti', 'Accoglienza e ingressi', 'Corsi e istruttori', 'Spogliatoi e impianto', 'Comunicazioni', 'Amministrazione', 'Generale'];
 const procArea = (x) => (x.area || '').trim() || 'Generale';
 const procAge = (iso) => iso ? (Date.now() - new Date(iso).getTime()) / 86400000 : 9999;
@@ -4470,11 +4477,27 @@ window.noteTab = (t) => {
 window.procPick = (id) => { procSel = id; procRender(); const sc = document.getElementById('note-sec-proc'); if (sc) sc.scrollTop = 0; };
 window.procTipoSet = (t) => { procTipo = t; procRender(); };
 window.procBack = () => { procSel = null; procRender(); const sc = document.getElementById('note-sec-proc'); if (sc) sc.scrollTop = 0; };
+const PROC_STD = [
+    ['Apertura segreteria', 'Accoglienza e ingressi', 'Cosa fare all\'inizio del turno, prima di aprire agli utenti.', ['Accendi computer, gestionale e POS', 'Controlla il fondo cassa e verifica che sia corretto', 'Leggi le note in Bacheca e i messaggi del turno precedente', 'Controlla che ingressi, luci e spogliatoi siano pronti', 'Apri la segreteria e l\'accesso agli utenti']],
+    ['Chiusura cassa e segreteria', 'Cassa e pagamenti', 'Da fare a fine turno o a fine giornata prima di chiudere la segreteria.', ['Consulta il riepilogo degli incassi della giornata', 'Conta il contante e confrontalo con il totale', 'Registra gli incassi nella sezione Incassi', 'Metti fondo cassa e contante in cassaforte', 'Scrivi in Bacheca eventuali segnalazioni per il turno dopo', 'Spegni computer, POS e luci e chiudi la segreteria']],
+    ['Annullo scontrino', 'Cassa e pagamenti', 'Come correggere uno scontrino emesso per errore.', ['Individua lo scontrino da annullare e il motivo', 'Chiedi l\'autorizzazione al responsabile', 'Esegui l\'annullo (storno) sul registratore di cassa', 'Conserva lo scontrino originale insieme a quello di annullo', 'Annota data, importo e motivo dell\'annullo']],
+    ['Rimborso o credito a un utente', 'Iscrizioni e abbonamenti', 'Cosa fare quando un utente chiede un rimborso o un credito.', ['Verifica l\'abbonamento o l\'ingresso e il motivo della richiesta', 'Controlla il regolamento: spetta rimborso, credito o niente?', 'Chiedi l\'autorizzazione alla direzione', 'Registra il rimborso o il credito', 'Comunica all\'utente l\'esito']],
+    ['Oggetti smarriti', 'Spogliatoi e impianto', 'Come gestire gli oggetti trovati nell\'impianto.', ['Annota data, luogo e descrizione dell\'oggetto', 'Conservalo nel punto dedicato della segreteria', 'Alla richiesta verifica la descrizione e fai firmare la consegna']],
+    ['Reclami e segnalazioni', 'Comunicazioni', 'Come ricevere e gestire un reclamo di un utente.', ['Ascolta l\'utente e raccogli i dati essenziali', 'Non promettere soluzioni immediate', 'Annota la segnalazione in Bacheca', 'Informa il responsabile', 'Ricontatta l\'utente con la risposta']]];
+window.procSeedStd = async () => {
+    if (!confirm('Aggiungere 6 procedure standard di esempio? Sono bozze da controllare e adattare.')) return;
+    const now = new Date().toISOString();
+    try {
+        for (const [titolo, area, intro, passi] of PROC_STD) await addDoc(collection(db, 'procedure_log'), { titolo, area, categoria: 'Standard', operatore: 'Andrea', fissata: false, sintesi: '', passaggi: '', attenzione: '', testo: '', createdAt: now, updatedAt: now,
+            blocchi: [{ t: 'testo', v: procEsc(intro) }, { t: 'passi', v: passi.map(procEsc) }, { t: 'attenzione', v: 'Bozza di esempio: controlla e adatta i passaggi alla procedura reale del centro prima di usarla.' }] });
+        showToast('Procedure standard aggiunte');
+    } catch (e) { showToast(e.message, 'error'); }
+};
 window.procAreaSet = (a) => { procAreaF = a; procRender(); };
 window.procRender = () => {
     const q = (document.getElementById('proc-q').value || '').trim().toLowerCase();
     const chips = [['', 'Tutto']].concat(Object.entries(PROC_CAT).map(([k, v]) => [k, v[2] + ' ' + v[3]]));
-    document.getElementById('proc-chips').innerHTML = chips.map(([k, l]) => `<button class="${procTipo === k ? 'on' : ''}" onclick="procTipoSet('${k}')">${l}</button>`).join('');
+    document.getElementById('proc-chips').innerHTML = chips.map(([k, l]) => `<button type="button" class="${procTipo === k ? 'on' : ''}" onclick="procTipoSet('${k}')">${l}</button>`).join('');
     const areas = Array.from(new Set(dataProc.map(procArea))).sort((a, b) => (a === 'Generale') - (b === 'Generale') || a.localeCompare(b, 'it')); if (procAreaF && !areas.includes(procAreaF)) procAreaF = '';
     const sf = document.getElementById('proc-areaf'); sf.innerHTML = '<option value="">Tutte le aree</option>' + areas.map(a => `<option value="${procEsc(a)}"${a === procAreaF ? ' selected' : ''}>${procEsc(a)}</option>`).join('');
     const dl = document.getElementById('proc-area-list'); if (dl) dl.innerHTML = Array.from(new Set(PROC_AREE.concat(areas))).map(a => `<option value="${procEsc(a)}">`).join('');
@@ -4490,7 +4513,7 @@ window.procRender = () => {
                 <div class="proc-carea">${procEsc(procArea(y))}</div><h4 class="proc-ctitle">${procEsc(y.titolo || '(senza titolo)')}</h4>
                 <div class="proc-prev">${procEsc(pv) || '<i>Nessuna anteprima</i>'}</div>${n ? `<div class="proc-chip2">🔢 ${n} ${n === 1 ? 'passaggio' : 'passaggi'}</div>` : ''}
                 <div class="proc-cf"><span>${procEsc(y.operatore || '')} · ${procDate(y.updatedAt || y.createdAt)}</span><span class="proc-open">Apri →</span></div></div>`; }).join('')
-            : `<div class="proc-none" style="grid-column:1/-1; text-align:center; padding:36px 0">${dataProc.length ? 'Nessuna voce corrisponde ai filtri.' : 'Ancora nessuna voce: con “+ Nuova voce” aggiungi la prima procedura, novità o appunto.'}</div>`;
+            : (procTipo === 'Standard' && !q && !procAreaF ? `<div class="proc-none" style="grid-column:1/-1; text-align:center; padding:36px 0">Qui vanno le procedure standard di lavoro (apertura, chiusura cassa, annullo scontrino…).<br><br><button class="btn btn-primary" style="height:44px; padding:0 22px" onclick="procSeedStd()">⭐ Aggiungi le procedure standard di esempio</button><div style="margin-top:8px; font-size:.78rem">Sono bozze da controllare e adattare: puoi modificarle o eliminarle.</div></div>` : `<div class="proc-none" style="grid-column:1/-1; text-align:center; padding:36px 0">${dataProc.length ? 'Nessuna voce corrisponde ai filtri.' : 'Ancora nessuna voce: con “+ Nuova voce” aggiungi la prima procedura, novità o appunto.'}</div>`);
         return;
     }
     const c = PROC_CAT[x.categoria] || PROC_CAT['Appunto'], upd = x.updatedAt && x.updatedAt !== x.createdAt ? ` · aggiornato il ${procDate(x.updatedAt)}` : '';
