@@ -2281,7 +2281,7 @@
 </div>
 
 <!-- Modale: Procedure -->
-<div id="proc-modal-overlay" class="hidden" style="position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px" onclick="if(event.target===this) closeProcModal()">
+<div id="proc-modal-overlay" class="hidden" style="position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px">
     <div class="proc-modal">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px">
             <h3 id="proc-modal-title" style="margin:0; font-size:1.15rem">📚 Nuova voce</h3>
@@ -2312,7 +2312,7 @@
 </div>
 
 <!-- Modale: Nuova Nota -->
-<div id="note-modal-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px" onclick="if(event.target===this) closeNoteModal()">
+<div id="note-modal-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px">
     <div class="glass-card" style="width:100%; max-width:640px; max-height:90vh; overflow-y:auto; padding:24px; background:rgba(255,255,255,0.97)">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px">
             <h3 id="note-modal-title" style="margin:0; font-size:1.15rem">📝 Nuova Nota</h3>
@@ -4462,12 +4462,15 @@ window.procLi = (L, html, focus, after) => {
 window.procAddBlock = (t, v, focus = true) => {
     const box = document.getElementById('proc-blocks'), m = PB[t]; if (!m) return; const d = document.createElement('div'), isList = t === 'passi' || t === 'elenco', isLine = t === 'h1' || t === 'h2';
     d.className = 'pb pb-' + t; d.dataset.t = t;
-    d.innerHTML = `<div class="pb-bar"><span class="pb-lab">${m[0]}</span><span class="pb-ctl"><button type="button" title="Sposta su" onclick="procBMove(this,-1)">↑</button><button type="button" title="Sposta giù" onclick="procBMove(this,1)">↓</button><button type="button" title="Rimuovi blocco" onclick="this.closest('.pb').remove()">✕</button></span></div>`
+    d.innerHTML = `<div class="pb-bar"><span class="pb-lab">${m[0]}</span><span class="pb-ctl">${isList ? `<button type="button" class="pb-conv" onclick="procBConv(this)" style="width:auto;padding:0 9px;font-weight:600"></button>` : ''}<button type="button" title="Sposta su" onclick="procBMove(this,-1)">↑</button><button type="button" title="Sposta giù" onclick="procBMove(this,1)">↓</button><button type="button" title="Rimuovi blocco" onclick="this.closest('.pb').remove()">✕</button></span></div>`
         + (isList ? `<div class="pb-list"></div><button type="button" class="pb-addli" onclick="procLi(this.previousElementSibling,'',true)">+ ${t === 'passi' ? 'Aggiungi passaggio' : 'Aggiungi voce'}</button>` : `<div class="pb-ed${isLine ? ' pb-line' : ''}" contenteditable="true" data-ph="${m[1]}"></div>`);
     box.appendChild(d);
+    if (isList) procConvUI(d);
     if (isList) { const L = d.querySelector('.pb-list'); (Array.isArray(v) && v.length ? v : ['']).forEach(x => procLi(L, x, false)); } else d.querySelector('.pb-ed').innerHTML = v || '';
     if (focus) { const el = d.querySelector('.pb-ed'); if (el) el.focus(); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 };
+const procConvUI = (d) => { const t = d.dataset.t, c = d.querySelector('.pb-conv'); if (!c) return; c.textContent = t === 'passi' ? '↔ In elenco puntato' : '↔ In passaggi numerati'; c.title = t === 'passi' ? 'Trasforma in elenco puntato' : 'Trasforma in passaggi numerati'; };
+window.procBConv = (btn) => { const d = btn.closest('.pb'), t = d.dataset.t === 'passi' ? 'elenco' : 'passi'; d.classList.remove('pb-passi', 'pb-elenco'); d.classList.add('pb-' + t); d.dataset.t = t; d.querySelector('.pb-lab').textContent = PB[t][0]; d.querySelector('.pb-addli').textContent = '+ ' + (t === 'passi' ? 'Aggiungi passaggio' : 'Aggiungi voce'); procConvUI(d); };
 window.procBMove = (btn, dir) => { const b = btn.closest('.pb'); if (dir < 0 && b.previousElementSibling) b.parentNode.insertBefore(b, b.previousElementSibling); else if (dir > 0 && b.nextElementSibling) b.parentNode.insertBefore(b.nextElementSibling, b); };
 const procReadBlocks = () => { const out = []; document.querySelectorAll('#proc-blocks .pb').forEach(d => { const t = d.dataset.t;
     if (d.querySelector('.pb-list')) { const items = Array.from(d.querySelectorAll('.pb-li .pb-ed')).map(e => procClean(e.innerHTML)).filter(Boolean); if (items.length) out.push({ t, v: items }); }
@@ -4768,7 +4771,7 @@ window.openNotaGrande = (ev, id) => {
     const todayStr = fmtDateISO(new Date()), isExpired = n.scadenza && n.scadenza < todayStr;
     const sc = n.scadenza ? n.scadenza.split('-').reverse().join('-') : null;
     const m = document.createElement('div'); m.id = 'note-modal';
-    m.onclick = (e) => { if (e.target === m) closeNotaGrande(); };
+    m.onmousedown = (e) => { m._dn = e.target === m; }; m.onclick = (e) => { if (e.target === m && m._dn) closeNotaGrande(); };
     m.innerHTML = `<div class="postit-big" style="--bg:${bg}">
         <button class="pb-close" onclick="closeNotaGrande()" title="Chiudi">✕</button>
         <div class="pb-top"><span class="p-chip" style="font-size:.78rem;font-weight:800;padding:3px 11px;border-radius:20px;color:#fff;background:${destColor}">${escNote(n.destinatario || 'Tutti')}</span>
@@ -5192,7 +5195,7 @@ window.collabView = (id) => {
     const val = (f) => { const t = collabFmt(f, c); if (!t && COLLAB_FORM_REQ.includes(f[0])) return '<b style="color:#dc2626">Mancante</b>'; if (!t) return '<span style="color:#cbd5e1">—</span>';
         let col = ''; if (COLLAB_SCAD_KEYS.includes(f[0]) && collabIsoOk(c[f[0]])) { const d = Math.round((new Date(c[f[0]] + 'T12:00:00') - today) / 86400000); col = d < 0 ? '#dc2626' : d <= 30 ? '#ea580c' : d <= 60 ? '#ca8a04' : ''; }
         return `<b${col ? ` style="color:${col}"` : ''}>${collabEsc(t)}</b>`; };
-    const m = document.createElement('div'); m.id = 'collab-modal'; m.onclick = (e) => { if (e.target === m) m.remove(); };
+    const m = document.createElement('div'); m.id = 'collab-modal'; m.onmousedown = (e) => { m._dn = e.target === m; }; m.onclick = (e) => { if (e.target === m && m._dn) m.remove(); };
     m.innerHTML = `<div class="cm-box"><div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
         <div><h3 style="margin:0; font-size:1.35rem">${collabEsc(c.cognome)} ${collabEsc(c.nome)}${sex}</h3><div style="font-size:.8rem; color:#64748b; font-weight:600">Stagione ${collabEsc(c.stagione || collabSeason)}${c.cf ? ' · ' + collabEsc(c.cf) : ''}</div></div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">${collabContactBtns(c).replace(/margin-right:6px;/g, '')}<button class="btn btn-primary" onclick="collabEdit('${c.id}')">✏️ Modifica</button><button class="btn" onclick="document.getElementById('collab-modal').remove()">✕</button></div></div>
@@ -5396,7 +5399,7 @@ window.collabEdit = (id) => {
         if (t === 'date') { const dv = collabNormDate(v); return `<input type="date" id="cf-${f[0]}" value="${collabIsoOk(dv) ? dv : ''}"${f[0] === 'scadCM' ? ' onchange="collabCMAuto()"' : f[0] === 'scadBlsd' ? ' onchange="collabBlsdAuto()"' : ''}>`; }
         if (t === 'num') return `<input type="text" inputmode="decimal" id="cf-${f[0]}" value="${collabEsc(v)}">`;
         return `<input type="${t === 'email' ? 'email' : t === 'tel' ? 'tel' : 'text'}" id="cf-${f[0]}" value="${collabEsc(v)}">`; };
-    const m = document.createElement('div'); m.id = 'collab-modal'; m.onclick = (e) => { if (e.target === m) m.remove(); };
+    const m = document.createElement('div'); m.id = 'collab-modal';
     m.innerHTML = `<div class="cm-box"><div style="display:flex; justify-content:space-between; align-items:center; gap:10px"><h3 style="margin:0; font-size:1.2rem">${c ? '✏️ ' + collabEsc((c.cognome || '') + ' ' + (c.nome || '')) : '➕ Nuovo collaboratore'} <span style="font-size:.8rem; color:#64748b; font-weight:600">· stagione ${collabSeason}</span></h3><button class="btn" onclick="document.getElementById('collab-modal').remove()">✕</button></div>
         ${groups.map(([g, fs]) => { const col = GCOL[g] || '100,116,139'; const fld = (f) => `<div class="inp-field"><label>${f[1]}</label>${inp(f)}</div>`;
             let body; if (g === 'Brevetti e abilitazioni') { const rows = [['Salvamento', ['brevSalv', 'nBrevSalv', 'scadBrevSalv']], ['SIT', ['brevSit', 'nBrevSit', 'scadBrevSit']], ['BLSD', ['brevBlsd', 'scadBlsd']]]; body = rows.map(([t, ks]) => `<div class="cm-brev"><div class="cm-brev-t">${t}</div><div class="cm-grid3">${ks.map(k => fld(fs.find(f => f[0] === k))).join('')}</div></div>`).join(''); }
