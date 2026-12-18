@@ -605,6 +605,23 @@
     .pb-addli { margin-top:8px; border:1px dashed rgba(100,116,139,.45); background:transparent; border-radius:10px; padding:6px 12px; font-size:.8rem; font-weight:700; color:#475569; cursor:pointer; font-family:inherit; }
     .pe-add { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; } .pe-add span { font-size:.78rem; font-weight:800; color:#475569; margin-right:4px; }
     .pe-add button { border:1px solid rgba(255,255,255,.9); background:rgba(255,255,255,.6); border-radius:999px; padding:6px 12px; font-size:.8rem; font-weight:700; color:#1e293b; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(30,41,59,.10); } .pe-add button:hover { background:#fff; }
+
+    .proc-back { display:inline-block !important; margin:0 0 12px; padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.6); border:1px solid rgba(255,255,255,.9); box-shadow:0 2px 8px rgba(30,41,59,.10); }
+    .proc-main { max-width:980px; margin:0 auto; }
+    .proc-bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:14px; border-radius:22px; background:linear-gradient(150deg, rgba(255,255,255,.46), rgba(206,224,255,.30) 60%, rgba(228,214,255,.26)); border:1px solid rgba(255,255,255,.78); box-shadow:0 12px 36px rgba(30,41,59,.12), inset 0 1px 0 rgba(255,255,255,.95); backdrop-filter:blur(22px); }
+    .proc-bar .proc-search { flex:1; min-width:220px; width:auto; }
+    .proc-areaf { height:42px; border-radius:12px; border:1px solid rgba(100,116,139,.30); background:rgba(255,255,255,.5); padding:0 12px; font-family:inherit; font-size:.88rem; font-weight:600; color:#334155; min-width:170px; }
+    #proc-home .proc-chips { margin:14px 2px 4px; } #proc-count { font-size:.8rem; font-weight:700; color:#64748b; margin:6px 4px 12px; }
+    #proc-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px; align-items:stretch; }
+    .proc-card { display:flex; flex-direction:column; cursor:pointer; background:linear-gradient(150deg, rgba(255,255,255,.55), rgba(206,224,255,.32) 65%, rgba(228,214,255,.28)); border:1px solid rgba(255,255,255,.8); border-radius:24px; padding:16px 18px 14px; box-shadow:0 14px 38px rgba(30,41,59,.14), inset 0 1px 0 rgba(255,255,255,.95); backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%); transition:transform .15s, box-shadow .15s; }
+    .proc-card:hover { transform:translateY(-3px); box-shadow:0 20px 46px rgba(30,41,59,.20), inset 0 1px 0 rgba(255,255,255,.95); }
+    .proc-card.pin { border-color:rgba(251,146,60,.6); }
+    .proc-ct { display:flex; align-items:center; gap:8px; } .proc-ct .proc-pinned { margin-left:auto; font-size:.95rem; }
+    .proc-carea { margin-top:10px; font-size:.7rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#64748b; }
+    .proc-ctitle { margin:3px 0 6px; font-size:1.08rem; color:#0f172a; line-height:1.25; }
+    .proc-prev { font-size:.88rem; line-height:1.5; color:#475569; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; flex:1; }
+    .proc-chip2 { align-self:flex-start; margin-top:10px; font-size:.74rem; font-weight:800; color:#15803d; background:rgba(220,252,231,.8); border-radius:999px; padding:3px 10px; }
+    .proc-cf { display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:9px; border-top:1px solid rgba(100,116,139,.2); font-size:.75rem; color:#64748b; font-weight:600; } .proc-open { color:#2563eb; font-weight:800; }
 </style>
 </head>
 <body>
@@ -2231,14 +2248,17 @@
         <div id="note-board"><div id="note-feed"></div><details id="note-done-wrap" class="hidden"><summary id="note-done-sum"></summary><div id="note-done-feed"></div></details></div>
     </div>
     <div class="scroll-area hidden" id="note-sec-proc">
-        <div class="proc-wrap" id="proc-wrap">
-            <aside class="proc-side">
-                <button class="btn btn-primary proc-new" onclick="openProcModal()">+ Nuova voce</button>
+        <div id="proc-home">
+            <div class="proc-bar">
                 <input type="text" id="proc-q" class="proc-search" placeholder="🔎 Cerca nelle procedure…" oninput="procRender()">
-                <div class="proc-chips" id="proc-chips"></div>
-                <div id="proc-list"></div>
-            </aside>
-            <section class="proc-main" id="proc-main"></section>
+                <select id="proc-areaf" class="proc-areaf" onchange="procAreaSet(this.value)"></select>
+                <button class="btn btn-primary" style="height:44px; padding:0 22px" onclick="openProcModal()">+ Nuova voce</button>
+            </div>
+            <div class="proc-chips" id="proc-chips"></div>
+            <div id="proc-count"></div>
+            <div id="proc-grid"></div>
+        </div>
+        <section class="proc-main hidden" id="proc-main"></section>
         </div>
     </div>
 </div>
@@ -4383,7 +4403,7 @@ function setNoteModalMode(editing) {
 }
 
 // ---- Note: sezione "Procedure" (procedure di segreteria, cambiamenti, novità, appunti) ----
-let dataProc = [], procEditId = null, procSel = null, procTipo = ''; const procDone = new Set();
+let dataProc = [], procEditId = null, procSel = null, procTipo = '', procAreaF = ''; const procDone = new Set();
 const procEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PROC_CAT = { 'Procedura': ['#1d4ed8', '#dbeafe', '📋', 'Procedure'], 'Cambiamento': ['#b45309', '#fef3c7', '🔄', 'Cambiamenti'], 'Novità': ['#15803d', '#dcfce7', '✨', 'Novità'], 'Appunto': ['#475569', '#e2e8f0', '🗒️', 'Appunti'] };
 const PROC_AREE = ['Cassa e pagamenti', 'Iscrizioni e abbonamenti', 'Accoglienza e ingressi', 'Corsi e istruttori', 'Spogliatoi e impianto', 'Comunicazioni', 'Amministrazione', 'Generale'];
@@ -4415,6 +4435,7 @@ const procBlocks = (x) => {
     if (x.attenzione) b.push({ t: 'attenzione', v: e(x.attenzione) }); if (x.testo) b.push({ t: 'testo', v: e(x.testo) });
     return b;
 };
+const procPrev = (x) => procBlocks(x).map(b => (Array.isArray(b.v) ? b.v.join(', ') : b.v).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim()).filter(Boolean).join('  ·  ');
 const procPlain = (x) => procBlocks(x).map(b => Array.isArray(b.v) ? b.v.join(' ') : b.v).join(' ').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g, ' ');
 window.procLi = (L, html, focus, after) => {
     const li = document.createElement('div'); li.className = 'pb-li'; li.innerHTML = '<span class="pb-n"></span><div class="pb-ed pb-line" contenteditable="true" data-ph="Scrivi un punto…"></div>';
@@ -4446,27 +4467,30 @@ window.noteTab = (t) => {
     document.getElementById('note-title').textContent = p ? '📚 Procedure' : '📌 Bacheca';
     if (p) procRender(); else renderNote();
 };
-window.procPick = (id) => { procSel = id; procRender(); const m = document.getElementById('proc-main'); if (m && window.innerWidth < 900) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+window.procPick = (id) => { procSel = id; procRender(); const sc = document.getElementById('note-sec-proc'); if (sc) sc.scrollTop = 0; };
 window.procTipoSet = (t) => { procTipo = t; procRender(); };
+window.procBack = () => { procSel = null; procRender(); const sc = document.getElementById('note-sec-proc'); if (sc) sc.scrollTop = 0; };
+window.procAreaSet = (a) => { procAreaF = a; procRender(); };
 window.procRender = () => {
     const q = (document.getElementById('proc-q').value || '').trim().toLowerCase();
     const chips = [['', 'Tutto']].concat(Object.entries(PROC_CAT).map(([k, v]) => [k, v[2] + ' ' + v[3]]));
     document.getElementById('proc-chips').innerHTML = chips.map(([k, l]) => `<button class="${procTipo === k ? 'on' : ''}" onclick="procTipoSet('${k}')">${l}</button>`).join('');
-    const L = dataProc.filter(x => (!procTipo || x.categoria === procTipo) && (!q || [x.titolo, procPlain(x), x.area, x.categoria].join(' ').toLowerCase().includes(q)));
-    const byArea = {}; L.forEach(x => { (byArea[procArea(x)] = byArea[procArea(x)] || []).push(x); });
-    const cmp = (a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''));
-    const item = (x) => { const c = PROC_CAT[x.categoria] || PROC_CAT['Appunto'], f = procFlag(x); return `<button class="proc-it${procSel === x.id ? ' sel' : ''}" onclick="procPick('${x.id}')"><span class="proc-ic" style="background:${c[1]}">${c[2]}</span><span class="proc-it-t">${procEsc(x.titolo || '(senza titolo)')}</span>${f ? `<span class="proc-flag ${f === 'Nuovo' ? 'n' : 'u'}">${f}</span>` : ''}</button>`; };
-    const pins = L.filter(x => x.fissata).sort(cmp);
-    let h = pins.length ? `<div class="proc-grp"><div class="proc-gh">📍 In evidenza</div>${pins.map(item).join('')}</div>` : '';
-    Object.keys(byArea).sort((a, b) => (a === 'Generale') - (b === 'Generale') || a.localeCompare(b, 'it')).forEach(a => { const rows = byArea[a].filter(x => !x.fissata).sort((x, y) => (x.titolo || '').localeCompare(y.titolo || '', 'it')); if (rows.length) h += `<div class="proc-grp"><div class="proc-gh">${procEsc(a)} <span>${rows.length}</span></div>${rows.map(item).join('')}</div>`; });
-    document.getElementById('proc-list').innerHTML = h || `<div class="proc-none">${dataProc.length ? 'Nessun risultato.' : 'Ancora nessuna voce.'}</div>`;
-    const dl = document.getElementById('proc-area-list'); if (dl) dl.innerHTML = Array.from(new Set(PROC_AREE.concat(dataProc.map(procArea)))).map(a => `<option value="${procEsc(a)}">`).join('');
+    const areas = Array.from(new Set(dataProc.map(procArea))).sort((a, b) => (a === 'Generale') - (b === 'Generale') || a.localeCompare(b, 'it')); if (procAreaF && !areas.includes(procAreaF)) procAreaF = '';
+    const sf = document.getElementById('proc-areaf'); sf.innerHTML = '<option value="">Tutte le aree</option>' + areas.map(a => `<option value="${procEsc(a)}"${a === procAreaF ? ' selected' : ''}>${procEsc(a)}</option>`).join('');
+    const dl = document.getElementById('proc-area-list'); if (dl) dl.innerHTML = Array.from(new Set(PROC_AREE.concat(areas))).map(a => `<option value="${procEsc(a)}">`).join('');
+    const L = dataProc.filter(x => (!procTipo || x.categoria === procTipo) && (!procAreaF || procArea(x) === procAreaF) && (!q || [x.titolo, procPlain(x), x.area, x.categoria].join(' ').toLowerCase().includes(q)))
+        .sort((a, b) => (b.fissata ? 1 : 0) - (a.fissata ? 1 : 0) || String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
     const x = dataProc.find(d => d.id === procSel), main = document.getElementById('proc-main');
-    document.getElementById('proc-wrap').classList.toggle('has-sel', !!x);
-    if (!x) { // schermata iniziale: ultime novità
-        const rec = dataProc.slice().sort(cmp).slice(0, 6);
-        main.innerHTML = `<div class="proc-home"><div class="proc-home-h">📚 Procedure di segreteria</div><p>Qui trovi come si lavora in segreteria: procedure passo-passo, cambiamenti, novità e appunti. Scegli una voce a sinistra, oppure cerca per parola.</p>
-            ${rec.length ? `<div class="proc-home-s">Ultimi aggiornamenti</div>${rec.map(r => { const c = PROC_CAT[r.categoria] || PROC_CAT['Appunto']; return `<button class="proc-rec" onclick="procPick('${r.id}')"><span class="proc-ic" style="background:${c[1]}">${c[2]}</span><span><b>${procEsc(r.titolo || '')}</b><small>${procEsc(procArea(r))} · ${procDate(r.updatedAt || r.createdAt)}</small></span></button>`; }).join('')}` : '<p class="proc-none">Ancora nessuna voce: con “+ Nuova voce” aggiungi la prima.</p>'}</div>`;
+    document.getElementById('proc-home').classList.toggle('hidden', !!x); main.classList.toggle('hidden', !x);
+    if (!x) { // home: card con anteprima
+        document.getElementById('proc-count').textContent = L.length ? `${L.length} ${L.length === 1 ? 'voce' : 'voci'}` : '';
+        document.getElementById('proc-grid').innerHTML = L.length ? L.map(y => {
+            const c = PROC_CAT[y.categoria] || PROC_CAT['Appunto'], f = procFlag(y), bl = procBlocks(y), n = bl.filter(b => b.t === 'passi').reduce((k, b) => k + (b.v || []).length, 0), pv = procPrev(y);
+            return `<div class="proc-card${y.fissata ? ' pin' : ''}" onclick="procPick('${y.id}')"><div class="proc-ct"><span class="proc-pill" style="color:${c[0]}; background:${c[1]}">${c[2]} ${procEsc(y.categoria || 'Appunto')}</span>${f ? `<span class="proc-flag ${f === 'Nuovo' ? 'n' : 'u'}">${f}</span>` : ''}${y.fissata ? '<span class="proc-pinned" title="In evidenza">📍</span>' : ''}</div>
+                <div class="proc-carea">${procEsc(procArea(y))}</div><h4 class="proc-ctitle">${procEsc(y.titolo || '(senza titolo)')}</h4>
+                <div class="proc-prev">${procEsc(pv) || '<i>Nessuna anteprima</i>'}</div>${n ? `<div class="proc-chip2">🔢 ${n} ${n === 1 ? 'passaggio' : 'passaggi'}</div>` : ''}
+                <div class="proc-cf"><span>${procEsc(y.operatore || '')} · ${procDate(y.updatedAt || y.createdAt)}</span><span class="proc-open">Apri →</span></div></div>`; }).join('')
+            : `<div class="proc-none" style="grid-column:1/-1; text-align:center; padding:36px 0">${dataProc.length ? 'Nessuna voce corrisponde ai filtri.' : 'Ancora nessuna voce: con “+ Nuova voce” aggiungi la prima procedura, novità o appunto.'}</div>`;
         return;
     }
     const c = PROC_CAT[x.categoria] || PROC_CAT['Appunto'], upd = x.updatedAt && x.updatedAt !== x.createdAt ? ` · aggiornato il ${procDate(x.updatedAt)}` : '';
@@ -4477,7 +4501,7 @@ window.procRender = () => {
         if (b.t === 'elenco') return `<ul class="proc-b-ul">${(v || []).map(t => `<li>${procClean(t)}</li>`).join('')}</ul>`;
         if (b.t === 'attenzione') return `<div class="proc-warn"><b>⚠️ Attenzione</b><div>${procClean(v)}</div></div>`;
         if (b.t === 'nota') return `<div class="proc-b-note"><b>💡 Nota</b><div>${procClean(v)}</div></div>`; return ''; }).join('');
-    main.innerHTML = `<button class="proc-back" onclick="procSel=null; procRender()">← Tutte le voci</button>
+    main.innerHTML = `<button class="proc-back" onclick="procBack()">← Tutte le voci</button>
         <div class="proc-head"><div><span class="proc-pill" style="color:${c[0]}; background:${c[1]}">${c[2]} ${procEsc(x.categoria || 'Appunto')}</span><span class="proc-area">${procEsc(procArea(x))}</span>${x.fissata ? '<span class="proc-pinned">📍 In evidenza</span>' : ''}</div>
             <div class="proc-btns"><button title="${x.fissata ? 'Togli da in evidenza' : 'Metti in evidenza'}" onclick="procPin('${x.id}')">📍</button><button title="Modifica" onclick="editProc('${x.id}')">✏️ Modifica</button><button title="Elimina" onclick="procDel('${x.id}')">🗑️</button></div></div>
         <h2 class="proc-h2">${procEsc(x.titolo || '')}</h2>
