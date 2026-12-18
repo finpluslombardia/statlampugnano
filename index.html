@@ -641,6 +641,23 @@
 #note-today .nt-meta{font-size:.72rem;color:#64748b;white-space:nowrap}
 #note-today .nt-act{display:flex;gap:4px}
 #note-today .nt-act button{border:1px solid rgba(0,0,0,.1);background:#fff;border-radius:8px;padding:3px 8px;cursor:pointer}
+.pb-lx{border:0;background:transparent;color:#94a3b8;border-radius:8px;width:26px;height:26px;cursor:pointer;opacity:.55;flex:none;align-self:center;font-size:.8rem}
+.pb-li:hover .pb-lx,.pb-lx:focus{opacity:1;background:rgba(220,38,38,.12);color:#dc2626}
+#proc-starters{margin:4px 0 6px}
+#proc-starters .ps-q{font-weight:800;color:#1e293b;margin-bottom:8px} #proc-starters .ps-q span{font-weight:500;color:#64748b;font-size:.82rem;margin-left:6px}
+.ps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ps-grid button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(30,41,59,.08);transition:transform .15s,box-shadow .15s}
+.ps-grid button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(59,91,219,.2);background:rgba(255,255,255,.85)}
+.ps-grid button b{font-size:.92rem;color:#1e293b} .ps-grid button span{font-size:.76rem;color:#64748b}
+.pe-foot{position:sticky;bottom:-24px;margin:14px -26px -24px;padding:12px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,rgba(235,240,255,.75),rgba(226,232,255,.95));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.9);border-radius:0 0 30px 30px;z-index:5}
+.pe-foot .pe-add{margin-top:0} .pe-foot-r{display:flex;align-items:center;gap:14px;margin-left:auto}
+.pe-fix{display:flex;align-items:center;gap:6px;font-size:.84rem;font-weight:700;color:#334155;cursor:pointer;white-space:nowrap} .pe-fix input{width:17px;height:17px}
+.pb-type{border:0;background:rgba(100,116,139,.10);border-radius:8px;padding:4px 6px;font:700 .72rem inherit;font-family:inherit;letter-spacing:.04em;text-transform:uppercase;color:#334155;cursor:pointer;max-width:170px}
+.pb-type:hover{background:rgba(100,116,139,.2)}
+.pb-bar .pb-lab{display:flex;align-items:center}
+.pb-fmt{display:flex;gap:3px;margin-left:8px;margin-right:auto}
+.pb-fmt button{width:28px;height:26px;border:1px solid rgba(255,255,255,.9);border-radius:8px;background:rgba(255,255,255,.7);cursor:pointer;font-size:.82rem;color:#1e293b;font-family:inherit}
+.pb-fmt button:hover{background:#fff;box-shadow:0 2px 6px rgba(30,41,59,.15)}
 </style>
 </head>
 <body>
@@ -2293,21 +2310,23 @@
             <div class="inp-field" style="flex:1; min-width:150px"><label>Cognome Operatore</label><select id="proc-operatore"><option value="Andrea">Andrea</option><option value="Russo">Russo</option><option value="Baccheschi">Baccheschi</option><option value="Pezzano">Pezzano</option><option value="Sangiorgi">Sangiorgi</option></select></div>
         </div>
         <div class="cb-row"><div class="inp-field" style="flex:1"><label>Titolo della voce</label><input type="text" id="proc-titolo" placeholder="Es. Chiusura cassa a fine turno" style="font-weight:700"></div></div>
-        <div class="pe-tools">
-            <span class="pe-tl">Formato</span>
-            <button type="button" title="Grassetto (Ctrl+B)" onmousedown="event.preventDefault(); document.execCommand('bold')"><b>B</b></button>
-            <button type="button" title="Corsivo (Ctrl+I)" onmousedown="event.preventDefault(); document.execCommand('italic')"><i>I</i></button>
-            <button type="button" title="Sottolineato (Ctrl+U)" onmousedown="event.preventDefault(); document.execCommand('underline')"><u>U</u></button>
-            <span class="pe-sep"></span><span class="pe-hint">Seleziona il testo e scegli il formato. Riordina i blocchi con le frecce.</span>
-        </div>
+        <div id="proc-starters" class="hidden"><div class="ps-q">Cosa vuoi scrivere? <span>Scegli un punto di partenza, poi compili i campi.</span></div><div class="ps-grid">
+            <button type="button" onclick="procStart('passi')"><b>🔢 Procedura passo-passo</b><span>Spiegazione, passaggi numerati, attenzione</span></button>
+            <button type="button" onclick="procStart('lista')"><b>✅ Lista di controllo</b><span>Elenco di cose da fare o verificare</span></button>
+            <button type="button" onclick="procStart('cambio')"><b>🔄 Cambiamento</b><span>Cosa cambia + elenco dei dettagli</span></button>
+            <button type="button" onclick="procStart('avviso')"><b>✨ Novità / avviso</b><span>Un messaggio breve per il team</span></button>
+            <button type="button" onclick="procStart('appunto')"><b>🗒️ Appunto veloce</b><span>Poche righe libere</span></button>
+            <button type="button" onclick="procStart('vuoto')"><b>📄 Foglio vuoto</b><span>Costruisci tu i blocchi</span></button></div></div>
         <div id="proc-blocks"></div>
-        <div class="pe-add"><span>Aggiungi un blocco:</span>
+        <div class="pe-foot">
+            <div class="pe-add"><span>Aggiungi dopo il blocco selezionato:</span>
             <button type="button" onclick="procAddBlock('h1')">Titolo</button><button type="button" onclick="procAddBlock('h2')">Sottotitolo</button><button type="button" onclick="procAddBlock('testo')">📝 Spiegazione</button><button type="button" onclick="procAddBlock('passi')">🔢 Passaggi</button><button type="button" onclick="procAddBlock('elenco')">• Elenco puntato</button><button type="button" onclick="procAddBlock('attenzione')">⚠️ Attenzione</button><button type="button" onclick="procAddBlock('nota')">💡 Nota</button>
         </div>
-        <div class="cb-row" style="margin:12px 0 0">
-            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:700; color:#334155; cursor:pointer"><input type="checkbox" id="proc-fissata" style="width:18px; height:18px"> 📍 Metti in evidenza (in cima all'elenco)</label>
+            <div class="pe-foot-r">
+                <label class="pe-fix"><input type="checkbox" id="proc-fissata"> 📍 In evidenza (in cima)</label>
+                <button class="btn btn-primary" style="height:42px; min-width:130px" onclick="saveProc()" title="Salva (Cmd/Ctrl + Invio)">💾 SALVA</button>
+            </div>
         </div>
-        <div style="display:flex; justify-content:flex-end; margin-top:10px"><button class="btn btn-primary" style="height:44px; min-width:140px" onclick="saveProc()">💾 SALVA</button></div>
     </div>
 </div>
 
@@ -4456,20 +4475,38 @@ const procBlocks = (x) => {
 const procPrev = (x) => procBlocks(x).map(b => (Array.isArray(b.v) ? b.v.join(', ') : b.v).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim()).filter(Boolean).join('  ·  ');
 const procPlain = (x) => procBlocks(x).map(b => Array.isArray(b.v) ? b.v.join(' ') : b.v).join(' ').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g, ' ');
 window.procLi = (L, html, focus, after) => {
-    const li = document.createElement('div'); li.className = 'pb-li'; li.innerHTML = '<span class="pb-n"></span><div class="pb-ed pb-line" contenteditable="true" data-ph="Scrivi un punto…"></div>';
+    const li = document.createElement('div'); li.className = 'pb-li'; li.innerHTML = '<span class="pb-n"></span><div class="pb-ed pb-line" contenteditable="true" data-ph="Scrivi un punto…  (Invio = nuovo punto)"></div><button type="button" class="pb-lx" title="Elimina questo punto" onclick="procLiDel(this)">✕</button>';
     const ed = li.querySelector('.pb-ed'); ed.innerHTML = html || ''; if (after && after.nextSibling) L.insertBefore(li, after.nextSibling); else L.appendChild(li); if (focus) ed.focus();
+};
+window.procLiDel = (btn) => { const li = btn.closest('.pb-li'), L = li.parentNode;
+    if (L.children.length > 1) { const nx = li.nextElementSibling || li.previousElementSibling; li.remove(); const e = nx && nx.querySelector('.pb-ed'); if (e) e.focus(); } else { li.querySelector('.pb-ed').innerHTML = ''; li.querySelector('.pb-ed').focus(); } };
+let procCur = null;
+document.addEventListener('focusin', (e) => { const b = e.target && e.target.closest ? e.target.closest('#proc-blocks .pb') : null; if (b) procCur = b; });
+window.procStart = (k) => {
+    const P = { passi: ['Procedura', [['testo'], ['passi', ['', '']], ['attenzione']]], lista: ['Procedura', [['h2', 'Da controllare'], ['elenco', ['', '', '']]]], cambio: ['Cambiamento', [['testo'], ['elenco', ['', '']]]], avviso: ['Novità', [['testo']]], appunto: ['Appunto', [['testo']]], vuoto: [null, [['testo']]] }[k]; if (!P) return;
+    if (P[0]) document.getElementById('proc-categoria').value = P[0];
+    const box = document.getElementById('proc-blocks'); box.innerHTML = ''; procCur = null; P[1].forEach(b => procAddBlock(b[0], b[1], false));
+    document.getElementById('proc-starters').classList.add('hidden');
+    const ti = document.getElementById('proc-titolo'); (ti.value ? box.querySelector('.pb-ed') : ti).focus();
 };
 window.procAddBlock = (t, v, focus = true) => {
     const box = document.getElementById('proc-blocks'), m = PB[t]; if (!m) return; const d = document.createElement('div'), isList = t === 'passi' || t === 'elenco', isLine = t === 'h1' || t === 'h2';
     d.className = 'pb pb-' + t; d.dataset.t = t;
-    d.innerHTML = `<div class="pb-bar"><span class="pb-lab">${m[0]}</span><span class="pb-ctl">${isList ? `<button type="button" class="pb-conv" onclick="procBConv(this)" style="width:auto;padding:0 9px;font-weight:600"></button>` : ''}<button type="button" title="Sposta su" onclick="procBMove(this,-1)">↑</button><button type="button" title="Sposta giù" onclick="procBMove(this,1)">↓</button><button type="button" title="Rimuovi blocco" onclick="this.closest('.pb').remove()">✕</button></span></div>`
+    d.innerHTML = `<div class="pb-bar"><span class="pb-lab"><select class="pb-type" title="Cambia il tipo di blocco" onchange="procBType(this)">${Object.keys(PB).map(k => `<option value="${k}"${k === t ? ' selected' : ''}>${PB[k][0]}</option>`).join('')}</select></span>${isLine ? '' : `<span class="pb-fmt"><button type="button" title="Grassetto (Cmd/Ctrl+B)" onmousedown="event.preventDefault(); document.execCommand('bold')"><b>B</b></button><button type="button" title="Corsivo (Cmd/Ctrl+I)" onmousedown="event.preventDefault(); document.execCommand('italic')"><i>I</i></button><button type="button" title="Sottolineato (Cmd/Ctrl+U)" onmousedown="event.preventDefault(); document.execCommand('underline')"><u>U</u></button></span>`}<span class="pb-ctl"><button type="button" title="Sposta su" onclick="procBMove(this,-1)">↑</button><button type="button" title="Sposta giù" onclick="procBMove(this,1)">↓</button><button type="button" title="Rimuovi blocco" onclick="this.closest('.pb').remove()">✕</button></span></div>`
         + (isList ? `<div class="pb-list"></div><button type="button" class="pb-addli" onclick="procLi(this.previousElementSibling,'',true)">+ ${t === 'passi' ? 'Aggiungi passaggio' : 'Aggiungi voce'}</button>` : `<div class="pb-ed${isLine ? ' pb-line' : ''}" contenteditable="true" data-ph="${m[1]}"></div>`);
-    box.appendChild(d);
+    if (focus && procCur && procCur.parentNode === box) box.insertBefore(d, procCur.nextSibling); else box.appendChild(d);
+    const sx = document.getElementById('proc-starters'); if (sx && focus) sx.classList.add('hidden');
     if (isList) procConvUI(d);
     if (isList) { const L = d.querySelector('.pb-list'); (Array.isArray(v) && v.length ? v : ['']).forEach(x => procLi(L, x, false)); } else d.querySelector('.pb-ed').innerHTML = v || '';
-    if (focus) { const el = d.querySelector('.pb-ed'); if (el) el.focus(); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (focus) { procCur = d; const el = d.querySelector('.pb-ed'); if (el) el.focus(); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 };
 const procConvUI = (d) => { const t = d.dataset.t, c = d.querySelector('.pb-conv'); if (!c) return; c.textContent = t === 'passi' ? '↔ In elenco puntato' : '↔ In passaggi numerati'; c.title = t === 'passi' ? 'Trasforma in elenco puntato' : 'Trasforma in passaggi numerati'; };
+window.procBType = (sel) => { const d = sel.closest('.pb'), old = d.dataset.t, t = sel.value; if (t === old) return;
+    const fromList = !!d.querySelector('.pb-list'), src = fromList ? Array.from(d.querySelectorAll('.pb-li .pb-ed')).map(e => procClean(e.innerHTML)).filter(Boolean) : procClean(d.querySelector('.pb-ed').innerHTML);
+    const toList = t === 'passi' || t === 'elenco', toLine = t === 'h1' || t === 'h2'; let v;
+    if (toList) v = fromList ? src : String(src).split(/<br>|\n/).map(x => x.trim()).filter(Boolean);
+    else if (fromList) v = src.join(toLine ? ' ' : '<br>'); else v = toLine ? src.replace(/<br>|\n/g, ' ') : src;
+    const box = d.parentNode; procAddBlock(t, v, false); const n = box.lastElementChild; box.insertBefore(n, d); d.remove(); procCur = n; const f = n.querySelector('.pb-ed'); if (f) f.focus(); };
 window.procBConv = (btn) => { const d = btn.closest('.pb'), t = d.dataset.t === 'passi' ? 'elenco' : 'passi'; d.classList.remove('pb-passi', 'pb-elenco'); d.classList.add('pb-' + t); d.dataset.t = t; d.querySelector('.pb-lab').textContent = PB[t][0]; d.querySelector('.pb-addli').textContent = '+ ' + (t === 'passi' ? 'Aggiungi passaggio' : 'Aggiungi voce'); procConvUI(d); };
 window.procBMove = (btn, dir) => { const b = btn.closest('.pb'); if (dir < 0 && b.previousElementSibling) b.parentNode.insertBefore(b, b.previousElementSibling); else if (dir > 0 && b.nextElementSibling) b.parentNode.insertBefore(b.nextElementSibling, b); };
 const procReadBlocks = () => { const out = []; document.querySelectorAll('#proc-blocks .pb').forEach(d => { const t = d.dataset.t;
@@ -4481,7 +4518,12 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey && !li) return; if (li) procLi(li.parentNode, '', true, li); }
     else if (e.key === 'Backspace' && li && !ed.textContent && li.parentNode.children.length > 1) { e.preventDefault(); const prev = li.previousElementSibling || li.nextElementSibling; li.remove(); const pe = prev && prev.querySelector('.pb-ed'); if (pe) { pe.focus(); const r = document.createRange(); r.selectNodeContents(pe); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
 });
-document.addEventListener('paste', (e) => { if (!e.target || !e.target.closest || !e.target.closest('#proc-blocks .pb-ed')) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+document.addEventListener('paste', (e) => { if (!e.target || !e.target.closest || !e.target.closest('#proc-blocks .pb-ed')) return; e.preventDefault(); const txt = (e.clipboardData || window.clipboardData).getData('text/plain'), li = e.target.closest('.pb-li');
+    if (li && /\n/.test(txt.trim())) { const rows = txt.split(/\r?\n/).map(x => x.replace(/^\s*(?:[-•*·]|\d+[.)])\s*/, '').trim()).filter(Boolean); const ed = li.querySelector('.pb-ed'); let after = li; rows.forEach((row, i) => { if (i === 0 && !ed.textContent.trim()) { ed.textContent = row; } else { procLi(li.parentNode, procEsc(row), false, after); after = after.nextSibling; } }); return; }
+    document.execCommand('insertText', false, txt); });
+document.addEventListener('keydown', (e) => { const ov = document.getElementById('proc-modal-overlay'); if (!ov || ov.classList.contains('hidden')) return;
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveProc(); return; }
+    if (e.key === 'Enter' && e.target && e.target.id === 'proc-titolo') { e.preventDefault(); const f = document.querySelector('#proc-blocks .pb-ed'); if (f) f.focus(); } });
 window.noteTab = (t) => {
     const p = t === 'p'; document.getElementById('note-sec-board').classList.toggle('hidden', p); document.getElementById('note-sec-proc').classList.toggle('hidden', !p);
     document.getElementById('note-tab-b').classList.toggle('on', !p); document.getElementById('note-tab-p').classList.toggle('on', p);
@@ -4551,20 +4593,20 @@ window.procDel = async (id) => { if (!confirm('Eliminare questa voce?')) return;
 window.openProcModal = () => {
     procEditId = null; document.getElementById('proc-modal-title').textContent = '📚 Nuova voce'; ['proc-titolo', 'proc-area'].forEach(i => document.getElementById(i).value = '');
     document.getElementById('proc-categoria').value = PROC_CAT[procTipo] ? procTipo : 'Procedura'; document.getElementById('proc-operatore').value = 'Andrea'; document.getElementById('proc-fissata').checked = false;
-    document.getElementById('proc-blocks').innerHTML = ''; procAddBlock('testo', '', false);
-    document.getElementById('proc-modal-overlay').classList.remove('hidden');
+    document.getElementById('proc-blocks').innerHTML = ''; procCur = null; document.getElementById('proc-starters').classList.remove('hidden');
+    document.getElementById('proc-modal-overlay').classList.remove('hidden'); setTimeout(() => document.getElementById('proc-titolo').focus(), 50);
 };
 window.editProc = (id) => {
     const x = dataProc.find(d => d.id === id); if (!x) return; procEditId = id; document.getElementById('proc-modal-title').textContent = '✏️ Modifica voce';
     document.getElementById('proc-titolo').value = x.titolo || ''; document.getElementById('proc-area').value = x.area || '';
     document.getElementById('proc-categoria').value = x.categoria || 'Procedura'; document.getElementById('proc-operatore').value = x.operatore || 'Andrea'; document.getElementById('proc-fissata').checked = !!x.fissata;
-    document.getElementById('proc-blocks').innerHTML = ''; const bl = procBlocks(x); if (bl.length) bl.forEach(b => procAddBlock(b.t, b.v, false)); else procAddBlock('testo', '', false);
+    document.getElementById('proc-blocks').innerHTML = ''; procCur = null; document.getElementById('proc-starters').classList.add('hidden'); const bl = procBlocks(x); if (bl.length) bl.forEach(b => procAddBlock(b.t, b.v, false)); else procAddBlock('testo', '', false);
     document.getElementById('proc-modal-overlay').classList.remove('hidden');
 };
 window.closeProcModal = () => { document.getElementById('proc-modal-overlay').classList.add('hidden'); procEditId = null; };
 window.saveProc = async () => {
     const titolo = document.getElementById('proc-titolo').value.trim(), blocchi = procReadBlocks();
-    if (!titolo) return showToast('Scrivi un titolo', 'error'); if (!blocchi.length) return showToast('Aggiungi almeno un blocco con del contenuto', 'error');
+    if (!titolo) return showToast('Scrivi un titolo', 'error'); if (!document.getElementById('proc-starters').classList.contains('hidden')) return showToast('Scegli da dove partire (o “Foglio vuoto”)', 'error'); if (!blocchi.length) return showToast('Aggiungi almeno un blocco con del contenuto', 'error');
     const now = new Date().toISOString(), common = { titolo, area: document.getElementById('proc-area').value.trim() || 'Generale', blocchi, sintesi: '', passaggi: '', attenzione: '', testo: '', categoria: document.getElementById('proc-categoria').value, operatore: document.getElementById('proc-operatore').value, fissata: document.getElementById('proc-fissata').checked };
     try {
         if (procEditId) { await updateDoc(doc(db, 'procedure_log', procEditId), { ...common, updatedAt: now }); showToast('Voce aggiornata!'); procSel = procEditId; }
