@@ -728,6 +728,51 @@
 .ex-det>summary small{font-weight:600;color:#64748b;font-size:.78rem}
 .ex-det>.ex-card{box-shadow:none;border:0;border-top:1px solid rgba(100,116,139,.15);border-radius:0;background:transparent}
 .ex-sticky{position:sticky;bottom:12px;z-index:4;box-shadow:0 12px 34px rgba(30,41,59,.22)}
+
+/* ===== Esporta Dati: schede e passi ===== */
+#module-esporta .scroll-area{max-width:1000px;margin:0 auto;width:100%}
+.esp-intro{text-align:center;font-size:1.05rem;color:#475569;margin:6px 0 22px;font-weight:600}
+.esp-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.esp-cards{grid-template-columns:1fr}}
+.esp-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:24px 26px;border-radius:26px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.esp-card::before{content:'';position:absolute;inset:0 auto 0 0;width:6px;background:rgb(var(--c))}
+.esp-card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(var(--c),.22)}
+.esp-card .esp-ic{font-size:2rem;line-height:1}
+.esp-card b{font-size:1.15rem;color:#0f172a;font-weight:800}
+.esp-card .esp-d{font-size:.9rem;color:#64748b;line-height:1.45}
+.esp-tag{align-self:flex-start;margin-top:4px;padding:3px 11px;border-radius:999px;font-size:.74rem;font-weight:700;background:rgba(var(--c),.12);color:rgb(var(--c))}
+.esp-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.esp-back{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;background:var(--glass-bg);border:var(--glass-border);box-shadow:var(--glass-shadow);font-weight:700;font-size:.85rem;color:#2563eb}
+.esp-back:hover{background:rgba(255,255,255,.95)}
+#esp-head-t{font-size:1.25rem;font-weight:800;color:#0f172a}
+.esp-flat{display:flex;flex-direction:column;gap:16px}
+.esp-step{background:var(--glass-bg);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:24px;padding:20px 24px}
+.esp-sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.esp-sh>b{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;box-shadow:0 4px 10px rgba(37,99,235,.3)}
+.esp-sh h3{margin:0;font-size:1.05rem;font-weight:800;color:#0f172a}
+.esp-sh span{display:block;margin-top:2px;font-size:.82rem;color:#64748b}
+.esp-lnk{color:#2563eb;cursor:pointer;font-weight:700}
+.esp-lbl{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin:0 0 8px}
+.esp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.esp-tiles{grid-template-columns:1fr}}
+.esp-tile{cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.55);border:1.5px solid rgba(100,116,139,.25);transition:all .12s}
+.esp-tile input{position:absolute;top:14px;right:14px;width:20px;height:20px;accent-color:#2563eb;margin:0}
+.esp-tile .esp-ic{font-size:1.6rem}.esp-tile b{font-size:1rem;color:#0f172a}.esp-tile .esp-d{font-size:.8rem;color:#64748b}
+.esp-tile:has(input:checked){background:rgba(59,130,246,.12);border-color:#2563eb;box-shadow:0 4px 14px rgba(37,99,235,.15)}
+.esp-ta{width:100%;min-height:200px;border-radius:18px;padding:16px 18px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.6);font:inherit;font-size:.92rem;line-height:1.55;color:#0f172a;resize:vertical;box-sizing:border-box}
+.esp-act,.esp-bar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.esp-bar{align-items:center;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55)}
+.esp-bar .ex-sum{flex:1;min-width:200px;font-size:.92rem;font-weight:600;color:#334155}
+.esp-go{height:46px;padding:0 28px;font-size:.95rem}
+#ex-months,#rg-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:620px){#ex-months,#rg-months{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#ex-months .ex-chip,#rg-months .ex-chip{justify-content:center;padding:8px 6px;border-radius:14px}
+.esp-step .ex-det{background:rgba(255,255,255,.4);box-shadow:none;margin-bottom:10px}
+.esp-step .ex-det>.ex-card{background:transparent;padding:6px 18px 16px}
+.esp-step .ex-card h4{display:none}
+.esp-step .ex-group-title{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b}
+.esp-last{position:sticky;bottom:10px;z-index:4;box-shadow:0 14px 36px rgba(30,41,59,.2)}
+.esp-last .esp-sh{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -2230,69 +2275,51 @@
         </div>
     </div>
     <div class="scroll-area">
-        <div class="filter-row" style="margin-bottom:20px; justify-content:center">
-            <button class="btn btn-primary" id="btn-sub-esp-summary" onclick="switchSubViewEsp('summary')">📝 Riassunto del mese</button>
-            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-esp-compare" onclick="switchSubViewEsp('compare')">📊 Confronto stagioni</button>
-            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-esp-rg" onclick="switchSubViewEsp('rg')">🧾 Registro giornaliero</button>
-            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-esp-raw" onclick="switchSubViewEsp('raw')">🗂️ Dati grezzi</button>
-        </div>
-
-        <div id="sub-esp-summary">
-        <div class="stat-section" style="--sc:124,58,237">
-            <div class="stat-section-head"><h3>📝 Riassunto del mese</h3><span>Un testo pronto da leggere o incollare, generato dalle analisi</span></div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px">
-                <div class="inp-field" style="width:190px"><label>Mese</label><input type="month" id="ai-sum-month" onchange="aiSummary()"></div>
-                <button class="btn btn-primary" onclick="aiSummary()" style="height:44px">Genera</button>
-                <button class="btn" onclick="aiSummaryCopy()" style="height:44px; border:1px solid rgba(0,0,0,.12)">📋 Copia</button>
+        <div id="sub-esp-home">
+            <div class="esp-intro">Cosa vuoi scaricare? Scegli una delle quattro esportazioni.</div>
+            <div class="esp-cards">
+                <button class="esp-card" style="--c:124,58,237" onclick="switchSubViewEsp('summary')"><span class="esp-ic">📝</span><b>Riassunto del mese</b><span class="esp-d">Un testo già scritto con i numeri del mese, da leggere o incollare in un messaggio. Include il confronto con l'anno prima.</span><span class="esp-tag">Testo · Excel</span></button>
+                <button class="esp-card" style="--c:37,99,235" onclick="switchSubViewEsp('compare')"><span class="esp-ic">📊</span><b>Confronto stagioni</b><span class="esp-d">Una tabella con le stagioni una accanto all'altra (es. novembre 2024, 2025, 2026) per incassi e ingressi.</span><span class="esp-tag">Excel · CSV</span></button>
+                <button class="esp-card" style="--c:234,88,12" onclick="switchSubViewEsp('rg')"><span class="esp-ic">🧾</span><b>Registro giornaliero</b><span class="esp-d">Giorno per giorno di un mese, con il totale in fondo, da mandare in amministrazione.</span><span class="esp-tag">Excel · CSV</span></button>
+                <button class="esp-card" style="--c:13,148,136" onclick="switchSubViewEsp('raw')"><span class="esp-ic">🗂️</span><b>Dati grezzi</b><span class="esp-d">Tutte le registrazioni di un archivio (anche Utenze, DAE e Vasca) in un periodo a scelta, così come sono salvate.</span><span class="esp-tag">Excel · CSV</span></button>
             </div>
-            <div class="ex-card ex-bar" style="margin-bottom:14px; align-items:center">
-                <div style="flex:1; min-width:220px"><h4 style="margin:0">📥 Scarica il mese a confronto con l'anno prima</h4><div class="ex-hint" style="margin:2px 0 0" id="yoy-hint">Per il mese scelto sopra: totali, medie e differenze, più il dettaglio giorno per giorno.</div></div>
-                <div class="inp-field" style="width:170px; flex:none"><label>Formato</label><select id="yoy-format"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select></div>
-                <button class="btn btn-primary" style="height:44px; padding:0 22px" onclick="yoyExport()">⬇️ Scarica confronto</button>
-            </div>
-            <textarea id="ai-sum-out" readonly style="width:100%; min-height:200px; border-radius:18px; padding:16px 18px; border:1px solid rgba(255,255,255,.85); background:rgba(255,255,255,.6); font:inherit; font-size:.92rem; line-height:1.5; color:#0f172a; resize:vertical"></textarea>
         </div>
-        </div>
-        <div id="sub-esp-compare" class="hidden"><div class="stat-section" style="--sc:37,99,235">
-            <div class="stat-section-head"><h3>Passo 1 · Cosa confrontare</h3><span>Scegli le fonti, le stagioni e i mesi</span></div>
-            <div class="ex-grid">
-                <div class="ex-card">
-                    <h4>Fonti</h4>
-                    <div class="ex-hint">Ogni fonte genera i suoi fogli nello stesso file.</div>
-                    <div class="ex-chips">
-                        <label class="ex-chip"><input type="checkbox" id="ex-src-inc" checked onchange="exUpdateSummary()">💰 Incassi</label>
-                        <label class="ex-chip"><input type="checkbox" id="ex-src-nl" checked onchange="exUpdateSummary()">🎫 Nuoto Libero</label>
-                    </div>
-                    </div>
-                <div class="ex-card">
-                    <h4>Stagioni</h4>
-                    <div class="ex-hint">Una colonna per ogni stagione scelta (1 settembre – 31 agosto).</div>
-                    <div class="ex-chips" id="ex-seasons"></div>
-                    <div class="ex-links"><a onclick="exSeasonsAll(true)">Tutte</a><a onclick="exSeasonsAll(false)">Nessuna</a><a onclick="exSeasonsCurrent()">Solo in corso</a></div>
-                    <h4 style="margin-top:18px">Mesi</h4>
-                    <div class="ex-hint">Quali mesi confrontare tra le stagioni.</div>
-                    <div class="ex-chips" id="ex-months"></div>
-                    <div class="ex-links"><a onclick="exMonthsAll(true)">Tutti</a><a onclick="exMonthsAll(false)">Nessuno</a><a onclick="exMonthsCurrent()">Solo mese in corso</a></div>
+        <div class="esp-head hidden" id="esp-head"><button class="esp-back" onclick="switchSubViewEsp('home')">← Tutte le esportazioni</button><span id="esp-head-t"></span></div>
+        <div id="sub-esp-summary" class="hidden esp-view">
+        <div class="esp-flat">
+            <div class="esp-step"><div class="esp-sh"><b>1</b><div><h3>Scegli il mese</h3><span>Se è il mese in corso, il confronto è fino a oggi</span></div></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end">
+                    <div class="inp-field" style="width:200px"><label>Mese</label><input type="month" id="ai-sum-month" onchange="aiSummary()"></div>
+                    <button class="btn btn-primary" onclick="aiSummary()" style="height:44px">↻ Aggiorna testo</button>
                 </div>
             </div>
-                    <details class="ex-det" style="margin-top:4px"><summary>⚙️ Opzioni avanzate <small>fogli da creare, % di crescita, giorni NO MEDIA</small></summary><div class="ex-card" style="margin-top:8px"><h4>Fogli</h4>
-                    <div class="ex-chips">
-                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="month" checked onchange="exUpdateSummary()">Mese per mese</label>
-                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="period" checked onchange="exUpdateSummary()">Totale dei mesi scelti</label>
-                    </div>
-                    <h4 style="margin-top:18px">Opzioni</h4>
-                    <div class="ex-chips" style="flex-direction:column; align-items:flex-start">
-                        <label class="ex-chip"><input type="checkbox" id="ex-var" checked>Aggiungi % di crescita / perdita tra stagioni</label>
-                        <div class="ex-hint" style="margin:-2px 0 4px 4px">Per la stagione in corso il confronto è fatto alla stessa data della stagione precedente; i valori nelle colonne restano grezzi.</div>
-                        <label class="ex-chip"><input type="checkbox" id="ex-nl-excl" checked>Nuoto Libero: escludi i giorni "NO MEDIA"</label>
-                    </div>
-                </div></details>
+            <div class="esp-step"><div class="esp-sh"><b>2</b><div><h3>Il testo del mese</h3><span>Già pronto: leggilo qui o copialo</span></div></div>
+                <textarea id="ai-sum-out" readonly class="esp-ta"></textarea>
+                <div style="margin-top:10px"><button class="btn btn-primary" onclick="aiSummaryCopy()" style="height:42px">📋 Copia il testo</button></div>
+            </div>
+            <div class="esp-step"><div class="esp-sh"><b>3</b><div><h3>Oppure scarica la tabella</h3><span id="yoy-hint">Il mese scelto accanto allo stesso mese dell'anno prima: totali, medie, differenze e giorno per giorno</span></div></div>
+                <div class="esp-act"><div class="inp-field" style="width:180px; flex:none"><label>Formato</label><select id="yoy-format"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select></div>
+                <button class="btn btn-primary esp-go" onclick="yoyExport()">⬇️ Scarica il confronto</button></div>
+            </div>
         </div>
-
-        <div class="stat-section" style="--sc:234,88,12">
-            <div class="stat-section-head"><h3>Passo 2 · Quali dati</h3><span>Apri una fonte per scegliere le colonne, oppure usa un preset</span></div>
-            <div class="ex-links" style="margin:0 0 10px"><a onclick="exPreset('ess')">⚡ Solo totali</a><a onclick="exPreset('full')">📋 Tutto</a><a onclick="exPreset('none')">Nessuno</a></div>
-            <details class="ex-det" id="ex-sec-inc" open><summary>💰 Dati Incassi <small id="ex-cnt-inc"></small></summary><div class="ex-card">
+        </div>
+        <div id="sub-esp-compare" class="hidden esp-view"><div class="esp-flat">
+            <div class="esp-step"><div class="esp-sh"><b>1</b><div><h3>Che cosa vuoi confrontare?</h3><span>Una o entrambe: ognuna avrà i suoi fogli nello stesso file</span></div></div>
+                <div class="esp-tiles">
+                    <label class="esp-tile"><input type="checkbox" id="ex-src-inc" checked onchange="exUpdateSummary()"><span class="esp-ic">💰</span><b>Incassi</b><span class="esp-d">Totali, categorie, IVA, pagamenti</span></label>
+                    <label class="esp-tile"><input type="checkbox" id="ex-src-nl" checked onchange="exUpdateSummary()"><span class="esp-ic">🎫</span><b>Nuoto Libero</b><span class="esp-d">Ingressi, abbonati, gratuiti</span></label>
+                </div>
+            </div>
+            <div class="esp-step"><div class="esp-sh"><b>2</b><div><h3>Quali stagioni e quali mesi?</h3><span>Una colonna per ogni stagione scelta (1 settembre – 31 agosto)</span></div></div>
+                <div class="esp-lbl">Stagioni</div>
+                <div class="ex-chips" id="ex-seasons"></div>
+                <div class="ex-links"><a onclick="exSeasonsAll(true)">Tutte</a><a onclick="exSeasonsAll(false)">Nessuna</a><a onclick="exSeasonsCurrent()">Solo in corso</a></div>
+                <div class="esp-lbl" style="margin-top:18px">Mesi da confrontare</div>
+                <div class="ex-chips" id="ex-months"></div>
+                <div class="ex-links"><a onclick="exMonthsAll(true)">Tutti</a><a onclick="exMonthsAll(false)">Nessuno</a><a onclick="exMonthsCurrent()">Solo mese in corso</a></div>
+            </div>
+            <div class="esp-step"><div class="esp-sh"><b>3</b><div><h3>Quali dati vuoi?</h3><span>Scorciatoie: <a class="esp-lnk" onclick="exPreset('ess')">⚡ solo i totali</a> · <a class="esp-lnk" onclick="exPreset('full')">📋 tutto</a> · <a class="esp-lnk" onclick="exPreset('none')">nessuno</a></span></div></div>
+                <details class="ex-det" id="ex-sec-inc" open><summary>💰 Dati Incassi <small id="ex-cnt-inc"></small></summary><div class="ex-card">
                 <div class="ex-group"><div class="ex-group-title">Incassi</div><div class="ex-chips">
                     <label class="ex-chip"><input type="checkbox" class="ex-col" value="tot" checked>Incasso totale</label>
                     <label class="ex-chip"><input type="checkbox" class="ex-col" value="cat" checked>Categorie (Corsi, Società, Ingressi, Abbonamenti, Accessori, Fatture)</label>
@@ -2312,7 +2339,8 @@
                 <div class="ex-links"><a onclick="exColsAll('.ex-col', true)">Seleziona tutto</a><a onclick="exColsAll('.ex-col', false)">Deseleziona tutto</a></div>
             </div>
         </details>
-            <details class="ex-det" id="ex-sec-nl" open><summary>🎫 Dati Nuoto Libero <small id="ex-cnt-nl"></small></summary><div class="ex-card">
+            
+                <details class="ex-det" id="ex-sec-nl" open><summary>🎫 Dati Nuoto Libero <small id="ex-cnt-nl"></small></summary><div class="ex-card">
                 <div class="ex-group"><div class="ex-group-title">Ingressi</div><div class="ex-chips">
                     <label class="ex-chip"><input type="checkbox" class="ex-ncol" value="tot" checked>Ingressi totali</label>
                     <label class="ex-chip"><input type="checkbox" class="ex-ncol" value="intrid" checked>Interi e ridotti</label>
@@ -2323,36 +2351,33 @@
                 <div class="ex-links"><a onclick="exColsAll('.ex-ncol', true)">Seleziona tutto</a><a onclick="exColsAll('.ex-ncol', false)">Deseleziona tutto</a></div>
             </div>
         </details>
-        </div>
-        <div class="stat-section" style="--sc:37,99,235"><div class="stat-section-head"><h3>Passo 3 · Scarica</h3><span>Controlla il riepilogo e scegli il formato</span></div>
-        <div class="ex-card ex-bar ex-sticky">
-            <div class="ex-sum" id="ex-summary">-</div>
-            <select id="ex-format" class="filter-select" style="font-weight:700">
-                <option value="xlsx">📗 Excel (.xlsx)</option>
-                <option value="csv">📄 CSV (separatore ;)</option>
-            </select>
-            <button class="btn btn-primary" style="height:42px; padding:0 26px" onclick="exportData()">⬇️ Scarica</button>
-        </div>
 
-        </div></div>
-        <div id="sub-esp-rg" class="hidden"><div class="stat-section" style="--sc:124,58,237" id="ex-sec-rg">
-            <div class="stat-section-head"><h3>Registro giornaliero</h3><span>Giorno per giorno di un mese, da inviare in amministrazione (stile registro IVA)</span></div>
-            <div class="ex-grid">
-                <div class="ex-card">
-                    <h4>Mesi</h4>
-                    <div class="ex-hint">Un foglio per ogni mese scelto, una riga per ogni giorno registrato, totale in fondo.</div>
-                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px"><span class="ex-hint" style="margin:0">Stagione</span><select id="rg-season" class="filter-select" style="font-weight:700" onchange="rgRender()"></select></div>
-                    <div class="ex-chips" id="rg-months"></div>
-                    <div class="ex-links"><a onclick="rgMonths('all')">Tutti</a><a onclick="rgMonths('none')">Nessuno</a><a onclick="rgMonths('last')">Ultimo mese</a></div>
+                <details class="ex-det" style="margin-top:4px"><summary>⚙️ Opzioni avanzate <small>fogli da creare, % di crescita, giorni NO MEDIA</small></summary><div class="ex-card" style="margin-top:8px"><h4>Fogli</h4>
+                    <div class="ex-chips">
+                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="month" checked onchange="exUpdateSummary()">Mese per mese</label>
+                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="period" checked onchange="exUpdateSummary()">Totale dei mesi scelti</label>
+                    </div>
                     <h4 style="margin-top:18px">Opzioni</h4>
                     <div class="ex-chips" style="flex-direction:column; align-items:flex-start">
-                        <label class="ex-chip"><input type="checkbox" id="rg-weekday" checked>Mostra il giorno della settimana</label>
-                        <label class="ex-chip"><input type="checkbox" id="rg-nl">Aggiungi n. ingressi Nuoto Libero del giorno</label>
-                        <label class="ex-chip"><input type="checkbox" id="rg-note">Aggiungi le note del giorno</label>
-                        <label class="ex-chip"><input type="checkbox" id="rg-scorp" onchange="document.getElementById('rg-rate').disabled=!this.checked">Scorpora IVA dalla "Parte IVA"</label>
-                        <div style="display:flex; align-items:center; gap:8px; margin-left:6px"><span class="ex-hint" style="margin:0">Aliquota %</span><input type="number" id="rg-rate" value="22" min="0" max="100" step="0.5" disabled style="width:80px"></div>
+                        <label class="ex-chip"><input type="checkbox" id="ex-var" checked>Aggiungi % di crescita / perdita tra stagioni</label>
+                        <div class="ex-hint" style="margin:-2px 0 4px 4px">Per la stagione in corso il confronto è fatto alla stessa data della stagione precedente; i valori nelle colonne restano grezzi.</div>
+                        <label class="ex-chip"><input type="checkbox" id="ex-nl-excl" checked>Nuoto Libero: escludi i giorni "NO MEDIA"</label>
                     </div>
-                </div>
+                </div></details>
+            </div>
+            <div class="esp-step esp-last"><div class="esp-sh"><b>4</b><div><h3>Scarica</h3><span>Controlla il riepilogo e scegli il formato</span></div></div>
+                <div class="esp-bar"><div class="ex-sum" id="ex-summary">-</div>
+                <select id="ex-format" class="filter-select" style="font-weight:700"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select>
+                <button class="btn btn-primary esp-go" onclick="exportData()">⬇️ Scarica</button></div>
+            </div>
+        </div></div>
+        <div id="sub-esp-rg" class="hidden esp-view"><div class="esp-flat" id="ex-sec-rg">
+            <div class="esp-step"><div class="esp-sh"><b>1</b><div><h3>Di quali mesi?</h3><span>Un foglio per ogni mese, una riga per ogni giorno registrato, totale in fondo</span></div></div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px"><span class="esp-lbl" style="margin:0">Stagione</span><select id="rg-season" class="filter-select" style="font-weight:700" onchange="rgRender()"></select></div>
+                <div class="ex-chips" id="rg-months"></div>
+                <div class="ex-links"><a onclick="rgMonths('all')">Tutti</a><a onclick="rgMonths('none')">Nessuno</a><a onclick="rgMonths('last')">Ultimo mese</a></div>
+            </div>
+            <div class="esp-step"><div class="esp-sh"><b>2</b><div><h3>Quali colonne?</h3><span>Le più usate sono già selezionate</span></div></div>
                 <div class="ex-card">
                     <h4>Colonne</h4>
                     <div class="ex-group"><div class="ex-group-title">Incassi</div><div class="ex-chips">
@@ -2372,29 +2397,37 @@
                     </div></div>
                 </div>
             </div>
-            <div class="ex-card ex-bar" style="margin-top:14px">
-                <div class="ex-sum" id="rg-summary">-</div>
-                <select id="rg-format" class="filter-select" style="font-weight:700">
-                    <option value="xlsx">📗 Excel (.xlsx)</option>
-                    <option value="csv">📄 CSV (separatore ;)</option>
-                </select>
-                <button class="btn btn-primary" style="height:42px; padding:0 26px" onclick="rgExport()">⬇️ Scarica registro</button>
+            <div class="esp-step"><div class="esp-sh"><b>3</b><div><h3>Extra</h3><span>Facoltativi</span></div></div>
+                <div class="ex-chips">
+                    <label class="ex-chip"><input type="checkbox" id="rg-weekday" checked>Giorno della settimana</label>
+                    <label class="ex-chip"><input type="checkbox" id="rg-nl">N. ingressi Nuoto Libero del giorno</label>
+                    <label class="ex-chip"><input type="checkbox" id="rg-note">Note del giorno</label>
+                    <label class="ex-chip"><input type="checkbox" id="rg-scorp" onchange="document.getElementById('rg-rate').disabled=!this.checked">Scorpora l'IVA dalla "Parte IVA"</label>
+                    <span style="display:inline-flex; align-items:center; gap:8px"><span class="ex-hint" style="margin:0">Aliquota %</span><input type="number" id="rg-rate" value="22" min="0" max="100" step="0.5" disabled style="width:80px"></span>
+                </div>
+            </div>
+            <div class="esp-step esp-last"><div class="esp-sh"><b>4</b><div><h3>Scarica</h3><span>Controlla il riepilogo e scegli il formato</span></div></div>
+                <div class="esp-bar"><div class="ex-sum" id="rg-summary">-</div>
+                <select id="rg-format" class="filter-select" style="font-weight:700"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select>
+                <button class="btn btn-primary esp-go" onclick="rgExport()">⬇️ Scarica registro</button></div>
             </div>
         </div></div>
-        <div id="sub-esp-raw" class="hidden">
-            <div class="stat-section" style="--sc:13,148,136">
-                <div class="stat-section-head"><h3>Dati grezzi</h3><span>Tutte le registrazioni di un archivio, così come sono salvate, in un periodo a scelta</span></div>
-                <div class="ex-card ex-bar" style="align-items:flex-end">
-                    <div class="inp-field" style="width:210px; flex:none"><label>Archivio</label><select id="raw-src"><option value="ingressi">🎫 Nuoto Libero</option><option value="incassi">💰 Incassi</option><option value="utenze">📊 Utenze</option><option value="dae">⚡ Controllo DAE</option><option value="vasca">💧 Controllo Vasca</option></select></div>
-                    <div class="inp-field" style="width:150px; flex:none"><label>Da</label><input type="date" id="raw-from" class="arch-select" onchange="rawSummary()"></div>
-                    <div class="inp-field" style="width:150px; flex:none"><label>A</label><input type="date" id="raw-to" class="arch-select" onchange="rawSummary()"></div>
-                    <div class="inp-field" style="width:170px; flex:none"><label>Formato</label><select id="raw-format"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select></div>
-                    <button class="btn btn-primary" style="height:44px; padding:0 26px" onclick="rawExport()">⬇️ Scarica</button>
-                </div>
-                <div class="ex-sum" id="raw-summary" style="margin:10px 4px">-</div>
+        <div id="sub-esp-raw" class="hidden esp-view"><div class="esp-flat">
+            <div class="esp-step"><div class="esp-sh"><b>1</b><div><h3>Quale archivio?</h3><span>Le registrazioni vengono scaricate così come sono salvate</span></div></div>
+                <div class="inp-field" style="width:260px"><label>Archivio</label><select id="raw-src"><option value="ingressi">🎫 Nuoto Libero</option><option value="incassi">💰 Incassi</option><option value="utenze">📊 Utenze</option><option value="dae">⚡ Controllo DAE</option><option value="vasca">💧 Controllo Vasca</option></select></div>
             </div>
-        </div>
-
+            <div class="esp-step"><div class="esp-sh"><b>2</b><div><h3>Che periodo?</h3><span>Lascia vuoto per scaricare tutto</span></div></div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap">
+                    <div class="inp-field" style="width:160px"><label>Da</label><input type="date" id="raw-from" class="arch-select" onchange="rawSummary()"></div>
+                    <div class="inp-field" style="width:160px"><label>A</label><input type="date" id="raw-to" class="arch-select" onchange="rawSummary()"></div>
+                </div>
+            </div>
+            <div class="esp-step esp-last"><div class="esp-sh"><b>3</b><div><h3>Scarica</h3><span>Controlla il riepilogo e scegli il formato</span></div></div>
+                <div class="esp-bar"><div class="ex-sum" id="raw-summary">-</div>
+                <select id="raw-format" class="filter-select" style="font-weight:700"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select>
+                <button class="btn btn-primary esp-go" onclick="rawExport()">⬇️ Scarica</button></div>
+            </div>
+        </div></div>
     </div>
 </div>
 
@@ -6821,8 +6854,11 @@ const exCsvEsc = v => { if (typeof v === 'number') return String(v).replace('.',
 
 // ============ ESPORTA: pillole, preset, dati grezzi ============
 window.switchSubViewEsp = (v) => {
-    ['summary', 'compare', 'rg', 'raw'].forEach(x => { document.getElementById('sub-esp-' + x).classList.add('hidden'); document.getElementById('btn-sub-esp-' + x).classList.remove('btn-primary'); });
-    document.getElementById('sub-esp-' + v).classList.remove('hidden'); document.getElementById('btn-sub-esp-' + v).classList.add('btn-primary');
+    const T = { summary: '📝 Riassunto del mese', compare: '📊 Confronto stagioni', rg: '🧾 Registro giornaliero', raw: '🗂️ Dati grezzi' };
+    ['home', 'summary', 'compare', 'rg', 'raw'].forEach(x => document.getElementById('sub-esp-' + x).classList.toggle('hidden', x !== v));
+    document.getElementById('esp-head').classList.toggle('hidden', v === 'home');
+    const t = document.getElementById('esp-head-t'); if (t) t.textContent = T[v] || '';
+    const sa = document.querySelector('#module-esporta .scroll-area'); if (sa) sa.scrollTop = 0;
     if (v === 'summary') { try { const e = document.getElementById('ai-sum-month'); if (e && !e.value) e.value = fmtDateISO(new Date()).slice(0, 7); aiSummary(); } catch (err) {} }
     if (v === 'compare') { renderEsportaPanel(); exCounts(); } if (v === 'rg') rgRender(); if (v === 'raw') rawSummary();
 };
@@ -9127,7 +9163,7 @@ window.downloadRiepilogoCSV = () => {
     document.body.removeChild(link);
 };
 
-window.switchModule=(m)=>{ if ((m === 'esporta' || m === 'collab') && !exportAllowed) m = 'ingressi'; document.querySelectorAll('.module-container').forEach(e=>e.classList.add('hidden')); document.getElementById('module-'+m).classList.remove('hidden'); document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active')); document.getElementById('nav-module-'+m).classList.add('active'); if(m==='ingressi')debouncedRefresh(); if(m==='dae')renderDae(); if(m==='vasca')renderVasca(); if(m==='utenze')renderUtenze(); if(m==='incassi'){ switchSubViewIncassi(isRestrictedIncassiUser ? 'archive' : 'overview'); } if(m==='note')renderNote(); if(m==='esporta'){ renderEsportaPanel(); const act = ['summary','compare','rg','raw'].find(x => !document.getElementById('sub-esp-' + x).classList.contains('hidden')) || 'summary'; switchSubViewEsp(act); } if(m==='collab')collabRender(); };
+window.switchModule=(m)=>{ if ((m === 'esporta' || m === 'collab') && !exportAllowed) m = 'ingressi'; document.querySelectorAll('.module-container').forEach(e=>e.classList.add('hidden')); document.getElementById('module-'+m).classList.remove('hidden'); document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active')); document.getElementById('nav-module-'+m).classList.add('active'); if(m==='ingressi')debouncedRefresh(); if(m==='dae')renderDae(); if(m==='vasca')renderVasca(); if(m==='utenze')renderUtenze(); if(m==='incassi'){ switchSubViewIncassi(isRestrictedIncassiUser ? 'archive' : 'overview'); } if(m==='note')renderNote(); if(m==='esporta'){ renderEsportaPanel(); const act = ['home','summary','compare','rg','raw'].find(x => !document.getElementById('sub-esp-' + x).classList.contains('hidden')) || 'home'; switchSubViewEsp(act); } if(m==='collab')collabRender(); };
 
 // ============ METEO AUTOMATICO (Open-Meteo, Milano Lampugnano) ============
 const METEO_LAT = 45.495, METEO_LON = 9.126;
