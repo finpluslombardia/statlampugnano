@@ -2245,6 +2245,11 @@
                 <button class="btn btn-primary" onclick="aiSummary()" style="height:44px">Genera</button>
                 <button class="btn" onclick="aiSummaryCopy()" style="height:44px; border:1px solid rgba(0,0,0,.12)">📋 Copia</button>
             </div>
+            <div class="ex-card ex-bar" style="margin-bottom:14px; align-items:center">
+                <div style="flex:1; min-width:220px"><h4 style="margin:0">📥 Scarica il mese a confronto con l'anno prima</h4><div class="ex-hint" style="margin:2px 0 0" id="yoy-hint">Per il mese scelto sopra: totali, medie e differenze, più il dettaglio giorno per giorno.</div></div>
+                <div class="inp-field" style="width:170px; flex:none"><label>Formato</label><select id="yoy-format"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select></div>
+                <button class="btn btn-primary" style="height:44px; padding:0 22px" onclick="yoyExport()">⬇️ Scarica confronto</button>
+            </div>
             <textarea id="ai-sum-out" readonly style="width:100%; min-height:200px; border-radius:18px; padding:16px 18px; border:1px solid rgba(255,255,255,.85); background:rgba(255,255,255,.6); font:inherit; font-size:.92rem; line-height:1.5; color:#0f172a; resize:vertical"></textarea>
         </div>
         </div>
@@ -3576,6 +3581,47 @@ function renderCollabAI() {
     cards.push(aiCard('220,38,38', '🚩 Da sistemare per primi', pr.length ? pr.map(x => `<div class="ov-sub" style="cursor:pointer" onclick="collabView('${x.c.id}')"><b>${gsEsc(x.c.cognome || '')} ${gsEsc(x.c.nome || '')}</b> · <span style="opacity:.8">${gsEsc(x.why.slice(0, 3).join(', '))}${x.why.length > 3 ? '…' : ''}</span></div>`).join('') + `<div class="ov-sub" style="opacity:.7; font-size:.72rem">Ordinati per urgenza (scaduti e mancanti pesano di più, bagnanti in testa). Clic per aprire.</div>` : '<div class="ov-sub">Nessuno da sistemare 🎉</div>'));
     box.innerHTML = cards.join('');
 }
+
+
+// ---------- SCARICA MESE vs ANNO PRECEDENTE ----------
+window.yoyExport = () => {
+    if (!exportAllowed) return;
+    const inp = document.getElementById('ai-sum-month'), mk = (inp && inp.value) || fmtDateISO(new Date()).slice(0, 7), py = (+mk.slice(0, 4) - 1) + mk.slice(4), today = fmtDateISO(new Date());
+    const partial = mk === today.slice(0, 7), upTo = partial ? today : aiMonthEnd(mk), cutPy = py + upTo.slice(7);
+    const inCur = d => d.startsWith(mk) && d <= upTo, inPy = d => d.startsWith(py) && d <= cutPy;
+    const n = (v) => (typeof v === 'number' ? v : (parseFloat(v) || 0));
+    const ing = {}; (dataIngressi || []).forEach(x => { if (x.date && !x.excludeStats) ing[x.date] = (ing[x.date] || 0) + n(x.totale); });
+    const inc = {}, inc2 = {}; (dataIncassi || []).forEach(d => { if (!d.date) return; inc[d.date] = (inc[d.date] || 0) + n(d.incasso_totale); const o = inc2[d.date] || (inc2[d.date] = {}); [['Corsi', 'corsi_n4_tot'], ['Società Sportive', 'societa_sportive_tot'], ['Ingressi', 'ingressi_tot'], ['Abbonamenti', 'abbonamenti_tot'], ['Accessori', 'accessori_tot'], ['Fatture', 'fatture_tot']].forEach(([l, k]) => { o[l] = (o[l] || 0) + (k === 'fatture_tot' && d.fatture_tot == null ? n(d.fatture_spazi_acqua) + n(d.fatture_altro) : n(d[k])); }); });
+    const sum = (o, f) => Object.keys(o).filter(f).reduce((a, d) => a + o[d], 0), cnt = (o, f) => Object.keys(o).filter(d => f(d) && o[d] > 0).length;
+    const lab = (a, b) => [aiMonthLab(mk) + (partial ? ` (fino al ${upTo.slice(8)})` : ''), aiMonthLab(py) + (partial ? ` (fino al ${cutPy.slice(8)})` : '')];
+    const [cL, pL] = lab(); const rows = [];
+    const add = (sez, voce, a, b, dec) => { const r = { 'Sezione': sez, 'Voce': voce }; r[cL] = a == null ? '' : +a.toFixed(dec); r[pL] = b == null ? '' : +b.toFixed(dec); r['Differenza'] = a == null || b == null ? '' : +(a - b).toFixed(dec); r['Var. %'] = a == null || !b ? '' : +((a / b - 1) * 100).toFixed(1); rows.push(r); };
+    const iA = sum(ing, inCur), iB = sum(ing, inPy), dA = cnt(ing, inCur), dB = cnt(ing, inPy);
+    add('Nuoto Libero', 'Ingressi totali', iA, iB, 0); add('Nuoto Libero', 'Giorni con ingressi', dA, dB, 0); add('Nuoto Libero', 'Media ingressi al giorno', dA ? iA / dA : null, dB ? iB / dB : null, 1);
+    const tA = sum(inc, inCur), tB = sum(inc, inPy), gA = cnt(inc, inCur), gB = cnt(inc, inPy);
+    add('Incassi', 'Incasso totale (€)', tA, tB, 2); add('Incassi', 'Giorni con incasso', gA, gB, 0); add('Incassi', 'Incasso medio al giorno (€)', gA ? tA / gA : null, gB ? tB / gB : null, 2);
+    ['Corsi', 'Società Sportive', 'Ingressi', 'Abbonamenti', 'Accessori', 'Fatture'].forEach(l => { const f = (o, t) => Object.keys(o).filter(t).reduce((a, d) => a + o[d][l], 0); add('Incassi', l + ' (€)', f(inc2, inCur), f(inc2, inPy), 2); });
+    try { const days = uBuildDays(); U_RES.forEach(([r, l, u]) => { const a = days.filter(d => inCur(d.date) && d[r] != null), b = days.filter(d => inPy(d.date) && d[r] != null); if (!a.length && !b.length) return; add('Utenze', l.slice(2).trim() + ' · media giornaliera (' + u + ')', a.length ? a.reduce((x, d) => x + d[r], 0) / a.length : null, b.length ? b.reduce((x, d) => x + d[r], 0) / b.length : null, 1); }); } catch (e) {}
+    if (!rows.some(r => r[cL] !== '' || r[pL] !== '')) return showToast('Nessun dato per questo mese', 'error');
+    const WD = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], dim = +aiMonthEnd(mk).slice(8), det = [];
+    for (let g = 1; g <= dim; g++) { const dc = mk + '-' + String(g).padStart(2, '0'), dp = py + '-' + String(g).padStart(2, '0'); if (partial && dc > upTo) break;
+        const wd = (d) => { const t = new Date(d + 'T12:00:00'); return isNaN(t) || t.getMonth() + 1 !== +d.slice(5, 7) ? '' : WD[t.getDay()]; };
+        const r = { 'Giorno': g, [cL + ' · gg']: wd(dc), [cL + ' · ingressi']: ing[dc] != null ? ing[dc] : '', [cL + ' · incasso €']: inc[dc] != null ? +inc[dc].toFixed(2) : '', [pL + ' · gg']: wd(dp), [pL + ' · ingressi']: ing[dp] != null ? ing[dp] : '', [pL + ' · incasso €']: inc[dp] != null ? +inc[dp].toFixed(2) : '' };
+        det.push(r); }
+    const base = `mese_${mk}_vs_${py.slice(0, 4)}`;
+    const sheets = [{ name: 'Confronto', rows }, { name: 'Giorno per giorno', rows: det }];
+    if (document.getElementById('yoy-format').value === 'xlsx') {
+        const wb = XLSX.utils.book_new();
+        sheets.forEach(sh => { const ws = XLSX.utils.json_to_sheet(sh.rows), hd = Object.keys(sh.rows[0]); ws['!cols'] = hd.map(h => ({ wch: Math.max(12, Math.min(34, h.length + 2)) }));
+            hd.forEach((h, ci) => { if (h === 'Var. %') for (let ri = 1; ri <= sh.rows.length; ri++) { const c = ws[XLSX.utils.encode_cell({ r: ri, c: ci })]; if (c && typeof c.v === 'number') c.z = '+0.0"%";-0.0"%";0.0"%"'; } });
+            XLSX.utils.book_append_sheet(wb, ws, sh.name); });
+        XLSX.writeFile(wb, base + '.xlsx');
+    } else {
+        sheets.forEach((sh, i) => setTimeout(() => { const hd = Object.keys(sh.rows[0]), txt = '\ufeff' + hd.map(exCsvEsc).join(';') + '\n' + sh.rows.map(r => hd.map(h => exCsvEsc(r[h])).join(';')).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = base + '_' + sh.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); }, i * 400));
+    }
+    showToast('Confronto ' + aiMonthLab(mk) + ' scaricato');
+};
 
 // ---------- RIASSUNTO DEL MESE ----------
 window.aiSummary = () => {
