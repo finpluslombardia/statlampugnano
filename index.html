@@ -722,6 +722,12 @@
 .vk{flex:1 1 140px;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(30,41,59,.07)}
 .vk small{font-size:.72rem;color:#64748b;font-weight:600}.vk b{font-size:1.35rem;color:#0f172a}
 .vasca-h{margin:18px 4px 10px;font-size:1rem}
+.ex-det{margin-bottom:12px;border-radius:20px;background:var(--glass-bg);border:var(--glass-border);box-shadow:var(--glass-shadow);overflow:hidden}
+.ex-det>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:800;font-size:.98rem;color:#1e293b;display:flex;align-items:center;gap:8px}
+.ex-det>summary::-webkit-details-marker{display:none}.ex-det>summary::before{content:'▸';color:#64748b;transition:transform .15s}.ex-det[open]>summary::before{transform:rotate(90deg)}
+.ex-det>summary small{font-weight:600;color:#64748b;font-size:.78rem}
+.ex-det>.ex-card{box-shadow:none;border:0;border-top:1px solid rgba(100,116,139,.15);border-radius:0;background:transparent}
+.ex-sticky{position:sticky;bottom:12px;z-index:4;box-shadow:0 12px 34px rgba(30,41,59,.22)}
 </style>
 </head>
 <body>
@@ -2224,6 +2230,14 @@
         </div>
     </div>
     <div class="scroll-area">
+        <div class="filter-row" style="margin-bottom:20px; justify-content:center">
+            <button class="btn btn-primary" id="btn-sub-esp-summary" onclick="switchSubViewEsp('summary')">📝 Riassunto del mese</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-esp-compare" onclick="switchSubViewEsp('compare')">📊 Confronto stagioni</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-esp-rg" onclick="switchSubViewEsp('rg')">🧾 Registro giornaliero</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-esp-raw" onclick="switchSubViewEsp('raw')">🗂️ Dati grezzi</button>
+        </div>
+
+        <div id="sub-esp-summary">
         <div class="stat-section" style="--sc:124,58,237">
             <div class="stat-section-head"><h3>📝 Riassunto del mese</h3><span>Un testo pronto da leggere o incollare, generato dalle analisi</span></div>
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px">
@@ -2233,8 +2247,9 @@
             </div>
             <textarea id="ai-sum-out" readonly style="width:100%; min-height:200px; border-radius:18px; padding:16px 18px; border:1px solid rgba(255,255,255,.85); background:rgba(255,255,255,.6); font:inherit; font-size:.92rem; line-height:1.5; color:#0f172a; resize:vertical"></textarea>
         </div>
-        <div class="stat-section" style="--sc:37,99,235">
-            <div class="stat-section-head"><h3>1 · Cosa confrontare</h3><span>Fonti, stagioni e mesi</span></div>
+        </div>
+        <div id="sub-esp-compare" class="hidden"><div class="stat-section" style="--sc:37,99,235">
+            <div class="stat-section-head"><h3>Passo 1 · Cosa confrontare</h3><span>Scegli le fonti, le stagioni e i mesi</span></div>
             <div class="ex-grid">
                 <div class="ex-card">
                     <h4>Fonti</h4>
@@ -2243,18 +2258,7 @@
                         <label class="ex-chip"><input type="checkbox" id="ex-src-inc" checked onchange="exUpdateSummary()">💰 Incassi</label>
                         <label class="ex-chip"><input type="checkbox" id="ex-src-nl" checked onchange="exUpdateSummary()">🎫 Nuoto Libero</label>
                     </div>
-                    <h4 style="margin-top:18px">Fogli</h4>
-                    <div class="ex-chips">
-                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="month" checked onchange="exUpdateSummary()">Mese per mese</label>
-                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="period" checked onchange="exUpdateSummary()">Totale dei mesi scelti</label>
                     </div>
-                    <h4 style="margin-top:18px">Opzioni</h4>
-                    <div class="ex-chips" style="flex-direction:column; align-items:flex-start">
-                        <label class="ex-chip"><input type="checkbox" id="ex-var" checked>Aggiungi % di crescita / perdita tra stagioni</label>
-                        <div class="ex-hint" style="margin:-2px 0 4px 4px">Per la stagione in corso il confronto è fatto alla stessa data della stagione precedente; i valori nelle colonne restano grezzi.</div>
-                        <label class="ex-chip"><input type="checkbox" id="ex-nl-excl" checked>Nuoto Libero: escludi i giorni "NO MEDIA"</label>
-                    </div>
-                </div>
                 <div class="ex-card">
                     <h4>Stagioni</h4>
                     <div class="ex-hint">Una colonna per ogni stagione scelta (1 settembre – 31 agosto).</div>
@@ -2266,11 +2270,24 @@
                     <div class="ex-links"><a onclick="exMonthsAll(true)">Tutti</a><a onclick="exMonthsAll(false)">Nessuno</a><a onclick="exMonthsCurrent()">Solo mese in corso</a></div>
                 </div>
             </div>
+                    <details class="ex-det" style="margin-top:4px"><summary>⚙️ Opzioni avanzate <small>fogli da creare, % di crescita, giorni NO MEDIA</small></summary><div class="ex-card" style="margin-top:8px"><h4>Fogli</h4>
+                    <div class="ex-chips">
+                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="month" checked onchange="exUpdateSummary()">Mese per mese</label>
+                        <label class="ex-chip"><input type="checkbox" class="ex-sh" value="period" checked onchange="exUpdateSummary()">Totale dei mesi scelti</label>
+                    </div>
+                    <h4 style="margin-top:18px">Opzioni</h4>
+                    <div class="ex-chips" style="flex-direction:column; align-items:flex-start">
+                        <label class="ex-chip"><input type="checkbox" id="ex-var" checked>Aggiungi % di crescita / perdita tra stagioni</label>
+                        <div class="ex-hint" style="margin:-2px 0 4px 4px">Per la stagione in corso il confronto è fatto alla stessa data della stagione precedente; i valori nelle colonne restano grezzi.</div>
+                        <label class="ex-chip"><input type="checkbox" id="ex-nl-excl" checked>Nuoto Libero: escludi i giorni "NO MEDIA"</label>
+                    </div>
+                </div></details>
         </div>
 
-        <div class="stat-section" style="--sc:234,88,12" id="ex-sec-inc">
-            <div class="stat-section-head"><h3>2 · Dati Incassi</h3><span>Righe = dati scelti, colonne = stagioni. Valori grezzi sommati per mese</span></div>
-            <div class="ex-card">
+        <div class="stat-section" style="--sc:234,88,12">
+            <div class="stat-section-head"><h3>Passo 2 · Quali dati</h3><span>Apri una fonte per scegliere le colonne, oppure usa un preset</span></div>
+            <div class="ex-links" style="margin:0 0 10px"><a onclick="exPreset('ess')">⚡ Solo totali</a><a onclick="exPreset('full')">📋 Tutto</a><a onclick="exPreset('none')">Nessuno</a></div>
+            <details class="ex-det" id="ex-sec-inc" open><summary>💰 Dati Incassi <small id="ex-cnt-inc"></small></summary><div class="ex-card">
                 <div class="ex-group"><div class="ex-group-title">Incassi</div><div class="ex-chips">
                     <label class="ex-chip"><input type="checkbox" class="ex-col" value="tot" checked>Incasso totale</label>
                     <label class="ex-chip"><input type="checkbox" class="ex-col" value="cat" checked>Categorie (Corsi, Società, Ingressi, Abbonamenti, Accessori, Fatture)</label>
@@ -2289,11 +2306,8 @@
                 </div></div>
                 <div class="ex-links"><a onclick="exColsAll('.ex-col', true)">Seleziona tutto</a><a onclick="exColsAll('.ex-col', false)">Deseleziona tutto</a></div>
             </div>
-        </div>
-
-        <div class="stat-section" style="--sc:13,148,136" id="ex-sec-nl">
-            <div class="stat-section-head"><h3>3 · Dati Nuoto Libero</h3><span>Ingressi sommati per mese</span></div>
-            <div class="ex-card">
+        </details>
+            <details class="ex-det" id="ex-sec-nl" open><summary>🎫 Dati Nuoto Libero <small id="ex-cnt-nl"></small></summary><div class="ex-card">
                 <div class="ex-group"><div class="ex-group-title">Ingressi</div><div class="ex-chips">
                     <label class="ex-chip"><input type="checkbox" class="ex-ncol" value="tot" checked>Ingressi totali</label>
                     <label class="ex-chip"><input type="checkbox" class="ex-ncol" value="intrid" checked>Interi e ridotti</label>
@@ -2303,9 +2317,10 @@
                 </div></div>
                 <div class="ex-links"><a onclick="exColsAll('.ex-ncol', true)">Seleziona tutto</a><a onclick="exColsAll('.ex-ncol', false)">Deseleziona tutto</a></div>
             </div>
+        </details>
         </div>
-
-        <div class="ex-card ex-bar" style="margin-bottom:30px">
+        <div class="stat-section" style="--sc:37,99,235"><div class="stat-section-head"><h3>Passo 3 · Scarica</h3><span>Controlla il riepilogo e scegli il formato</span></div>
+        <div class="ex-card ex-bar ex-sticky">
             <div class="ex-sum" id="ex-summary">-</div>
             <select id="ex-format" class="filter-select" style="font-weight:700">
                 <option value="xlsx">📗 Excel (.xlsx)</option>
@@ -2314,8 +2329,9 @@
             <button class="btn btn-primary" style="height:42px; padding:0 26px" onclick="exportData()">⬇️ Scarica</button>
         </div>
 
-        <div class="stat-section" style="--sc:124,58,237" id="ex-sec-rg">
-            <div class="stat-section-head"><h3>4 · Registro giornaliero</h3><span>Giorno per giorno di un mese, da inviare in amministrazione (stile registro IVA)</span></div>
+        </div></div>
+        <div id="sub-esp-rg" class="hidden"><div class="stat-section" style="--sc:124,58,237" id="ex-sec-rg">
+            <div class="stat-section-head"><h3>Registro giornaliero</h3><span>Giorno per giorno di un mese, da inviare in amministrazione (stile registro IVA)</span></div>
             <div class="ex-grid">
                 <div class="ex-card">
                     <h4>Mesi</h4>
@@ -2359,7 +2375,21 @@
                 </select>
                 <button class="btn btn-primary" style="height:42px; padding:0 26px" onclick="rgExport()">⬇️ Scarica registro</button>
             </div>
+        </div></div>
+        <div id="sub-esp-raw" class="hidden">
+            <div class="stat-section" style="--sc:13,148,136">
+                <div class="stat-section-head"><h3>Dati grezzi</h3><span>Tutte le registrazioni di un archivio, così come sono salvate, in un periodo a scelta</span></div>
+                <div class="ex-card ex-bar" style="align-items:flex-end">
+                    <div class="inp-field" style="width:210px; flex:none"><label>Archivio</label><select id="raw-src"><option value="ingressi">🎫 Nuoto Libero</option><option value="incassi">💰 Incassi</option><option value="utenze">📊 Utenze</option><option value="dae">⚡ Controllo DAE</option><option value="vasca">💧 Controllo Vasca</option></select></div>
+                    <div class="inp-field" style="width:150px; flex:none"><label>Da</label><input type="date" id="raw-from" class="arch-select" onchange="rawSummary()"></div>
+                    <div class="inp-field" style="width:150px; flex:none"><label>A</label><input type="date" id="raw-to" class="arch-select" onchange="rawSummary()"></div>
+                    <div class="inp-field" style="width:170px; flex:none"><label>Formato</label><select id="raw-format"><option value="xlsx">📗 Excel (.xlsx)</option><option value="csv">📄 CSV (;)</option></select></div>
+                    <button class="btn btn-primary" style="height:44px; padding:0 26px" onclick="rawExport()">⬇️ Scarica</button>
+                </div>
+                <div class="ex-sum" id="raw-summary" style="margin:10px 4px">-</div>
+            </div>
         </div>
+
     </div>
 </div>
 
@@ -6742,6 +6772,30 @@ function exBuildSheetsFor(src, C, shSet, ys, months) {
     return out;
 }
 const exCsvEsc = v => { if (typeof v === 'number') return String(v).replace('.', ','); const t = String(v == null ? '' : v); return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+
+// ============ ESPORTA: pillole, preset, dati grezzi ============
+window.switchSubViewEsp = (v) => {
+    ['summary', 'compare', 'rg', 'raw'].forEach(x => { document.getElementById('sub-esp-' + x).classList.add('hidden'); document.getElementById('btn-sub-esp-' + x).classList.remove('btn-primary'); });
+    document.getElementById('sub-esp-' + v).classList.remove('hidden'); document.getElementById('btn-sub-esp-' + v).classList.add('btn-primary');
+    if (v === 'summary') { try { const e = document.getElementById('ai-sum-month'); if (e && !e.value) e.value = fmtDateISO(new Date()).slice(0, 7); aiSummary(); } catch (err) {} }
+    if (v === 'compare') { renderEsportaPanel(); exCounts(); } if (v === 'rg') rgRender(); if (v === 'raw') rawSummary();
+};
+const exCounts = () => { [['inc', '.ex-col'], ['nl', '.ex-ncol']].forEach(([k, sel]) => { const t = document.querySelectorAll(sel), n = [...t].filter(c => c.checked).length, el = document.getElementById('ex-cnt-' + k); if (el) el.textContent = `· ${n} di ${t.length} scelti`; }); };
+window.exPreset = (m) => { const set = (sel, fn) => document.querySelectorAll(sel).forEach(c => { c.checked = fn(c); }); const ess = (c) => c.value === 'tot'; const f = m === 'ess' ? ess : m === 'full' ? () => true : () => false; set('.ex-col', f); set('.ex-ncol', f); exUpdateSummary(); exCounts(); };
+document.addEventListener('change', (e) => { if (e.target && e.target.matches && e.target.matches('.ex-col, .ex-ncol')) exCounts(); });
+const RAW_SRC = { ingressi: ['Nuoto Libero', () => dataIngressi], incassi: ['Incassi', () => dataIncassi], utenze: ['Utenze', () => dataUtenze], dae: ['Controllo DAE', () => dataDae], vasca: ['Controllo Vasca', () => dataVasca] };
+const rawRows = () => { const k = document.getElementById('raw-src').value, f = document.getElementById('raw-from').value, t = document.getElementById('raw-to').value;
+    return (RAW_SRC[k][1]() || []).filter(d => d.date && (!f || d.date >= f) && (!t || d.date <= t)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); };
+window.rawSummary = () => { const el = document.getElementById('raw-summary'); if (!el) return; const n = rawRows().length; el.innerHTML = n ? `✅ <b>${n}</b> registrazion${n === 1 ? 'e' : 'i'} da scaricare.` : '⚠️ Nessuna registrazione nel periodo scelto.'; };
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'raw-src') rawSummary(); });
+window.rawExport = () => { if (!exportAllowed) return; const rows = rawRows(); if (!rows.length) return showToast('Nessun dato da esportare', 'error');
+    const keys = []; rows.forEach(r => Object.keys(r).forEach(k => { if (k !== 'id' && !keys.includes(k)) keys.push(k); })); keys.sort((a, b) => (a === 'date' ? -1 : b === 'date' ? 1 : a === 'time' ? -1 : b === 'time' ? 1 : 0));
+    const flat = rows.map(r => { const o = {}; keys.forEach(k => { const v = r[k]; o[k] = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : v); }); return o; });
+    const k = document.getElementById('raw-src').value, base = `dati-grezzi_${RAW_SRC[k][0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}_${document.getElementById('raw-from').value || 'inizio'}_${document.getElementById('raw-to').value || 'fine'}`;
+    if (document.getElementById('raw-format').value === 'xlsx') { const ws = XLSX.utils.json_to_sheet(flat); ws['!cols'] = keys.map(h => ({ wch: Math.max(12, h.length + 2) })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, RAW_SRC[k][0].slice(0, 31)); XLSX.writeFile(wb, base + '.xlsx'); }
+    else { const txt = '\ufeff' + keys.map(exCsvEsc).join(';') + '\n' + flat.map(r => keys.map(h => exCsvEsc(r[h])).join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = base + '.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+    showToast(`Esportate ${rows.length} registrazioni`); };
+
 window.exportData = () => {
     if (!exportAllowed) return;
     const srcs = exSources();
@@ -9027,7 +9081,7 @@ window.downloadRiepilogoCSV = () => {
     document.body.removeChild(link);
 };
 
-window.switchModule=(m)=>{ if ((m === 'esporta' || m === 'collab') && !exportAllowed) m = 'ingressi'; document.querySelectorAll('.module-container').forEach(e=>e.classList.add('hidden')); document.getElementById('module-'+m).classList.remove('hidden'); document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active')); document.getElementById('nav-module-'+m).classList.add('active'); if(m==='ingressi')debouncedRefresh(); if(m==='dae')renderDae(); if(m==='vasca')renderVasca(); if(m==='utenze')renderUtenze(); if(m==='incassi'){ switchSubViewIncassi(isRestrictedIncassiUser ? 'archive' : 'overview'); } if(m==='note')renderNote(); if(m==='esporta'){ renderEsportaPanel(); try { const e = document.getElementById('ai-sum-month'); if (e && !e.value) { e.value = fmtDateISO(new Date()).slice(0, 7); } aiSummary(); } catch (err) { console.warn('riassunto', err); } } if(m==='collab')collabRender(); };
+window.switchModule=(m)=>{ if ((m === 'esporta' || m === 'collab') && !exportAllowed) m = 'ingressi'; document.querySelectorAll('.module-container').forEach(e=>e.classList.add('hidden')); document.getElementById('module-'+m).classList.remove('hidden'); document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active')); document.getElementById('nav-module-'+m).classList.add('active'); if(m==='ingressi')debouncedRefresh(); if(m==='dae')renderDae(); if(m==='vasca')renderVasca(); if(m==='utenze')renderUtenze(); if(m==='incassi'){ switchSubViewIncassi(isRestrictedIncassiUser ? 'archive' : 'overview'); } if(m==='note')renderNote(); if(m==='esporta'){ renderEsportaPanel(); const act = ['summary','compare','rg','raw'].find(x => !document.getElementById('sub-esp-' + x).classList.contains('hidden')) || 'summary'; switchSubViewEsp(act); } if(m==='collab')collabRender(); };
 
 // ============ METEO AUTOMATICO (Open-Meteo, Milano Lampugnano) ============
 const METEO_LAT = 45.495, METEO_LON = 9.126;
