@@ -717,6 +717,11 @@
 .vs-box{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(30,41,59,.08);border-left:5px solid #94a3b8}
 .vs-box.ok{border-left-color:#16a34a}.vs-box.ko{border-left-color:#dc2626;background:rgba(254,226,226,.7)}
 .vs-box b{font-size:1rem;color:#0f172a}.vs-box span{font-size:.86rem;font-weight:600;color:#334155}.vs-box small{font-size:.74rem;color:#64748b}
+.vasca-kpi{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:16px}
+.vasca-kpi .vk-t{width:100%;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748b}
+.vk{flex:1 1 140px;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(30,41,59,.07)}
+.vk small{font-size:.72rem;color:#64748b;font-weight:600}.vk b{font-size:1.35rem;color:#0f172a}
+.vasca-h{margin:18px 4px 10px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -1176,30 +1181,63 @@
 </div>
 
 <div id="module-vasca" class="module-container hidden" style="display:flex; flex-direction:column; height:100%">
-    <div class="control-bar">
-        <div class="cb-header"><span class="cb-title cb-title-lg">💧 Controllo Vasca</span></div>
-        <div class="cb-row" style="flex-wrap:wrap">
-            <div class="group-ctx" style="flex:1 1 100%; flex-wrap:wrap">
-                <div class="inp-field" style="flex:0.55"><label>Data</label><input type="date" id="v-date" class="inp-locked" readonly></div>
-                <div class="inp-field" style="flex:0.4"><label>Ora</label><input type="text" id="v-time" class="inp-locked" readonly></div>
-                <div class="inp-field" style="flex:0.7"><label>Vasca</label><select id="v-vasca"><option value="Interna">🏊 Interna</option><option value="Esterna">☀️ Esterna</option></select></div>
-                <div class="inp-field" style="flex:0.55"><label>T. acqua (°C)</label><input type="text" inputmode="decimal" id="v-ta" placeholder="28,0"></div>
-                <div class="inp-field" style="flex:0.55"><label>Cloro libero</label><input type="text" inputmode="decimal" id="v-cl" placeholder="mg/l"></div>
-                <div class="inp-field" style="flex:0.55"><label>Cloro comb.</label><input type="text" inputmode="decimal" id="v-cc" placeholder="mg/l"></div>
-                <div class="inp-field" style="flex:0.4"><label>pH</label><input type="text" inputmode="decimal" id="v-ph" placeholder="7,2"></div>
-                <div class="inp-field" style="flex:0.55"><label>T. aria (°C)</label><input type="text" inputmode="decimal" id="v-tar" placeholder="30,0"></div>
-                <div class="inp-field" style="flex:0.5"><label>Umidità (%)</label><input type="text" inputmode="decimal" id="v-um" placeholder="60"></div>
-            </div>
-            <div class="group-ctx" style="flex:1 1 100%">
-                <div class="inp-field" style="flex:1"><label>Operatore</label><input type="text" id="v-op" placeholder="Nome Cognome"></div>
-                <div class="inp-field" style="flex:2"><label>Note (facoltative)</label><input type="text" id="v-note" placeholder="Es. aggiunto cloro, retrolavaggio filtri…"></div>
-                <div class="group-actions"><button class="btn btn-primary" style="height:44px; min-width:120px" onclick="saveVasca()">REGISTRA</button></div>
-            </div>
-        </div>
+    <div class="control-bar" style="padding:16px 20px">
+        <div class="cb-header" style="margin:0"><span class="cb-title cb-title-lg">💧 Controllo Vasca</span></div>
     </div>
     <div class="scroll-area">
-        <h2 class="page-title">💧 Registro Controlli Vasca</h2>
-        <div id="vasca-status" class="vasca-status"></div>
+        <div class="filter-row" style="margin-bottom:20px; justify-content:center">
+            <button class="btn btn-primary" id="btn-sub-v-overview" onclick="switchSubViewVasca('overview')">Panoramica</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-v-stats" onclick="switchSubViewVasca('stats')">Statistiche</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-v-archive" onclick="switchSubViewVasca('archive')">Archivio</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-v-register" onclick="switchSubViewVasca('register')">➕ Registra Controllo</button>
+        </div>
+
+        <!-- Registra -->
+        <div id="sub-v-register" class="hidden">
+            <div class="glass-card" style="padding:20px; background:rgba(37,99,235,.07); border-radius:30px">
+                <h3 style="margin:0 0 16px; font-size:1.1rem">➕ Registra Controllo Vasca</h3>
+                <div class="cb-row" style="flex-wrap:wrap">
+                    <div class="group-ctx" style="flex:1 1 100%; flex-wrap:wrap">
+                        <div class="inp-field" style="flex:0.55"><label>Data</label><input type="date" id="v-date" class="inp-locked" readonly></div>
+                        <div class="inp-field" style="flex:0.4"><label>Ora</label><input type="text" id="v-time" class="inp-locked" readonly></div>
+                        <div class="inp-field" style="flex:0.7"><label>Vasca</label><select id="v-vasca"><option value="Interna">🏊 Interna</option><option value="Esterna">☀️ Esterna</option></select></div>
+                        <div class="inp-field" style="flex:0.55"><label>T. acqua (°C)</label><input type="text" inputmode="decimal" id="v-ta" placeholder="28,0"></div>
+                        <div class="inp-field" style="flex:0.55"><label>Cloro libero</label><input type="text" inputmode="decimal" id="v-cl" placeholder="mg/l"></div>
+                        <div class="inp-field" style="flex:0.55"><label>Cloro comb.</label><input type="text" inputmode="decimal" id="v-cc" placeholder="mg/l"></div>
+                        <div class="inp-field" style="flex:0.4"><label>pH</label><input type="text" inputmode="decimal" id="v-ph" placeholder="7,2"></div>
+                        <div class="inp-field" style="flex:0.55"><label>T. aria (°C)</label><input type="text" inputmode="decimal" id="v-tar" placeholder="30,0"></div>
+                        <div class="inp-field" style="flex:0.6"><label>👥 Persone in vasca</label><input type="number" min="0" step="1" id="v-pers" placeholder="n."></div>
+                    </div>
+                    <div class="group-ctx" style="flex:1 1 100%">
+                        <div class="inp-field" style="flex:1"><label>Operatore</label><input type="text" id="v-op" placeholder="Nome Cognome"></div>
+                        <div class="inp-field" style="flex:2"><label>Note (facoltative)</label><input type="text" id="v-note" placeholder="Es. aggiunto cloro, retrolavaggio filtri…"></div>
+                        <div class="group-actions"><button class="btn btn-primary" style="height:44px; min-width:120px" onclick="saveVasca()">REGISTRA</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panoramica -->
+        <div id="sub-v-overview">
+            <div id="vasca-status" class="vasca-status"></div>
+            <div id="vasca-kpi" class="vasca-kpi"></div>
+            <h3 class="vasca-h">Controlli di oggi</h3>
+            <div class="table-wrap glass-card"><div style="overflow-x:auto;"><table><thead><tr><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th></th></tr></thead><tbody id="tbody-vasca-today"></tbody></table></div></div>
+        </div>
+
+        <!-- Statistiche -->
+        <div id="sub-v-stats" class="hidden">
+            <div class="archive-toolbar" style="margin-bottom: 15px; background: rgba(255,255,255,0.5);">
+                <div class="arch-group"><span class="arch-label">Vasca:</span><select id="vs-vasca" class="arch-input" onchange="renderVascaStats()"><option>Interna</option><option>Esterna</option></select></div>
+                <div class="arch-group"><span class="arch-label">Periodo:</span><select id="vs-per" class="arch-input" onchange="renderVascaStats()"><option value="14">Ultimi 14 giorni</option><option value="30" selected>Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option><option value="365">Ultimo anno</option></select></div>
+            </div>
+            <div id="vs-kpi" class="vasca-kpi"></div>
+            <div class="charts-row-split"><div class="chart-card glass-card"><div class="chart-header">🌡️ Temperatura acqua (°C)</div><div class="chart-wrapper"><canvas id="chartVascaTa"></canvas></div></div><div class="chart-card glass-card"><div class="chart-header">🧪 pH</div><div class="chart-wrapper"><canvas id="chartVascaPh"></canvas></div></div></div>
+            <div class="charts-row-split"><div class="chart-card glass-card"><div class="chart-header">💧 Cloro libero e combinato (mg/l)</div><div class="chart-wrapper"><canvas id="chartVascaCl"></canvas></div></div><div class="chart-card glass-card"><div class="chart-header">👥 Persone in vasca (media per giorno)</div><div class="chart-wrapper"><canvas id="chartVascaPers"></canvas></div></div></div>
+        </div>
+
+        <!-- Archivio -->
+        <div id="sub-v-archive" class="hidden">
         <div class="archive-toolbar" style="margin-bottom: 15px; background: rgba(255,255,255,0.5);">
             <div class="arch-group"><span class="arch-label">Cerca Data:</span><input type="date" id="v-search-date" class="arch-input" onchange="renderVasca()"></div>
             <div class="arch-group"><span class="arch-label">Vasca:</span><select id="v-search-vasca" class="arch-input" onchange="renderVasca()"><option value="">Tutte</option><option>Interna</option><option>Esterna</option></select></div>
@@ -1208,11 +1246,12 @@
         </div>
         <div class="table-wrap glass-card"><div style="overflow-x:auto;">
             <table id="table-vasca">
-                <thead><tr><th>Data</th><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>pH</th><th>T. aria</th><th>Umid.</th><th>Operatore</th><th>Note</th><th style="text-align:right"></th></tr></thead>
+                <thead><tr><th>Data</th><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th style="text-align:right"></th></tr></thead>
                 <tbody id="tbody-vasca"></tbody>
             </table>
         </div></div>
-        <div style="font-size:.74rem; color:#64748b; margin:10px 4px">Valori evidenziati in rosso = fuori dai limiti indicativi: T. acqua 24–30 °C · cloro libero 0,7–1,5 mg/l · cloro combinato ≤ 0,4 mg/l · pH 6,5–7,5 · umidità 50–70 %.</div>
+        </div>
+        <div style="font-size:.74rem; color:#64748b; margin:10px 4px">Valori in rosso = fuori dai limiti indicativi: T. acqua 24–30 °C · cloro libero 0,7–1,5 mg/l · cloro combinato ≤ 0,4 mg/l · pH 6,5–7,5.</div>
     </div>
 </div>
 
@@ -3188,7 +3227,7 @@ function gsBuildIndex() {
     if (gsNavOk('incassi')) (dataIncassi || []).forEach(d => { if (!d.date) return; R.push({ g: 'Incassi', ic: '💰', t: gsDM(d.date) + (d.incasso_totale != null ? ' · ' + fmtEUR(d.incasso_totale) : ''), s: d.note || 'Giornata di incasso', hay: gsNorm(gsDateHay(d.date) + ' ' + (d.note || '') + ' incasso incassi'), date: d.date, go: () => { switchModule('incassi'); switchSubViewIncassi('archive'); gsSetDates('inc-arch-date-start', 'inc-arch-date-end', d.date); renderIncassiArchive(true); } }); });
     if (gsNavOk('ingressi')) { const by = {}; (dataIngressi || []).forEach(x => { if (!x.date) return; const o = by[x.date] || (by[x.date] = { tot: 0, hay: [], meteo: {} }); o.tot += x.totale || 0; o.hay.push(x.fascia, x.type, x.meteo, x.note); if (x.meteo) o.meteo[x.meteo] = 1; }); Object.keys(by).forEach(ds => { const o = by[ds]; R.push({ g: 'Nuoto Libero', ic: '🎫', t: gsDM(ds) + ' · ' + o.tot + ' ingressi', s: Object.keys(o.meteo).join(' · ') || 'Giornata registrata', hay: gsNorm(gsDateHay(ds) + ' ' + o.hay.filter(Boolean).join(' ') + ' ingressi nuoto libero'), date: ds, go: () => { switchModule('ingressi'); switchSubView('archive'); gsSetDates('arch-date-start', 'arch-date-end', ds); renderIngressiArchive(true); } }); }); }
     if (gsNavOk('utenze')) (dataUtenze || []).forEach(d => { if (!d.date) return; R.push({ g: 'Utenze', ic: '📊', t: gsDM(d.date), s: [d.meteo, d.note].filter(Boolean).join(' · ') || 'Lettura contatori', hay: gsNorm(gsDateHay(d.date) + ' ' + (d.meteo || '') + ' ' + (d.note || '') + ' utenze letture contatori'), date: d.date, go: () => { switchModule('utenze'); switchSubViewUtenze('archive'); gsSetDates('u-hist-start', 'u-hist-end', d.date); renderUtenze(); } }); });
-    if (gsNavOk('vasca')) (dataVasca || []).forEach(d => { if (!d.date) return; R.push({ g: 'Controllo Vasca', ic: '💧', t: `${gsDM(d.date)}${d.time ? ' ' + d.time : ''} · ${d.vasca || ''}`, s: [d.ta != null ? d.ta + '°C' : '', d.ph != null ? 'pH ' + d.ph : '', d.cl != null ? 'Cl ' + d.cl : '', d.op].filter(Boolean).join(' · '), hay: gsNorm(gsDateHay(d.date) + ' ' + [d.vasca, d.op, d.note].join(' ') + ' vasca cloro ph acqua'), date: d.date, go: () => { switchModule('vasca'); const e = document.getElementById('v-search-date'); if (e) { e.value = d.date; renderVasca(); } } }); });
+    if (gsNavOk('vasca')) (dataVasca || []).forEach(d => { if (!d.date) return; R.push({ g: 'Controllo Vasca', ic: '💧', t: `${gsDM(d.date)}${d.time ? ' ' + d.time : ''} · ${d.vasca || ''}`, s: [d.ta != null ? d.ta + '°C' : '', d.ph != null ? 'pH ' + d.ph : '', d.cl != null ? 'Cl ' + d.cl : '', d.op].filter(Boolean).join(' · '), hay: gsNorm(gsDateHay(d.date) + ' ' + [d.vasca, d.op, d.note].join(' ') + ' vasca cloro ph acqua'), date: d.date, go: () => { switchModule('vasca'); switchSubViewVasca('archive'); const e = document.getElementById('v-search-date'); if (e) { e.value = d.date; renderVasca(); } } }); });
     if (gsNavOk('dae')) (dataDae || []).forEach(d => { if (!d.date) return; R.push({ g: 'Controllo DAE', ic: '⚡', t: `${gsDM(d.date)}${d.time ? ' ' + d.time : ''} · ${d.ass || ''}`, s: [d.op, d.status].filter(Boolean).join(' · '), hay: gsNorm(gsDateHay(d.date) + ' ' + [d.ass, d.op, d.status].join(' ') + ' dae'), date: d.date, go: () => { switchModule('dae'); const e = document.getElementById('d-search-date'); if (e) { e.value = d.date; renderDae(); } } }); });
     return R;
 }
@@ -5024,41 +5063,76 @@ window.renderDae = () => {
 
 
 // ============ CONTROLLO VASCA ============
-const VASCA_LIM = { ta: [24, 30], cl: [0.7, 1.5], cc: [0, 0.4], ph: [6.5, 7.5], um: [50, 70] };
+const VASCA_LIM = { ta: [24, 30], cl: [0.7, 1.5], cc: [0, 0.4], ph: [6.5, 7.5] };
 const vNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = parseFloat(v); return isNaN(n) ? NaN : n; };
 const vOut = (k, v) => v != null && !isNaN(v) && (v < VASCA_LIM[k][0] || v > VASCA_LIM[k][1]);
 const vFmt = (v) => v == null ? '–' : String(v).replace('.', ',');
 const vCell = (k, v) => v == null ? '<td style="color:#94a3b8">–</td>' : `<td style="font-weight:${vOut(k, v) ? 800 : 600}; ${vOut(k, v) ? 'color:#b91c1c; background:rgba(254,202,202,.6)' : ''}">${vFmt(v)}${vOut(k, v) ? ' ⚠' : ''}</td>`;
-const vOutCount = (d) => ['ta', 'cl', 'cc', 'ph', 'um'].filter(k => vOut(k, d[k])).length;
+const vOutCount = (d) => ['ta', 'cl', 'cc', 'ph'].filter(k => vOut(k, d[k])).length;
 window.saveVasca = async () => {
     const d = document.getElementById('v-date').value || fmtDateISO(new Date()), op = document.getElementById('v-op').value.trim();
-    const rec = { date: d, time: document.getElementById('v-time').value, vasca: document.getElementById('v-vasca').value, ta: vNum('v-ta'), cl: vNum('v-cl'), cc: vNum('v-cc'), ph: vNum('v-ph'), tar: vNum('v-tar'), um: vNum('v-um'), op, note: document.getElementById('v-note').value.trim() };
+    const rec = { date: d, time: document.getElementById('v-time').value, vasca: document.getElementById('v-vasca').value, ta: vNum('v-ta'), cl: vNum('v-cl'), cc: vNum('v-cc'), ph: vNum('v-ph'), tar: vNum('v-tar'), pers: vNum('v-pers'), op, note: document.getElementById('v-note').value.trim() };
     if (!op) return showToast('Scrivi il nome dell\'operatore', 'error');
-    if (['ta', 'cl', 'cc', 'ph', 'tar', 'um'].some(k => rec[k] !== null && isNaN(rec[k]))) return showToast('Controlla i numeri inseriti', 'error');
-    if (['ta', 'cl', 'cc', 'ph', 'tar', 'um'].every(k => rec[k] === null)) return showToast('Inserisci almeno un valore', 'error');
-    try { await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-um', 'v-note'].forEach(i => document.getElementById(i).value = ''); const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
+    if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].some(k => rec[k] !== null && isNaN(rec[k]))) return showToast('Controlla i numeri inseriti', 'error');
+    if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].every(k => rec[k] === null)) return showToast('Inserisci almeno un valore', 'error');
+    try { await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
 };
 window.resetVascaFilter = () => { document.getElementById('v-search-date').value = ''; document.getElementById('v-search-vasca').value = ''; document.getElementById('v-only-out').checked = false; renderVasca(); };
 window.toggleVascaGroup = (gid, tr) => { const rows = document.querySelectorAll('.' + gid); const hid = rows[0] && rows[0].style.display === 'none'; rows.forEach(x => x.style.display = hid ? 'table-row' : 'none'); tr.querySelector('.group-arrow').innerText = hid ? '▼' : '▶'; };
+const vRow = (d, gid, open, withDate) => `<tr class="${gid ? 'group-item ' + gid : ''}" style="${gid ? 'display:' + (open ? 'table-row' : 'none') + ';' : ''} background:rgba(255,255,255,0.25)">${withDate ? `<td style="font-weight:700; padding-left:40px">${d.date.split('-').reverse().join('/')}</td>` : ''}<td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta)}${vCell('cl', d.cl)}${vCell('cc', d.cc)}${vCell('ph', d.ph)}<td>${vFmt(d.tar)}</td><td style="font-weight:700">${d.pers != null ? d.pers : '–'}</td><td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right"><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`;
+const vSortDesc = (a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''));
+const vKpi = (list) => { const n = list.length, fo = list.filter(x => vOutCount(x)).length, avg = (k) => { const v = list.map(x => x[k]).filter(x => x != null); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length) : null; }, pe = list.map(x => x.pers).filter(x => x != null), ta = avg('ta');
+    const box = (l, v, c) => `<div class="vk"><small>${l}</small><b style="${c || ''}">${v}</b></div>`;
+    return box('Controlli', n) + box('Con valori fuori soglia', fo, fo ? 'color:#b91c1c' : 'color:#15803d') + box('T. acqua media', ta == null ? '–' : vFmt(Math.round(ta * 10) / 10) + ' °C') + box('Persone in vasca (max)', pe.length ? Math.max(...pe) : '–') + box('Persone (media)', pe.length ? Math.round(pe.reduce((a, b) => a + b, 0) / pe.length) : '–'); };
 window.renderVasca = () => {
-    const sd = document.getElementById('v-search-date').value, sv = document.getElementById('v-search-vasca').value, only = document.getElementById('v-only-out').checked, t = document.getElementById('tbody-vasca');
     const today = fmtDateISO(new Date());
+    // Panoramica
     document.getElementById('vasca-status').innerHTML = ['Interna', 'Esterna'].map(v => {
-        const l = dataVasca.filter(x => x.vasca === v).sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')))[0];
-        if (!l) return `<div class="vs-box"><b>${v === 'Interna' ? '🏊' : '☀️'} Vasca ${v}</b><span>Nessun controllo registrato</span></div>`;
+        const l = dataVasca.filter(x => x.vasca === v).sort(vSortDesc)[0], ic = v === 'Interna' ? '🏊' : '☀️';
+        if (!l) return `<div class="vs-box"><b>${ic} Vasca ${v}</b><span>Nessun controllo registrato</span></div>`;
         const n = vOutCount(l), oggi = l.date === today, nToday = dataVasca.filter(x => x.vasca === v && x.date === today).length;
-        return `<div class="vs-box ${n ? 'ko' : 'ok'}"><b>${v === 'Interna' ? '🏊' : '☀️'} Vasca ${v}</b><span>${n ? '⚠ ' + n + ' valor' + (n > 1 ? 'i' : 'e') + ' fuori soglia' : '✅ Valori nella norma'} · ${vFmt(l.ta)}°C · pH ${vFmt(l.ph)} · Cl ${vFmt(l.cl)}</span><small>Ultimo controllo: ${oggi ? 'oggi' : l.date.split('-').reverse().join('/')} ${l.time || ''} (${l.op || '-'}) · oggi: ${nToday} controll${nToday === 1 ? 'o' : 'i'}</small></div>`;
+        return `<div class="vs-box ${n ? 'ko' : 'ok'}"><b>${ic} Vasca ${v}</b><span>${n ? '⚠ ' + n + ' valor' + (n > 1 ? 'i' : 'e') + ' fuori soglia' : '✅ Valori nella norma'} · ${vFmt(l.ta)}°C · pH ${vFmt(l.ph)} · Cl ${vFmt(l.cl)}${l.pers != null ? ' · 👥 ' + l.pers : ''}</span><small>Ultimo controllo: ${oggi ? 'oggi' : l.date.split('-').reverse().join('/')} ${l.time || ''} (${l.op || '-'}) · oggi: ${nToday} controll${nToday === 1 ? 'o' : 'i'}</small></div>`;
     }).join('');
+    const d7 = fmtDateISO(new Date(Date.now() - 6 * 86400000));
+    document.getElementById('vasca-kpi').innerHTML = '<div class="vk-t">Ultimi 7 giorni</div>' + vKpi(dataVasca.filter(x => x.date >= d7));
+    const td = dataVasca.filter(x => x.date === today).sort(vSortDesc);
+    document.getElementById('tbody-vasca-today').innerHTML = td.length ? td.map(d => vRow(d, '', true, false)).join('') : '<tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b">Nessun controllo registrato oggi.</td></tr>';
+    // Archivio
+    const sd = document.getElementById('v-search-date').value, sv = document.getElementById('v-search-vasca').value, only = document.getElementById('v-only-out').checked, t = document.getElementById('tbody-vasca');
     let list = [...dataVasca]; if (sd) list = list.filter(d => d.date === sd); if (sv) list = list.filter(d => d.vasca === sv); if (only) list = list.filter(d => vOutCount(d) > 0);
-    list.sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
-    if (!list.length) { t.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b">Nessun controllo trovato.</td></tr>'; return; }
-    const G = {}; list.forEach(d => { (G[d.date.substring(0, 7)] = G[d.date.substring(0, 7)] || []).push(d); });
-    let h = ''; Object.keys(G).sort().reverse().forEach((key, i) => {
-        const [y, m] = key.split('-'), mn = new Date(y, m - 1, 1).toLocaleString('it-IT', { month: 'long', year: 'numeric' }), gid = 'vasca-g-' + key, open = sd ? true : i === 0, bg = i === 0 ? 'rgba(37,99,235,0.15)' : 'rgba(255,255,255,0.5)', fo = G[key].filter(x => vOutCount(x)).length;
-        h += `<tr style="background:${bg}; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.6)" onclick="toggleVascaGroup('${gid}', this)"><td colspan="12" style="font-weight:800; padding:15px; font-size:0.95rem"><span class="group-arrow" style="display:inline-block; width:20px; color:var(--primary)">${open ? '▼' : '▶'}</span> ${mn.charAt(0).toUpperCase() + mn.slice(1)} <span style="font-weight:500; font-size:0.8rem; color:var(--text-muted); margin-left:10px; background:rgba(255,255,255,0.6); padding:2px 8px; border-radius:10px">${G[key].length} reg.</span>${fo ? ` <span style="font-weight:700; font-size:0.8rem; color:#b91c1c; margin-left:6px">⚠ ${fo} con valori fuori soglia</span>` : ''}</td></tr>`;
-        G[key].forEach(d => { h += `<tr class="group-item ${gid}" style="display:${open ? 'table-row' : 'none'}; background:rgba(255,255,255,0.25)"><td style="font-weight:700; padding-left:40px">${d.date.split('-').reverse().join('/')}</td><td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta)}${vCell('cl', d.cl)}${vCell('cc', d.cc)}${vCell('ph', d.ph)}<td>${vFmt(d.tar)}</td>${vCell('um', d.um)}<td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right"><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`; });
-    });
-    t.innerHTML = h;
+    list.sort(vSortDesc);
+    if (!list.length) t.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b">Nessun controllo trovato.</td></tr>';
+    else {
+        const G = {}; list.forEach(d => { (G[d.date.substring(0, 7)] = G[d.date.substring(0, 7)] || []).push(d); });
+        let h = ''; Object.keys(G).sort().reverse().forEach((key, i) => {
+            const [y, m] = key.split('-'), mn = new Date(y, m - 1, 1).toLocaleString('it-IT', { month: 'long', year: 'numeric' }), gid = 'vasca-g-' + key, open = sd ? true : i === 0, bg = i === 0 ? 'rgba(37,99,235,0.15)' : 'rgba(255,255,255,0.5)', fo = G[key].filter(x => vOutCount(x)).length;
+            h += `<tr style="background:${bg}; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.6)" onclick="toggleVascaGroup('${gid}', this)"><td colspan="12" style="font-weight:800; padding:15px; font-size:0.95rem"><span class="group-arrow" style="display:inline-block; width:20px; color:var(--primary)">${open ? '▼' : '▶'}</span> ${mn.charAt(0).toUpperCase() + mn.slice(1)} <span style="font-weight:500; font-size:0.8rem; color:var(--text-muted); margin-left:10px; background:rgba(255,255,255,0.6); padding:2px 8px; border-radius:10px">${G[key].length} reg.</span>${fo ? ` <span style="font-weight:700; font-size:0.8rem; color:#b91c1c; margin-left:6px">⚠ ${fo} con valori fuori soglia</span>` : ''}</td></tr>`;
+            G[key].forEach(d => { h += vRow(d, gid, open, true); });
+        });
+        t.innerHTML = h;
+    }
+    if (!document.getElementById('sub-v-stats').classList.contains('hidden')) renderVascaStats();
+};
+window.renderVascaStats = () => {
+    if (!isChartReady()) return;
+    const v = document.getElementById('vs-vasca').value, n = parseInt(document.getElementById('vs-per').value, 10), from = fmtDateISO(new Date(Date.now() - (n - 1) * 86400000));
+    const L = dataVasca.filter(x => x.vasca === v && x.date >= from).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    document.getElementById('vs-kpi').innerHTML = vKpi(L);
+    const lab = L.map(x => x.date.slice(8) + '/' + x.date.slice(5, 7) + (x.time ? ' ' + x.time : '')), lim = (k, i) => L.map(() => VASCA_LIM[k][i]);
+    const mk = (id, type, datasets, extra) => { if (ch[id]) ch[id].destroy(); ch[id] = new Chart(document.getElementById(id), { type, data: { labels: type === 'bar' ? extra.labels : lab, datasets }, options: { animation: false, responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: datasets.length > 1, labels: { filter: (i) => !/limite/i.test(i.text) } } }, scales: { x: { ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: extra && extra.y ? extra.y : {} } } }); };
+    const line = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color, tension: .25, pointRadius: 3, spanGaps: true, borderWidth: 2 });
+    const lm = (label, data) => ({ label: 'limite ' + label, data, borderColor: 'rgba(220,38,38,.55)', borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5, fill: false });
+    mk('chartVascaTa', 'line', [line('T. acqua', L.map(x => x.ta), '#0ea5e9'), lm('min', lim('ta', 0)), lm('max', lim('ta', 1))]);
+    mk('chartVascaPh', 'line', [line('pH', L.map(x => x.ph), '#8b5cf6'), lm('min', lim('ph', 0)), lm('max', lim('ph', 1))]);
+    mk('chartVascaCl', 'line', [line('Cloro libero', L.map(x => x.cl), '#16a34a'), line('Cloro combinato', L.map(x => x.cc), '#f59e0b'), lm('min libero', lim('cl', 0)), lm('max libero', lim('cl', 1))]);
+    const byDay = {}; L.forEach(x => { if (x.pers != null) (byDay[x.date] = byDay[x.date] || []).push(x.pers); });
+    const days = Object.keys(byDay).sort();
+    mk('chartVascaPers', 'bar', [{ label: 'Persone (media)', data: days.map(d => Math.round(byDay[d].reduce((a, b) => a + b, 0) / byDay[d].length)), backgroundColor: 'rgba(37,99,235,.7)', borderRadius: 6 }], { labels: days.map(d => d.slice(8) + '/' + d.slice(5, 7)), y: { beginAtZero: true } });
+};
+window.switchSubViewVasca = (s) => {
+    ['overview', 'stats', 'archive', 'register'].forEach(x => { document.getElementById('sub-v-' + x).classList.add('hidden'); document.getElementById('btn-sub-v-' + x).classList.remove('btn-primary'); });
+    document.getElementById('sub-v-' + s).classList.remove('hidden'); document.getElementById('btn-sub-v-' + s).classList.add('btn-primary');
+    renderVasca(); if (s === 'stats') renderVascaStats();
 };
 setInterval(() => { const n = new Date(), e = document.getElementById('v-time'); if (e) e.value = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }, 1000);
 
