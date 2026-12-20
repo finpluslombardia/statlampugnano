@@ -270,7 +270,7 @@
     .hidden { display: none !important; }
     #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-body); z-index: 9999; display: flex; align-items: center; justify-content: center; }
     #login-box { @extend .glass-card; background: var(--glass-bg); backdrop-filter: var(--glass-blur); border-radius: 24px; box-shadow: var(--glass-shadow); border: var(--glass-border); padding: 40px; text-align: center; width: 400px; display: flex; flex-direction: column; }
-    .archive-toolbar { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.4); padding: 15px; border-radius: 16px; margin-bottom: 20px; border: var(--glass-border); flex-wrap: wrap; }
+    .archive-toolbar { display: flex; gap: 10px; align-items: flex-end; background: rgba(255,255,255,0.4); padding: 15px; border-radius: 16px; margin-bottom: 20px; border: var(--glass-border); flex-wrap: wrap; }
     .arch-input, .arch-select { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.8); background: rgba(255,255,255,0.9); font-size: 0.85rem; color: var(--text-main); font-weight: 600; }
     .trend-up { color: #16a34a; } .trend-down { color: #dc2626; }
 
@@ -1128,8 +1128,8 @@
 
 <div id="sub-archive" class="hidden">
             <div class="archive-toolbar">
-                <div class="arch-group"><span class="arch-label">DA:</span><input type="date" id="arch-date-start" class="arch-input" onchange="renderIngressiArchive(true)"></div>
-                <div class="arch-group"><span class="arch-label">A:</span><input type="date" id="arch-date-end" class="arch-input" onchange="renderIngressiArchive(true)"></div>
+                <div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="arch-date-start" class="arch-select" onchange="renderIngressiArchive(true)"></div>
+                <div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="arch-date-end" class="arch-select" onchange="renderIngressiArchive(true)"></div>
                 <select id="arch-filter-fascia" class="arch-select" onchange="renderIngressiArchive(true)"><option value="all">Tutte le Fasce</option><optgroup label="Interna"><option value="Mattina">Mattina</option><option value="Mattina intera">Mattina intera</option><option value="Pranzo">Pranzo</option><option value="Sera">Sera</option><option value="Sabato pom">Sabato pom</option><option value="Domenica">Domenica</option><option value="Festivo">Festivo</option><option value="Unico">Unico</option></optgroup><optgroup label="Esterna"><option value="Estiva - Mattina">Estiva - Mattina</option><option value="Estiva - Pomeriggio">Estiva - Pomeriggio</option><option value="Estiva - Unico">Estiva - Unico</option></optgroup></select>
                 <select id="arch-filter-meteo" class="arch-select" onchange="renderIngressiArchive(true)"></select>
                 <select id="arch-sort" class="arch-select" style="min-width:100px" onchange="renderIngressiArchive()"><option value="desc">⬇️ Recenti</option><option value="asc">⬆️ Vecchi</option></select>
@@ -1162,10 +1162,7 @@
         
         <!-- NEW DAE TOOLBAR -->
         <div class="archive-toolbar" style="margin-bottom: 15px; background: rgba(255,255,255,0.5);">
-            <div class="arch-group">
-                <span class="arch-label">Cerca Data:</span>
-                <input type="date" id="d-search-date" class="arch-input" onchange="renderDae()">
-            </div>
+<div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="d-date-start" class="arch-select" onchange="renderDae()"></div><div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="d-date-end" class="arch-select" onchange="renderDae()"></div>
             <button class="btn btn-danger" style="height:36px; padding:0 15px" onclick="resetDaeFilter()">✕</button>
         </div>
 
@@ -1239,7 +1236,7 @@
         <!-- Archivio -->
         <div id="sub-v-archive" class="hidden">
         <div class="archive-toolbar" style="margin-bottom: 15px; background: rgba(255,255,255,0.5);">
-            <div class="arch-group"><span class="arch-label">Cerca Data:</span><input type="date" id="v-search-date" class="arch-input" onchange="renderVasca()"></div>
+            <div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="v-date-start" class="arch-select" onchange="renderVasca()"></div><div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="v-date-end" class="arch-select" onchange="renderVasca()"></div>
             <div class="arch-group"><span class="arch-label">Vasca:</span><select id="v-search-vasca" class="arch-input" onchange="renderVasca()"><option value="">Tutte</option><option>Interna</option><option>Esterna</option></select></div>
             <label class="arch-group" style="cursor:pointer; gap:6px"><input type="checkbox" id="v-only-out" onchange="renderVasca()"> <span class="arch-label">Solo fuori soglia</span></label>
             <button class="btn btn-danger" style="height:36px; padding:0 15px" onclick="resetVascaFilter()">✕</button>
@@ -1574,8 +1571,8 @@
         <div id="sub-u-archive" class="hidden">
             <h2 class="page-title">📝 Storico Dettagliato</h2>
             <div class="archive-toolbar" style="margin-bottom: 15px; background: rgba(255,255,255,0.5);">
-                <div class="arch-group"><span class="arch-label">Dal:</span><input type="date" id="u-hist-start" class="arch-input" onchange="renderUtenze()"></div>
-                <div class="arch-group"><span class="arch-label">Al:</span><input type="date" id="u-hist-end" class="arch-input" onchange="renderUtenze()"></div>
+                <div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="u-hist-start" class="arch-select" onchange="renderUtenze()"></div>
+                <div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="u-hist-end" class="arch-select" onchange="renderUtenze()"></div>
                 <select id="u-hist-sort" class="arch-select" onchange="renderUtenze()">
                     <option value="desc">⬇️ Più Recenti</option>
                     <option value="asc">⬆️ Più Vecchi</option>
@@ -1589,7 +1586,7 @@
                     <table id="table-utenze">
                         <thead>
                             <tr>
-                                <th style="width:100px">Data</th>
+                                <th style="width:150px">Data</th>
                                 <th style="color:#b45309; background:rgba(234, 179, 8, 0.1); width:15%">⚡ Elettricità</th>
                                 <th style="color:#b45309; background:rgba(234, 179, 8, 0.05); width:20%">Dettaglio Fasce / Meteo</th>
                                 <th style="color:#1e40af; background:rgba(59, 130, 246, 0.1); width:15%">💧 Acqua</th>
@@ -3227,8 +3224,8 @@ function gsBuildIndex() {
     if (gsNavOk('incassi')) (dataIncassi || []).forEach(d => { if (!d.date) return; R.push({ g: 'Incassi', ic: '💰', t: gsDM(d.date) + (d.incasso_totale != null ? ' · ' + fmtEUR(d.incasso_totale) : ''), s: d.note || 'Giornata di incasso', hay: gsNorm(gsDateHay(d.date) + ' ' + (d.note || '') + ' incasso incassi'), date: d.date, go: () => { switchModule('incassi'); switchSubViewIncassi('archive'); gsSetDates('inc-arch-date-start', 'inc-arch-date-end', d.date); renderIncassiArchive(true); } }); });
     if (gsNavOk('ingressi')) { const by = {}; (dataIngressi || []).forEach(x => { if (!x.date) return; const o = by[x.date] || (by[x.date] = { tot: 0, hay: [], meteo: {} }); o.tot += x.totale || 0; o.hay.push(x.fascia, x.type, x.meteo, x.note); if (x.meteo) o.meteo[x.meteo] = 1; }); Object.keys(by).forEach(ds => { const o = by[ds]; R.push({ g: 'Nuoto Libero', ic: '🎫', t: gsDM(ds) + ' · ' + o.tot + ' ingressi', s: Object.keys(o.meteo).join(' · ') || 'Giornata registrata', hay: gsNorm(gsDateHay(ds) + ' ' + o.hay.filter(Boolean).join(' ') + ' ingressi nuoto libero'), date: ds, go: () => { switchModule('ingressi'); switchSubView('archive'); gsSetDates('arch-date-start', 'arch-date-end', ds); renderIngressiArchive(true); } }); }); }
     if (gsNavOk('utenze')) (dataUtenze || []).forEach(d => { if (!d.date) return; R.push({ g: 'Utenze', ic: '📊', t: gsDM(d.date), s: [d.meteo, d.note].filter(Boolean).join(' · ') || 'Lettura contatori', hay: gsNorm(gsDateHay(d.date) + ' ' + (d.meteo || '') + ' ' + (d.note || '') + ' utenze letture contatori'), date: d.date, go: () => { switchModule('utenze'); switchSubViewUtenze('archive'); gsSetDates('u-hist-start', 'u-hist-end', d.date); renderUtenze(); } }); });
-    if (gsNavOk('vasca')) (dataVasca || []).forEach(d => { if (!d.date) return; R.push({ g: 'Controllo Vasca', ic: '💧', t: `${gsDM(d.date)}${d.time ? ' ' + d.time : ''} · ${d.vasca || ''}`, s: [d.ta != null ? d.ta + '°C' : '', d.ph != null ? 'pH ' + d.ph : '', d.cl != null ? 'Cl ' + d.cl : '', d.op].filter(Boolean).join(' · '), hay: gsNorm(gsDateHay(d.date) + ' ' + [d.vasca, d.op, d.note].join(' ') + ' vasca cloro ph acqua'), date: d.date, go: () => { switchModule('vasca'); switchSubViewVasca('archive'); const e = document.getElementById('v-search-date'); if (e) { e.value = d.date; renderVasca(); } } }); });
-    if (gsNavOk('dae')) (dataDae || []).forEach(d => { if (!d.date) return; R.push({ g: 'Controllo DAE', ic: '⚡', t: `${gsDM(d.date)}${d.time ? ' ' + d.time : ''} · ${d.ass || ''}`, s: [d.op, d.status].filter(Boolean).join(' · '), hay: gsNorm(gsDateHay(d.date) + ' ' + [d.ass, d.op, d.status].join(' ') + ' dae'), date: d.date, go: () => { switchModule('dae'); const e = document.getElementById('d-search-date'); if (e) { e.value = d.date; renderDae(); } } }); });
+    if (gsNavOk('vasca')) (dataVasca || []).forEach(d => { if (!d.date) return; R.push({ g: 'Controllo Vasca', ic: '💧', t: `${gsDM(d.date)}${d.time ? ' ' + d.time : ''} · ${d.vasca || ''}`, s: [d.ta != null ? d.ta + '°C' : '', d.ph != null ? 'pH ' + d.ph : '', d.cl != null ? 'Cl ' + d.cl : '', d.op].filter(Boolean).join(' · '), hay: gsNorm(gsDateHay(d.date) + ' ' + [d.vasca, d.op, d.note].join(' ') + ' vasca cloro ph acqua'), date: d.date, go: () => { switchModule('vasca'); switchSubViewVasca('archive'); const a = document.getElementById('v-date-start'), b = document.getElementById('v-date-end'); if (a && b) { a.value = d.date; b.value = d.date; renderVasca(); } } }); });
+    if (gsNavOk('dae')) (dataDae || []).forEach(d => { if (!d.date) return; R.push({ g: 'Controllo DAE', ic: '⚡', t: `${gsDM(d.date)}${d.time ? ' ' + d.time : ''} · ${d.ass || ''}`, s: [d.op, d.status].filter(Boolean).join(' · '), hay: gsNorm(gsDateHay(d.date) + ' ' + [d.ass, d.op, d.status].join(' ') + ' dae'), date: d.date, go: () => { switchModule('dae'); const a = document.getElementById('d-date-start'), b = document.getElementById('d-date-end'); if (a && b) { a.value = d.date; b.value = d.date; renderDae(); } } }); });
     return R;
 }
 function gsHi(text, toks) {
@@ -4986,7 +4983,7 @@ window.openNotaGrande = (ev, id) => {
 };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNotaGrande(); });
 window.renderDae = () => {
-    const searchDate = document.getElementById('d-search-date') ? document.getElementById('d-search-date').value : null;
+    const dS = document.getElementById('d-date-start').value, dE = document.getElementById('d-date-end').value, searchDate = dS || dE;
     const t = document.getElementById('tbody-dae');
     
     // OPTIMIZATION: Use string buffer
@@ -4996,7 +4993,7 @@ window.renderDae = () => {
     
     // Filter
     if (searchDate) {
-        list = list.filter(d => d.date === searchDate);
+        list = list.filter(d => (!dS || d.date >= dS) && (!dE || d.date <= dE));
     }
 
     // Sort Descending
@@ -5062,6 +5059,23 @@ window.renderDae = () => {
 };
 
 
+
+// ============ ARCHIVI A STAGIONE > MESE > GIORNI (come Ingressi / Incassi) ============
+const ARCH = { ut: { open: null, sig: '', render: () => renderUtenze() }, va: { open: null, sig: '', render: () => renderVasca() } };
+window.toggleArch = (name, key) => { const st = ARCH[name]; if (!st.open) st.open = new Set(); st.open.has(key) ? st.open.delete(key) : st.open.add(key); st.render(); };
+const MESI_ARCH = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const archWd = (date) => `<span style="display:inline-block; width:2.4em; color:#64748b; font-weight:500">${['dom','lun','mar','mer','gio','ven','sab'][new Date(date + 'T12:00:00').getDay()]}</span> `;
+// items: [{date, html, flag?}] gia' ordinati; ritorna l'HTML delle righe con intestazioni stagione/mese comprimibili
+const archGroups = (name, items, cols, unit, sig, hasFilter) => {
+    const st = ARCH[name], seasons = [];
+    items.forEach(it => { const sy = getSeasonStartYear(it.date), mk = it.date.slice(0, 7); let S = seasons.find(x => x.sy === sy); if (!S) { S = { sy, months: [], items: [] }; seasons.push(S); } let M = S.months.find(x => x.mk === mk); if (!M) { M = { mk, items: [] }; S.months.push(M); } M.items.push(it); S.items.push(it); });
+    if (!st.open || st.sig !== sig) { st.sig = sig; st.open = new Set(); if (hasFilter) seasons.forEach(S => { st.open.add('s:' + S.sy); S.months.forEach(M => st.open.add('m:' + M.mk)); }); else { st.open.add('s:' + seasons[0].sy); st.open.add('m:' + seasons[0].months[0].mk); } }
+    const head = (key, level, label, list) => { const open = st.open.has(key), fl = list.filter(x => x.flag).length, n = unit === 'giorni' ? new Set(list.map(x => x.date)).size : list.length;
+        return `<tr onclick="toggleArch('${name}','${key}')" style="cursor:pointer; background:${level === 0 ? 'rgba(79,70,229,0.14)' : 'rgba(79,70,229,0.06)'}; font-weight:800"><td colspan="${cols}" style="${level ? 'padding-left:28px;' : ''}white-space:nowrap">${open ? '▾' : '▸'} ${label} <span style="font-weight:600; color:#64748b; font-size:0.75rem">· ${n} ${n === 1 ? (unit === 'giorni' ? 'giorno' : 'controllo') : unit}</span>${fl ? ` <span style="font-weight:700; font-size:0.75rem; color:#b91c1c">· ⚠ ${fl} fuori soglia</span>` : ''}</td></tr>`; };
+    let h = ''; seasons.forEach(S => { const sk = 's:' + S.sy; h += head(sk, 0, '📅 Stagione ' + getSeasonLabel(S.sy), S.items); if (!st.open.has(sk)) return;
+        S.months.forEach(M => { const mk = 'm:' + M.mk; h += head(mk, 1, MESI_ARCH[+M.mk.slice(5, 7) - 1] + ' ' + M.mk.slice(0, 4), M.items); if (st.open.has(mk)) h += M.items.map(x => x.html).join(''); }); });
+    return h; };
+
 // ============ CONTROLLO VASCA ============
 const VASCA_LIM = { ta: [24, 30], cl: [0.7, 1.5], cc: [0, 0.4], ph: [6.5, 7.5] };
 const vNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = parseFloat(v); return isNaN(n) ? NaN : n; };
@@ -5077,9 +5091,9 @@ window.saveVasca = async () => {
     if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].every(k => rec[k] === null)) return showToast('Inserisci almeno un valore', 'error');
     try { await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
 };
-window.resetVascaFilter = () => { document.getElementById('v-search-date').value = ''; document.getElementById('v-search-vasca').value = ''; document.getElementById('v-only-out').checked = false; renderVasca(); };
+window.resetVascaFilter = () => { document.getElementById('v-date-start').value = ''; document.getElementById('v-date-end').value = ''; document.getElementById('v-search-vasca').value = ''; document.getElementById('v-only-out').checked = false; renderVasca(); };
 window.toggleVascaGroup = (gid, tr) => { const rows = document.querySelectorAll('.' + gid); const hid = rows[0] && rows[0].style.display === 'none'; rows.forEach(x => x.style.display = hid ? 'table-row' : 'none'); tr.querySelector('.group-arrow').innerText = hid ? '▼' : '▶'; };
-const vRow = (d, gid, open, withDate) => `<tr class="${gid ? 'group-item ' + gid : ''}" style="${gid ? 'display:' + (open ? 'table-row' : 'none') + ';' : ''} background:rgba(255,255,255,0.25)">${withDate ? `<td style="font-weight:700; padding-left:40px">${d.date.split('-').reverse().join('/')}</td>` : ''}<td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta)}${vCell('cl', d.cl)}${vCell('cc', d.cc)}${vCell('ph', d.ph)}<td>${vFmt(d.tar)}</td><td style="font-weight:700">${d.pers != null ? d.pers : '–'}</td><td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right"><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`;
+const vRow = (d, gid, open, withDate) => `<tr class="${gid ? 'group-item ' + gid : ''}" style="${gid ? 'display:' + (open ? 'table-row' : 'none') + ';' : ''} background:rgba(255,255,255,0.25)">${withDate ? `<td style="font-weight:700; padding-left:48px">${archWd(d.date)}${d.date.split('-').reverse().join('/')}</td>` : ''}<td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta)}${vCell('cl', d.cl)}${vCell('cc', d.cc)}${vCell('ph', d.ph)}<td>${vFmt(d.tar)}</td><td style="font-weight:700">${d.pers != null ? d.pers : '–'}</td><td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right"><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`;
 const vSortDesc = (a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''));
 const vKpi = (list) => { const n = list.length, fo = list.filter(x => vOutCount(x)).length, avg = (k) => { const v = list.map(x => x[k]).filter(x => x != null); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length) : null; }, pe = list.map(x => x.pers).filter(x => x != null), ta = avg('ta');
     const box = (l, v, c) => `<div class="vk"><small>${l}</small><b style="${c || ''}">${v}</b></div>`;
@@ -5098,19 +5112,11 @@ window.renderVasca = () => {
     const td = dataVasca.filter(x => x.date === today).sort(vSortDesc);
     document.getElementById('tbody-vasca-today').innerHTML = td.length ? td.map(d => vRow(d, '', true, false)).join('') : '<tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b">Nessun controllo registrato oggi.</td></tr>';
     // Archivio
-    const sd = document.getElementById('v-search-date').value, sv = document.getElementById('v-search-vasca').value, only = document.getElementById('v-only-out').checked, t = document.getElementById('tbody-vasca');
-    let list = [...dataVasca]; if (sd) list = list.filter(d => d.date === sd); if (sv) list = list.filter(d => d.vasca === sv); if (only) list = list.filter(d => vOutCount(d) > 0);
+    const sd = document.getElementById('v-date-start').value, se = document.getElementById('v-date-end').value, sv = document.getElementById('v-search-vasca').value, only = document.getElementById('v-only-out').checked, t = document.getElementById('tbody-vasca');
+    let list = [...dataVasca]; if (sd) list = list.filter(d => d.date >= sd); if (se) list = list.filter(d => d.date <= se); if (sv) list = list.filter(d => d.vasca === sv); if (only) list = list.filter(d => vOutCount(d) > 0);
     list.sort(vSortDesc);
     if (!list.length) t.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b">Nessun controllo trovato.</td></tr>';
-    else {
-        const G = {}; list.forEach(d => { (G[d.date.substring(0, 7)] = G[d.date.substring(0, 7)] || []).push(d); });
-        let h = ''; Object.keys(G).sort().reverse().forEach((key, i) => {
-            const [y, m] = key.split('-'), mn = new Date(y, m - 1, 1).toLocaleString('it-IT', { month: 'long', year: 'numeric' }), gid = 'vasca-g-' + key, open = sd ? true : i === 0, bg = i === 0 ? 'rgba(37,99,235,0.15)' : 'rgba(255,255,255,0.5)', fo = G[key].filter(x => vOutCount(x)).length;
-            h += `<tr style="background:${bg}; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.6)" onclick="toggleVascaGroup('${gid}', this)"><td colspan="12" style="font-weight:800; padding:15px; font-size:0.95rem"><span class="group-arrow" style="display:inline-block; width:20px; color:var(--primary)">${open ? '▼' : '▶'}</span> ${mn.charAt(0).toUpperCase() + mn.slice(1)} <span style="font-weight:500; font-size:0.8rem; color:var(--text-muted); margin-left:10px; background:rgba(255,255,255,0.6); padding:2px 8px; border-radius:10px">${G[key].length} reg.</span>${fo ? ` <span style="font-weight:700; font-size:0.8rem; color:#b91c1c; margin-left:6px">⚠ ${fo} con valori fuori soglia</span>` : ''}</td></tr>`;
-            G[key].forEach(d => { h += vRow(d, gid, open, true); });
-        });
-        t.innerHTML = h;
-    }
+    else t.innerHTML = archGroups('va', list.map(d => ({ date: d.date, html: vRow(d, '', true, true), flag: vOutCount(d) > 0 })), 12, 'controlli', [sd, se, sv, only].join('|'), !!(sd || se || sv || only));
     if (!document.getElementById('sub-v-stats').classList.contains('hidden')) renderVascaStats();
 };
 window.renderVascaStats = () => {
@@ -5149,8 +5155,7 @@ window.toggleDaeGroup = (groupId, headerTr) => {
 };
 
 window.resetDaeFilter = () => {
-    const inp = document.getElementById('d-search-date');
-    if(inp) inp.value = "";
+    document.getElementById('d-date-start').value = ''; document.getElementById('d-date-end').value = '';
     renderDae();
 };
 
@@ -8128,10 +8133,10 @@ window.renderUtenze = () => {
             tBodyArchive.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b">Nessun dato nel periodo selezionato.</td></tr>';
         } else {
             // OPTIMIZATION: Limit rendering to first limitUtenze rows to prevent freeze
-            const limitedList = filtered.slice(0, limitUtenze);
+            const limitedList = filtered;
             
             // USE MAP AND JOIN - CRITICAL PERFORMANCE FIX
-            const rowsHTML = limitedList.map(r => {
+            const rowsHTML = limitedList.map(r => { const wdU = archWd(r.date);
                 const d = r.raw;
                 const dt = r.date.split('-').reverse().join('/');
                 
@@ -8196,9 +8201,9 @@ window.renderUtenze = () => {
                 // Delete Button for the whole row
                 const delBtn = `<button class="btn btn-icon" style="color:#ef4444;background:#fef2f2" onclick="deleteUtenzeDate('${r.date}')" title="Elimina intera giornata">🗑️</button>`;
 
-                return `
+                return { date: r.date, html: `
                     <tr class="u-row">
-                        <td class="u-cell" style="font-weight:800; color:#334155">${dt}</td>
+                        <td class="u-cell" style="font-weight:800; color:#334155; padding-left:36px; white-space:nowrap">${wdU}${dt}</td>
                         <td class="u-cell" style="background:rgba(234, 179, 8, 0.03)">${cellElec}</td>
                         <td class="u-cell" style="background:rgba(234, 179, 8, 0.03)">${cellFasce}</td>
                         <td class="u-cell" style="background:rgba(59, 130, 246, 0.03)">${cellWater}</td>
@@ -8206,14 +8211,10 @@ window.renderUtenze = () => {
                         <td class="u-cell">${notesHtml.join('')}</td>
                         <td class="u-cell" style="text-align:right">${delBtn}</td>
                     </tr>
-                `;
+                ` };
             });
 
-            tBodyArchive.innerHTML = rowsHTML.join('');
-
-            if(filtered.length > limitUtenze) {
-                tBodyArchive.innerHTML += `<tr><td colspan="7" style="text-align:center; padding:15px"><button class="btn btn-primary" onclick="loadMoreUtenze()">⬇️ Carica altri risultati...</button></td></tr>`;
-            }
+            tBodyArchive.innerHTML = archGroups('ut', rowsHTML, 7, 'giorni', [start, end, sortOrder].join('|'), !!(start || end));
         }
     }
 
