@@ -790,6 +790,26 @@
 #nav-module-note .nav-badge .ic,#nav-module-note .ic-alarm-clock{color:inherit}
 #nav-module-collab .ic{color:#db2777}
 #nav-module-esporta .ic{color:#4f46e5}
+
+/* profilo nel logo */
+#prof-menu{position:fixed;z-index:9000;min-width:230px;padding:10px;border-radius:20px;background:rgba(255,255,255,.92);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 44px rgba(30,41,59,.25)}
+#prof-menu.hidden{display:none}
+#prof-menu .pm-user{display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(100,116,139,.15);margin-bottom:8px}
+#prof-menu .pm-ic{width:34px;height:34px;border-radius:50%;background:rgba(59,130,246,.14);display:flex;align-items:center;justify-content:center}
+#prof-menu small{display:block;font-size:.7rem;color:#94a3b8;font-weight:600}
+#prof-menu #user-display{font-size:.88rem !important;font-weight:700;color:#0f172a !important;margin:0 !important}
+#prof-menu .pm-out{all:unset;box-sizing:border-box;cursor:pointer;width:100%;padding:10px 12px;border-radius:12px;font-weight:700;font-size:.85rem;color:#dc2626;text-align:left}
+#prof-menu .pm-out:hover{background:rgba(220,38,38,.09)}
+#logo-btn:hover{opacity:.8}
+/* titoli pagina: icone colorate come il menu */
+#module-ingressi .cb-title-lg .ic{color:#0d9488}
+#module-dae .cb-title-lg .ic{color:#ca8a04}
+#module-vasca .cb-title-lg .ic{color:#0ea5e9}
+#module-utenze .cb-title-lg .ic{color:#7c3aed}
+#module-incassi .cb-title-lg .ic{color:#16a34a}
+#module-note .cb-title-lg .ic{color:#ea580c}
+#module-collab .cb-title-lg .ic{color:#db2777}
+#module-esporta .cb-title-lg .ic{color:#4f46e5}
 </style>
 </head>
 <body>
@@ -813,8 +833,9 @@
         <div class="gs-foot"><span>↑↓ per scegliere</span><span>Invio per aprire</span><span>prova: “12/11”, “novembre 2026”, un cognome, “pioggia”</span></div>
     </div>
 </div>
+<div id="prof-menu" class="hidden"><div class="pm-user"><span class="pm-ic">👤</span><div><small>Connesso come</small><div id="user-display">User</div></div></div><button class="pm-out" onclick="doLogout()">⎋ Disconnetti</button></div>
 <div class="sidebar">
-    <div class="sidebar-header">🏊‍♂️ CF Lampugnano</div>
+    <div class="sidebar-header" id="logo-btn" onclick="toggleProfMenu(event)" style="cursor:pointer; user-select:none">🏊‍♂️ CF Lampugnano <span style="font-size:.7em; opacity:.55">▾</span></div>
     <div class="nav-section-title">Ingressi</div>
     <ul class="nav-links"><li class="nav-item active" id="nav-module-ingressi" onclick="switchModule('ingressi')">🎫 Nuoto Libero</li></ul>
     <div class="nav-section-title" style="margin-top:20px">Impianto</div>
@@ -844,8 +865,6 @@
     </ul>
     <div class="sidebar-footer">
         <button id="gs-btn" class="gs-btn" onclick="gsOpen()" title="Cerca ovunque (Ctrl/Cmd + K)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Cerca</span><kbd>⌘K</kbd></button>
-        <div style="font-size:0.85rem; margin-bottom:15px; color:#cbd5e1; font-weight:600" id="user-display">User</div>
-        <button class="btn" style="width:100%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; font-size:0.8rem; height:38px" onclick="doLogout()">Disconnetti</button>
     </div>
 </div>
 
@@ -2709,7 +2728,10 @@ function getStrDate(d) {
 
 window.showToast = (msg, type='success') => { const c = document.getElementById('toast-container'); const e = document.createElement('div'); e.className = `toast toast-${type}`; e.innerHTML = `<span>${type==='success'?'✅':'⚠️'}</span> ${msg}`; c.appendChild(e); requestAnimationFrame(()=>e.classList.add('show')); setTimeout(()=>{e.classList.remove('show');setTimeout(()=>e.remove(),300)},3000); };
 window.doLogin = async () => { try { await signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value); } catch(e) { document.getElementById('login-error').innerText = e.message; } };
-window.doLogout = () => signOut(auth);
+window.doLogout = () => { document.getElementById('prof-menu').classList.add('hidden'); return signOut(auth); };
+window.toggleProfMenu = (ev) => { ev.stopPropagation(); const m = document.getElementById('prof-menu'), l = document.getElementById('logo-btn'); if (!m.classList.contains('hidden')) { m.classList.add('hidden'); return; } const r = l.getBoundingClientRect(); m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 6) + 'px'; m.classList.remove('hidden'); };
+document.addEventListener('click', (e) => { const m = document.getElementById('prof-menu'); if (m && !m.contains(e.target)) m.classList.add('hidden'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('prof-menu'); if (m) m.classList.add('hidden'); } });
 function applyIncassiPermissions() {
     const restrictedButtons = ['btn-sub-inc-overview', 'btn-sub-inc-seasondetail', 'btn-sub-inc-stats', 'btn-sub-inc-riepilogo'];
     restrictedButtons.forEach(id => {
