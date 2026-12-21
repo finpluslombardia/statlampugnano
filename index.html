@@ -1215,8 +1215,7 @@
         </div>
 
                 <div id="sub-riepilogo" class="hidden">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:15px; flex-wrap:wrap; gap:10px">
-                <h2 class="page-title" style="margin:0; font-size:1.3rem">📅 Riepilogo Mensile Ingressi</h2>
+            <div style="display:flex; align-items:center; justify-content:flex-end; margin-bottom:15px; flex-wrap:wrap; gap:10px">
                 <div style="display:flex; gap:10px; align-items:center">
                     <select id="riep-year-filter" class="filter-select" onchange="renderRiepilogoMensile()" style="font-weight:700">
                         <option value="all">Tutti gli Anni</option>
@@ -1566,7 +1565,6 @@
         <!-- Utenze Sub-View: Riepilogo -->
         <div id="sub-u-riepilogo" class="hidden">
             <div class="table-wrap glass-card">
-                <h3 style="padding:15px 20px; margin:0; font-size:1rem; border-bottom:1px solid rgba(0,0,0,0.05)">📅 Riepilogo Mensile Consumi</h3>
                 <div style="overflow-x:auto;">
                     <table id="table-utenze-monthly">
                         <thead>
@@ -2073,8 +2071,7 @@
 
         <!-- Incassi Sub-View: Riepilogo -->
         <div id="sub-inc-riepilogo" class="hidden">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:15px; flex-wrap:wrap; gap:10px">
-                <h2 class="page-title" style="margin:0; font-size:1.3rem">📅 Riepilogo Mensile Incassi</h2>
+            <div style="display:flex; align-items:center; justify-content:flex-end; margin-bottom:15px; flex-wrap:wrap; gap:10px">
                 <div style="display:flex; gap:10px; align-items:center">
                     <select id="inc-riep-year-filter" class="filter-select" onchange="renderRiepilogoIncassi()" style="font-weight:700">
                         <option value="all">Tutte le Stagioni</option>
@@ -5176,6 +5173,16 @@ window.renderDae = () => {
 
 
 
+
+// ---------- Riepiloghi: righe mensili raggruppate per stagione (si apre solo quella corrente) ----------
+const RIEP = { ri: { open: null, render: () => renderRiepilogoMensile() }, rc: { open: null, render: () => renderRiepilogoIncassi() }, ru: { open: null, render: () => renderUtenze() } };
+window.toggleRiep = (name, sy) => { const st = RIEP[name]; if (st.open.has(sy)) st.open.delete(sy); else st.open.add(sy); st.render(); };
+const riepGroups = (name, keys, rows, cols) => {
+    const st = RIEP[name], seasons = [];
+    keys.forEach((k, i) => { const sy = getSeasonStartYear(k + '-01'); let S = seasons.find(x => x.sy === sy); if (!S) { S = { sy, rows: [] }; seasons.push(S); } S.rows.push(rows[i]); });
+    if (!st.open) { st.open = new Set(); const cur = getSeasonStartYear(fmtDateISO(new Date())); st.open.add(seasons.some(x => x.sy === cur) ? cur : seasons[0].sy); }
+    return seasons.map(S => { const open = st.open.has(S.sy);
+        return `<tr onclick="toggleRiep('${name}', ${S.sy})" style="cursor:pointer; background:rgba(79,70,229,0.14); font-weight:800"><td colspan="${cols}" style="white-space:nowrap">${open ? '▾' : '▸'} 📅 Stagione ${getSeasonLabel(S.sy)} <span style="font-weight:600; color:#64748b; font-size:0.75rem">· ${S.rows.length} ${S.rows.length === 1 ? 'mese' : 'mesi'}</span></td></tr>` + (open ? S.rows.join('') : ''); }).join(''); };
 // ============ ARCHIVI A STAGIONE > MESE > GIORNI (come Ingressi / Incassi) ============
 const ARCH = { da: { open: null, sig: '', render: () => renderDae() }, ut: { open: null, sig: '', render: () => renderUtenze() }, va: { open: null, sig: '', render: () => renderVasca() } };
 window.toggleArch = (name, key) => { const st = ARCH[name]; if (!st.open) st.open = new Set(); st.open.has(key) ? st.open.delete(key) : st.open.add(key); st.render(); };
@@ -7657,7 +7664,7 @@ window.renderRiepilogoIncassi = () => {
             <td style="font-weight:800; color:#16a34a; background:rgba(22,163,74,0.05)">${fmt(d.tot)}${yoyHtml}</td>
         </tr>`);
     });
-    tBody.innerHTML = rows.join('');
+    tBody.innerHTML = riepGroups('rc', sortedMonths, rows, 8);
     if (tFoot) {
         tFoot.innerHTML = `<tr style="border-top:2px solid rgba(0,0,0,0.1)">
             <td style="font-weight:800">TOTALE${seasonFilter!=='all'?' Stagione '+seasonFilter:''}</td>
@@ -8058,7 +8065,7 @@ window.renderUtenze = () => {
                 <td style="font-weight:600; color:#b91c1c">${d.gas.toLocaleString('it-IT', {maximumFractionDigits:0})}<div style="${sub}">ø ${avg(d.gas)}/g</div>${yoyHtml(d.gas, prevD && prevD.gas)}</td>
             </tr>`);
         });
-        tBodyMonthly.innerHTML = monthlyRows.join('');
+        tBodyMonthly.innerHTML = riepGroups('ru', sortedMonths, monthlyRows, 4);
     }
 
     // Helper for context strings
@@ -9208,7 +9215,7 @@ window.renderRiepilogoMensile = () => {
         </tr>`);
     });
 
-    tBody.innerHTML = rows.join('');
+    tBody.innerHTML = riepGroups('ri', sortedMonths, rows, 7);
     if (tFoot) {
         tFoot.innerHTML = `<tr style="border-top:2px solid rgba(0,0,0,0.1)">
             <td style="font-weight:800">TOTALE${yearFilter !== 'all' ? ' ' + yearFilter : ''}</td>
