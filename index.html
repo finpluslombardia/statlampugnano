@@ -810,6 +810,22 @@
 #module-note .cb-title-lg .ic{color:#ea580c}
 #module-collab .cb-title-lg .ic{color:#db2777}
 #module-esporta .cb-title-lg .ic{color:#4f46e5}
+
+/* ===== Archivi: stile unico per tutte le tabelle ===== */
+#table-ingressi,#table-incassi-archive,#table-utenze,#table-vasca,#table-dae{border-collapse:collapse}
+#table-ingressi th,#table-incassi-archive th,#table-utenze th,#table-vasca th,#table-dae th{background:rgba(255,255,255,.35) !important;color:#64748b !important;font-size:.7rem !important;font-weight:700 !important;letter-spacing:.04em;padding:16px 10px !important;text-transform:uppercase;border-bottom:1px solid rgba(100,116,139,.12) !important;white-space:nowrap}
+#table-ingressi td,#table-incassi-archive td,#table-utenze td,#table-vasca td,#table-dae td{background:transparent !important;padding:12px 10px;font-size:.9rem;font-weight:600 !important;color:#334155;vertical-align:middle;border-bottom:1px solid rgba(100,116,139,.09) !important}
+#table-utenze td{vertical-align:top}
+#table-ingressi tbody tr:hover td,#table-incassi-archive tbody tr:hover td,#table-utenze tbody tr:hover td,#table-vasca tbody tr:hover td,#table-dae tbody tr:hover td{background:rgba(59,130,246,.05) !important}
+#table-incassi-archive td:first-child:not([colspan]),#table-utenze td:first-child:not([colspan]),#table-dae td:first-child:not([colspan]),.arch-date{padding-left:36px !important;font-weight:700 !important;color:#334155 !important;white-space:nowrap;vertical-align:middle}
+#table-ingressi th:first-child,#table-incassi-archive th:first-child,#table-utenze th:first-child,#table-vasca th:first-child,#table-dae th:first-child{padding-left:36px !important}
+#table-ingressi th:last-child,#table-incassi-archive th:last-child,#table-utenze th:last-child,#table-vasca th:last-child,#table-dae th:last-child{text-align:right !important;padding-right:20px !important}
+#table-ingressi td:last-child,#table-incassi-archive td:last-child,#table-utenze td:last-child,#table-vasca td:last-child,#table-dae td:last-child{padding-right:20px}
+/* pulsanti azione uguali ovunque */
+#table-ingressi td:last-child .btn-icon,#table-incassi-archive td:last-child .btn-icon,#table-utenze td:last-child .btn-icon,#table-vasca td:last-child .btn-icon,#table-dae td:last-child .btn-icon{width:34px;height:34px;border-radius:50%;padding:0;font-size:.95rem;border:0;background:#f1f5f9;color:#475569}
+#table-ingressi td:last-child .btn-icon[onclick*="edit"],#table-incassi-archive td:last-child .btn-icon[onclick*="edit"],#table-vasca td:last-child .btn-icon[onclick*="edit"]{background:#eef2ff !important;color:#2563eb !important}
+#table-ingressi td:last-child .btn-icon[onclick*="del"],#table-incassi-archive td:last-child .btn-icon[onclick*="del"],#table-utenze td:last-child .btn-icon[onclick*="del"],#table-vasca td:last-child .btn-icon[onclick*="del"],#table-dae td:last-child .btn-icon[onclick*="del"]{background:#fef2f2 !important;color:#ef4444 !important}
+#table-ingressi td:last-child,#table-vasca td:last-child{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1217,7 +1233,7 @@
             <div class="filter-row" style="margin-bottom:15px; flex-wrap:wrap; gap:10px; align-items:flex-end"><div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="arch-date-start" class="arch-select" onchange="renderIngressiArchive(true)"></div><div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="arch-date-end" class="arch-select" onchange="renderIngressiArchive(true)"></div></div><div style="display:none"><select id="arch-filter-fascia" class="arch-select" onchange="renderIngressiArchive(true)"><option value="all">Tutte le Fasce</option><optgroup label="Interna"><option value="Mattina">Mattina</option><option value="Mattina intera">Mattina intera</option><option value="Pranzo">Pranzo</option><option value="Sera">Sera</option><option value="Sabato pom">Sabato pom</option><option value="Domenica">Domenica</option><option value="Festivo">Festivo</option><option value="Unico">Unico</option></optgroup><optgroup label="Esterna"><option value="Estiva - Mattina">Estiva - Mattina</option><option value="Estiva - Pomeriggio">Estiva - Pomeriggio</option><option value="Estiva - Unico">Estiva - Unico</option></optgroup></select><select id="arch-filter-meteo" class="arch-select" onchange="renderIngressiArchive(true)"></select><select id="arch-sort" class="arch-select" style="min-width:100px" onchange="renderIngressiArchive()"><option value="desc">⬇️ Recenti</option><option value="asc">⬆️ Vecchi</option></select></div>
             <div class="table-wrap glass-card">
                 <div style="overflow-x:auto;">
-                    <table id="table-ingressi"><thead><tr><th>Data</th><th>Fascia / Meteo</th><th>Int.</th><th>Rid.</th><th>Singoli</th><th>Per.</th><th>11 Ingr.</th><th>Abb.</th><th>Grat</th><th>Tot</th><th style="text-align:right"></th></tr></thead><tbody id="tbody-ingressi"></tbody></table>
+                    <table id="table-ingressi"><thead><tr><th>Data</th><th>Fascia / Meteo</th><th>Int.</th><th>Rid.</th><th>Singoli</th><th>Per.</th><th>11 Ingr.</th><th>Abb.</th><th>Grat</th><th>Tot</th><th style="text-align:right">Azioni</th></tr></thead><tbody id="tbody-ingressi"></tbody></table>
                 </div>
             </div>
         </div>
@@ -1244,7 +1260,7 @@
             <div class="table-wrap glass-card">
             <div style="overflow-x:auto;">
                 <table id="table-dae">
-                    <thead><tr><th>Data</th><th>Ora</th><th>Stato</th><th>Assistente Bagnanti</th><th>Operatore Segreteria</th><th style="text-align:right"></th></tr></thead>
+                    <thead><tr><th>Data</th><th>Ora</th><th>Stato</th><th>Assistente Bagnanti</th><th>Operatore Segreteria</th><th style="text-align:right">Azioni</th></tr></thead>
                     <tbody id="tbody-dae"></tbody>
                 </table>
             </div>
@@ -1314,7 +1330,7 @@
         <div class="filter-row" style="margin-bottom:15px; flex-wrap:wrap; gap:10px; align-items:flex-end"><div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="v-date-start" class="arch-select" onchange="renderVasca()"></div><div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="v-date-end" class="arch-select" onchange="renderVasca()"></div></div><div style="display:none"><select id="v-search-vasca" class="arch-input" onchange="renderVasca()"><option value="">Tutte</option><option>Interna</option><option>Esterna</option></select><label class="arch-group" style="cursor:pointer; gap:6px"><input type="checkbox" id="v-only-out" onchange="renderVasca()"> <span class="arch-label">Solo fuori soglia</span></label></div>
             <div class="table-wrap glass-card"><div style="overflow-x:auto;">
             <table id="table-vasca">
-                <thead><tr><th>Data</th><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>Cl totale</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th style="text-align:right"></th></tr></thead>
+                <thead><tr><th>Data</th><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>Cl totale</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th style="text-align:right">Azioni</th></tr></thead>
                 <tbody id="tbody-vasca"></tbody>
             </table>
         </div></div>
@@ -5129,64 +5145,17 @@ window.renderDae = () => {
         return;
     }
 
-    // Grouping
-    const groups = {};
-    list.forEach(d => {
-        const key = d.date.substring(0, 7); // YYYY-MM
-        if(!groups[key]) groups[key] = [];
-        groups[key].push(d);
-    });
-
-    const sortedKeys = Object.keys(groups).sort().reverse();
-
-    sortedKeys.forEach((key, index) => {
-        const [y, m] = key.split('-');
-        const dateObj = new Date(y, m - 1, 1);
-        const monthName = dateObj.toLocaleString('it-IT', { month: 'long', year: 'numeric' });
-        const groupId = 'dae-g-' + key;
-        const count = groups[key].length;
-        
-        // Auto-expand if searching or if it's the very first group (current/latest month)
-        const isExpanded = searchDate ? true : (index === 0); 
-        const displayStyle = isExpanded ? 'table-row' : 'none';
-        const arrow = isExpanded ? '▼' : '▶';
-        const bgHeader = index === 0 ? 'rgba(37,99,235,0.15)' : 'rgba(255,255,255,0.5)';
-
-        htmlBuffer += `
-            <tr style="background:${bgHeader}; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.6); transition:background 0.2s" onclick="toggleDaeGroup('${groupId}', this)" onmouseover="this.style.background='rgba(37,99,235,0.2)'" onmouseout="this.style.background='${bgHeader}'">
-                <td colspan="6" style="font-weight:800; color:var(--text-main); padding:15px; font-size:0.95rem">
-                    <span class="group-arrow" style="display:inline-block; width:20px; color:var(--primary)">${arrow}</span> 
-                    ${monthName.charAt(0).toUpperCase() + monthName.slice(1)} 
-                    <span style="font-weight:500; font-size:0.8rem; color:var(--text-muted); margin-left:10px; background:rgba(255,255,255,0.6); padding:2px 8px; border-radius:10px">${count} reg.</span>
-                </td>
-            </tr>
-        `;
-
-        groups[key].forEach(d => {
-            const b = d.status === 'OK' ? '<span class="badge badge-ok">✅ OK</span>' : '<span class="badge badge-ko">❌ GUASTO</span>';
-            const dateFmt = d.date.split('-').reverse().join('/');
-            
-            htmlBuffer += `
-                <tr class="group-item ${groupId}" style="display:${displayStyle}; background:rgba(255,255,255,0.25)">
-                    <td style="font-weight:700; padding-left:40px; border-left:4px solid transparent">${dateFmt}</td>
-                    <td style="color:#2563eb; font-weight:600">${d.time || '-'}</td>
-                    <td>${b}</td>
-                    <td>${d.ass}</td>
-                    <td>${d.op}</td>
-                    <td style="text-align:right">
-                        <button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('dae_log','${d.id}')">🗑️</button>
-                    </td>
-                </tr>
-            `;
-        });
-    });
+    const rowD = (d) => { const b = d.status === 'OK' ? '<span class="badge badge-ok">✅ OK</span>' : '<span class="badge badge-ko">❌ GUASTO</span>';
+        return `<tr><td>${archWd(d.date)}${d.date.split('-').reverse().join('/')}</td><td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${b}</td><td>${d.ass}</td><td>${d.op}</td><td style="text-align:right"><button class="btn btn-icon" onclick="delDoc('dae_log','${d.id}')">🗑️</button></td></tr>`; };
+    t.innerHTML = archGroups('da', list.map(d => ({ date: d.date, html: rowD(d) })), 6, 'controlli', [dS, dE].join('|'), !!(dS || dE));
+    return;
     t.innerHTML = htmlBuffer;
 };
 
 
 
 // ============ ARCHIVI A STAGIONE > MESE > GIORNI (come Ingressi / Incassi) ============
-const ARCH = { ut: { open: null, sig: '', render: () => renderUtenze() }, va: { open: null, sig: '', render: () => renderVasca() } };
+const ARCH = { da: { open: null, sig: '', render: () => renderDae() }, ut: { open: null, sig: '', render: () => renderUtenze() }, va: { open: null, sig: '', render: () => renderVasca() } };
 window.toggleArch = (name, key) => { const st = ARCH[name]; if (!st.open) st.open = new Set(); st.open.has(key) ? st.open.delete(key) : st.open.add(key); st.render(); };
 const MESI_ARCH = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 const archWd = (date) => `<span style="display:inline-block; width:2.4em; color:#64748b; font-weight:500">${['dom','lun','mar','mer','gio','ven','sab'][new Date(date + 'T12:00:00').getDay()]}</span> `;
@@ -5250,7 +5219,7 @@ const vDayRow = (date, L) => {
     const open = VD_OPEN.has(date), times = L.map(x => x.time).filter(Boolean).sort(), nv = (v) => L.filter(x => x.vasca === v).length;
     const ct = L.map(x => ({ ct: vCT(x) }));
     const ops = [...new Set(L.map(x => (x.op || '').trim()).filter(Boolean))], pe = L.map(x => x.pers).filter(x => x != null), notes = L.filter(x => x.note).length;
-    const sum = `<tr onclick="toggleVDay('${date}')" style="cursor:pointer; background:rgba(255,255,255,0.45)"><td style="font-weight:700; padding-left:36px; white-space:nowrap">${open ? '▾' : '▸'} ${archWd(date)}${date.split('-').reverse().join('/')} <span style="font-weight:600; color:#64748b; font-size:.75rem">· ${L.length} controll${L.length === 1 ? 'o' : 'i'}</span></td>`
+    const sum = `<tr onclick="toggleVDay('${date}')" style="cursor:pointer; background:rgba(255,255,255,0.45)"><td style="font-weight:700; padding-left:36px; white-space:nowrap"><span style="display:inline-block; width:0; position:relative; left:-16px; color:#64748b">${open ? '▾' : '▸'}</span>${archWd(date)}${date.split('-').reverse().join('/')} <span style="font-weight:600; color:#64748b; font-size:.75rem">· ${L.length} controll${L.length === 1 ? 'o' : 'i'}</span></td>`
         + `<td style="color:#2563eb; font-weight:600; white-space:nowrap">${times.length ? (times[0] === times[times.length - 1] ? times[0] : times[0] + '–' + times[times.length - 1]) : '-'}</td>`
         + `<td style="white-space:nowrap">${nv('Interna') ? '🏊 ' + nv('Interna') : ''}${nv('Interna') && nv('Esterna') ? ' · ' : ''}${nv('Esterna') ? '☀️ ' + nv('Esterna') : ''}</td>`
         + vRange(L, 'ta', 'ta') + vRange(L, 'cl', 'cl') + vRange(L, 'cc', 'cc') + vRange(ct, 'ct').replace('<td style="font-weight:600;', '<td style="color:#0f766e; font-weight:700;') + vRange(L, 'ph', 'ph') + vRange(L, 'tar')
@@ -7727,7 +7696,7 @@ window.renderIncassiArchive = (resetOpen) => {
         const wd = ['dom','lun','mar','mer','gio','ven','sab'][new Date(d.date + 'T12:00:00').getDay()];
         const dateLabel = `<span style="display:inline-block; width:2.4em; color:#64748b; font-weight:500">${wd}</span> ` + d.date.split('-').reverse().join('/');
         return `<tr>
-            <td style="font-weight:700; padding-left:48px">${dateLabel}</td>
+            <td class="arch-date">${dateLabel}</td>
             <td style="color:#ef4444">${fmtEUR(d.corsi_n4_tot)}</td>
             <td style="color:#a16207">${fmtEUR(d.societa_sportive_tot)}</td>
             <td style="color:#2563eb">${fmtEUR(d.ingressi_tot)}</td>
@@ -8987,7 +8956,7 @@ window.renderIngressiArchive = (resetOpen) => {
     const dayRows = (k) => {
         const rowsBuffer = [];
         const e=g.get(k);
-        const dh=`<div style="font-weight:800;font-size:0.95rem;color:#1e293b">${k.split('-').reverse().join('/')}</div><div style="font-size:0.8rem;color:#64748b">${new Date(k).toLocaleDateString('it-IT',{weekday:'short'}).toUpperCase()}</div>`;
+        const dh=`${archWd(k)}${k.split('-').reverse().join('/')}`;
         e.forEach((d,i)=>{
             const b=i===e.length-1?"border-bottom:2px solid rgba(0,0,0,0.1)":"border-bottom:1px solid rgba(0,0,0,0.05)";
             let badge = d.type === 'festivo' ? '<span class="badge badge-ko" style="margin-left:5px">🔴 Festivo</span>' : d.type === 'evento' ? '<span class="badge badge-evt" style="margin-left:5px">🏆 Evento</span>' : d.type === 'extra' ? '<span class="badge badge-summer" style="margin-left:5px">⚠️ Extra</span>' : '';
@@ -8995,7 +8964,7 @@ window.renderIngressiArchive = (resetOpen) => {
             const isExcluded = d.excludeStats === true;
             const rowStyle = isExcluded ? "opacity:0.5; background: repeating-linear-gradient(45deg,rgba(0,0,0,0.02),rgba(0,0,0,0.02) 10px,rgba(0,0,0,0.06) 10px,rgba(0,0,0,0.06) 20px);" : "";
             const excludeIcon = isExcluded ? "✅" : "🚫";
-            rowsBuffer.push(`<tr style="${b}; ${rowStyle}">${i===0?`<td rowspan="${e.length}" style="vertical-align:middle;background:rgba(255,255,255,0.4)">${dh}</td>`:''} <td><b>${d.fascia}</b>${badge}<br><small style="color:#64748b">${d.meteo}${typeof d.temp === 'number' ? ' · ' + d.temp.toLocaleString('it-IT') + '°C' : ''}</small>${isExcluded?'<br><b style="color:#ef4444;font-size:0.65rem">ESCLUSO MEDIA</b>':''}</td> <td class="col-detail bg-sub-blue">${d.int}</td><td class="col-detail bg-sub-blue">${d.rid}</td><td class="col-subtot bg-sub-blue" style="color:var(--primary)">${(d.int||0)+(d.rid||0)}</td> <td class="col-detail bg-sub-purp">${d.abb_int}</td><td class="col-detail bg-sub-purp">${d.abb_rid}</td><td class="col-subtot bg-sub-purp" style="color:#a855f7">${(d.abb_int||0)+(d.abb_rid||0)}</td> <td class="col-detail">${d.grat}</td><td class="col-total">${d.totale}</td> <td style="text-align:right; min-width:110px"><button class="btn btn-icon" style="color:#64748b;background:transparent;border:1px solid #e2e8f0;margin-right:5px;width:30px;height:30px" onclick="toggleExcludeStats('${d.id}', ${isExcluded})">${excludeIcon}</button><button class="btn btn-icon" style="color:var(--primary);background:#eef2ff" onclick="editIngressi('${d.id}')">✏️</button><button class="btn btn-icon" style="color:#ef4444;background:#fef2f2" onclick="delDoc('sessioni','${d.id}')">🗑️</button></td></tr>`);
+            rowsBuffer.push(`<tr style="${b}; ${rowStyle}">${i===0?`<td rowspan="${e.length}" class="arch-date">${dh}</td>`:''} <td><b>${d.fascia}</b>${badge}<br><small style="color:#64748b">${d.meteo}${typeof d.temp === 'number' ? ' · ' + d.temp.toLocaleString('it-IT') + '°C' : ''}</small>${isExcluded?'<br><b style="color:#ef4444;font-size:0.65rem">ESCLUSO MEDIA</b>':''}</td> <td class="col-detail bg-sub-blue">${d.int}</td><td class="col-detail bg-sub-blue">${d.rid}</td><td class="col-subtot bg-sub-blue" style="color:var(--primary)">${(d.int||0)+(d.rid||0)}</td> <td class="col-detail bg-sub-purp">${d.abb_int}</td><td class="col-detail bg-sub-purp">${d.abb_rid}</td><td class="col-subtot bg-sub-purp" style="color:#a855f7">${(d.abb_int||0)+(d.abb_rid||0)}</td> <td class="col-detail">${d.grat}</td><td class="col-total">${d.totale}</td> <td style="text-align:right; min-width:110px"><button class="btn btn-icon" style="color:#64748b;background:transparent;border:1px solid #e2e8f0;margin-right:5px;width:30px;height:30px" onclick="toggleExcludeStats('${d.id}', ${isExcluded})">${excludeIcon}</button><button class="btn btn-icon" style="color:var(--primary);background:#eef2ff" onclick="editIngressi('${d.id}')">✏️</button><button class="btn btn-icon" style="color:#ef4444;background:#fef2f2" onclick="delDoc('sessioni','${d.id}')">🗑️</button></td></tr>`);
         });
         return rowsBuffer.join('');
     };
