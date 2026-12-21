@@ -813,8 +813,8 @@
 
 /* ===== Archivi: stile unico per tutte le tabelle ===== */
 #table-ingressi,#table-incassi-archive,#table-utenze,#table-vasca,#table-dae{border-collapse:collapse}
-#table-ingressi th,#table-incassi-archive th,#table-utenze th,#table-vasca th,#table-dae th{background:rgba(255,255,255,.35) !important;color:#64748b !important;font-size:.7rem !important;font-weight:700 !important;letter-spacing:.04em;padding:16px 10px !important;text-transform:uppercase;border-bottom:1px solid rgba(100,116,139,.12) !important;white-space:nowrap}
-#table-ingressi td,#table-incassi-archive td,#table-utenze td,#table-vasca td,#table-dae td{background:transparent !important;padding:12px 10px;font-size:.9rem;font-weight:600 !important;color:#334155;vertical-align:middle;border-bottom:1px solid rgba(100,116,139,.09) !important}
+#table-ingressi th,#table-incassi-archive th,#table-utenze th,#table-vasca th,#table-dae th{background:rgba(255,255,255,.35) !important;color:#64748b !important;font-size:.7rem !important;font-weight:700 !important;letter-spacing:.04em;padding:16px 10px !important;text-transform:uppercase;border-bottom:1.5px solid rgba(100,116,139,.14) !important;white-space:nowrap}
+#table-ingressi td,#table-incassi-archive td,#table-utenze td,#table-vasca td,#table-dae td{background:transparent !important;padding:12px 10px;font-size:.9rem;font-weight:600 !important;color:#334155;vertical-align:middle;border-bottom:1.5px solid rgba(100,116,139,.14) !important}
 #table-utenze td{vertical-align:top}
 #table-ingressi tbody tr:hover td,#table-incassi-archive tbody tr:hover td,#table-utenze tbody tr:hover td,#table-vasca tbody tr:hover td,#table-dae tbody tr:hover td{background:rgba(59,130,246,.05) !important}
 #table-incassi-archive td:first-child:not([colspan]),#table-utenze td:first-child:not([colspan]),#table-dae td:first-child:not([colspan]),.arch-date{padding-left:36px !important;font-weight:700 !important;color:#334155 !important;white-space:nowrap;vertical-align:middle}
@@ -829,7 +829,18 @@
 
 /* separatori sottili e uguali in tutti gli archivi */
 #table-ingressi tr,#table-incassi-archive tr,#table-utenze tr,#table-vasca tr,#table-dae tr{border-bottom:0 !important}
-#table-ingressi td,#table-incassi-archive td,#table-utenze td,#table-vasca td,#table-dae td{border-bottom:1px solid rgba(100,116,139,.12) !important}
+#table-ingressi td,#table-incassi-archive td,#table-utenze td,#table-vasca td,#table-dae td{border-bottom:1.5px solid rgba(100,116,139,.14) !important}
+
+/* Utenze: righe compatte come gli altri archivi */
+#table-utenze td{vertical-align:middle !important;white-space:nowrap}
+#table-utenze .u-big-num{display:inline-block;font-size:.95rem;font-weight:700 !important;margin:0 8px 0 0}
+#table-utenze .u-cell>div{display:inline-block !important;margin:0 0 0 6px !important;vertical-align:middle}
+#table-utenze .u-cell .f-grid{display:inline-flex !important;gap:14px;margin:0 8px 0 0 !important;flex-wrap:nowrap;vertical-align:middle}
+#table-utenze .u-cell .f-item{flex-direction:row;align-items:baseline;gap:4px}
+#table-utenze .u-cell .f-item strong{font-size:.95rem;font-weight:700 !important}
+#table-utenze .u-cell .f-item small{font-size:.68rem}
+#table-utenze .u-meteo-row{display:inline-block !important;margin:0 !important}
+#table-utenze .u-cell>div[style*="font-size:0.75rem"]{font-size:.8rem !important;color:#64748b !important}
 </style>
 </head>
 <body>
