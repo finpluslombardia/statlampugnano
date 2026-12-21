@@ -826,6 +826,10 @@
 #table-ingressi td:last-child .btn-icon[onclick*="edit"],#table-incassi-archive td:last-child .btn-icon[onclick*="edit"],#table-vasca td:last-child .btn-icon[onclick*="edit"]{background:#eef2ff !important;color:#2563eb !important}
 #table-ingressi td:last-child .btn-icon[onclick*="del"],#table-incassi-archive td:last-child .btn-icon[onclick*="del"],#table-utenze td:last-child .btn-icon[onclick*="del"],#table-vasca td:last-child .btn-icon[onclick*="del"],#table-dae td:last-child .btn-icon[onclick*="del"]{background:#fef2f2 !important;color:#ef4444 !important}
 #table-ingressi td:last-child,#table-vasca td:last-child{white-space:nowrap}
+
+/* separatori sottili e uguali in tutti gli archivi */
+#table-ingressi tr,#table-incassi-archive tr,#table-utenze tr,#table-vasca tr,#table-dae tr{border-bottom:0 !important}
+#table-ingressi td,#table-incassi-archive td,#table-utenze td,#table-vasca td,#table-dae td{border-bottom:1px solid rgba(100,116,139,.12) !important}
 </style>
 </head>
 <body>
@@ -8958,7 +8962,7 @@ window.renderIngressiArchive = (resetOpen) => {
         const e=g.get(k);
         const dh=`${archWd(k)}${k.split('-').reverse().join('/')}`;
         e.forEach((d,i)=>{
-            const b=i===e.length-1?"border-bottom:2px solid rgba(0,0,0,0.1)":"border-bottom:1px solid rgba(0,0,0,0.05)";
+            const b="";
             let badge = d.type === 'festivo' ? '<span class="badge badge-ko" style="margin-left:5px">🔴 Festivo</span>' : d.type === 'evento' ? '<span class="badge badge-evt" style="margin-left:5px">🏆 Evento</span>' : d.type === 'extra' ? '<span class="badge badge-summer" style="margin-left:5px">⚠️ Extra</span>' : '';
             if (d.type === 'maltempo') badge = '<span class="badge" style="background:#475569; color:white; margin-left:5px">⛈️ Maltempo</span>';
             const isExcluded = d.excludeStats === true;
