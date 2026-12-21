@@ -823,7 +823,7 @@
 #table-ingressi td:last-child,#table-incassi-archive td:last-child,#table-utenze td:last-child,#table-vasca td:last-child,#table-dae td:last-child{padding-right:20px}
 /* pulsanti azione uguali ovunque */
 #table-ingressi td:last-child .btn-icon,#table-incassi-archive td:last-child .btn-icon,#table-utenze td:last-child .btn-icon,#table-vasca td:last-child .btn-icon,#table-dae td:last-child .btn-icon{width:34px;height:34px;border-radius:50%;padding:0;font-size:.95rem;border:0;background:#f1f5f9;color:#475569}
-#table-ingressi td:last-child .btn-icon[onclick*="edit"],#table-incassi-archive td:last-child .btn-icon[onclick*="edit"],#table-vasca td:last-child .btn-icon[onclick*="edit"]{background:#eef2ff !important;color:#2563eb !important}
+#table-ingressi td:last-child .btn-icon[onclick*="edit"],#table-utenze td:last-child .btn-icon[onclick*="edit"],#table-incassi-archive td:last-child .btn-icon[onclick*="edit"],#table-vasca td:last-child .btn-icon[onclick*="edit"]{background:#eef2ff !important;color:#2563eb !important}
 #table-ingressi td:last-child .btn-icon[onclick*="del"],#table-incassi-archive td:last-child .btn-icon[onclick*="del"],#table-utenze td:last-child .btn-icon[onclick*="del"],#table-vasca td:last-child .btn-icon[onclick*="del"],#table-dae td:last-child .btn-icon[onclick*="del"]{background:#fef2f2 !important;color:#ef4444 !important}
 #table-ingressi td:last-child,#table-vasca td:last-child{white-space:nowrap}
 
@@ -5344,6 +5344,18 @@ window.saveUtenze = async () => {
     if (include(U_TYPES.gas) && gas !== null && !isNaN(gas)) docs.push({ date: d, type: U_TYPES.gas, note, val: gas, temp });
     if (!docs.length) return showToast("Inserisci almeno una lettura", "error");
 
+    if (editDayUtenze) {
+        const old = dataUtenze.filter(x => x.date === editDayUtenze), want = { [U_TYPES.elec]: docs.find(x => x.type === U_TYPES.elec), [U_TYPES.water]: docs.find(x => x.type === U_TYPES.water), [U_TYPES.gas]: docs.find(x => x.type === U_TYPES.gas) };
+        const gone = old.filter(x => !want[x.type]);
+        if (gone.length && !confirm('Hai svuotato ' + gone.map(x => x.type.replace(/^\S+\s*/, '')).join(', ') + ': eliminare quella lettura dalla giornata?')) return;
+        try {
+            for (const t of Object.keys(want)) { const nd = want[t], od = old.find(x => x.type === t);
+                if (nd && od) await updateDoc(doc(db, "utenze_log", od.id), nd); else if (nd) await addDoc(collection(db, "utenze_log"), nd); }
+            for (const od of gone) await deleteDoc(doc(db, "utenze_log", od.id));
+            showToast("Giornata aggiornata!"); cancelEditUtenze(); switchSubViewUtenze('archive');
+        } catch (e) { showToast(e.message, "error"); }
+        return;
+    }
     try {
         if (editIdUtenze) {
             await updateDoc(doc(db, "utenze_log", editIdUtenze), docs[0]);
@@ -5355,25 +5367,26 @@ window.saveUtenze = async () => {
         }
     } catch(e){ showToast(e.message, "error"); }
 };
-window.editUtenze = (id) => {
-    const d = dataUtenze.find(x => x.id === id); if(!d) return; editIdUtenze = id; editTypeUtenze = d.type;
+let editDayUtenze = null;
+window.editUtenze = (id) => { const d = dataUtenze.find(x => x.id === id); if (d) editUtenzeDay(d.date); };
+window.editUtenzeDay = (date) => {
+    const L = dataUtenze.filter(x => x.date === date); if (!L.length) return;
+    editDayUtenze = date; editIdUtenze = 'day'; editTypeUtenze = null;
     switchSubViewUtenze('register');
-    setUtenzeEditLayout(d.type);
-    document.getElementById('u-date').value = d.date; document.getElementById('u-note').value = d.note || '';
-    if(d.type === U_TYPES.elec) {
-        document.getElementById('u-a1').value = d.a1; document.getElementById('u-a2').value = d.a2; document.getElementById('u-a3').value = d.a3;
-        setMeteoSelectValue(d.meteo, 'u-meteo'); document.getElementById('u-temp').value = d.temp != null ? d.temp : '';
-        updateUtenzeElecTotal();
-    } else if(d.type === U_TYPES.water) {
-        document.getElementById('u-val-water').value = d.val;
-    } else {
-        document.getElementById('u-val-gas').value = d.val; document.getElementById('u-temp').value = d.temp != null ? d.temp : '';
-    }
+    setUtenzeEditLayout(null);
+    const e = L.find(x => x.type === U_TYPES.elec), w = L.find(x => x.type === U_TYPES.water), g = L.find(x => x.type === U_TYPES.gas);
+    const v = (x) => x == null ? '' : x;
+    document.getElementById('u-date').value = date; document.getElementById('u-note').value = (L.find(x => x.note) || {}).note || '';
+    document.getElementById('u-a1').value = e ? v(e.a1) : ''; document.getElementById('u-a2').value = e ? v(e.a2) : ''; document.getElementById('u-a3').value = e ? v(e.a3) : '';
+    document.getElementById('u-val-water').value = w ? v(w.val) : ''; document.getElementById('u-val-gas').value = g ? v(g.val) : '';
+    if (e) setMeteoSelectValue(e.meteo, 'u-meteo');
+    const tmp = e && e.temp != null ? e.temp : (g && g.temp != null ? g.temp : null); document.getElementById('u-temp').value = tmp != null ? tmp : '';
+    updateUtenzeElecTotal();
     document.getElementById('u-auto-hint').innerText = '';
-    document.getElementById('title-utenze').innerText = "✏️ Modifica Utenza"; document.getElementById('btn-save-utenze').innerText = "AGGIORNA"; document.getElementById('btn-save-utenze').style.background = "#f59e0b"; document.getElementById('cb-utenze').classList.add('editing'); document.getElementById('cancel-utenze').classList.remove('hidden');
+    document.getElementById('title-utenze').innerText = "✏️ Modifica giornata " + date.split('-').reverse().join('/'); document.getElementById('btn-save-utenze').innerText = "AGGIORNA"; document.getElementById('btn-save-utenze').style.background = "#f59e0b"; document.getElementById('cb-utenze').classList.add('editing'); document.getElementById('cancel-utenze').classList.remove('hidden');
 };
 window.cancelEditUtenze = () => {
-    editIdUtenze = null; editTypeUtenze = null;
+    editIdUtenze = null; editTypeUtenze = null; editDayUtenze = null;
     document.getElementById('title-utenze').innerText = "➕ Registra Utenze"; document.getElementById('btn-save-utenze').innerText = "SALVA"; document.getElementById('btn-save-utenze').style.background = ""; document.getElementById('cb-utenze').classList.remove('editing'); document.getElementById('cancel-utenze').classList.add('hidden');
     setUtenzeEditLayout(null); resetUtenzeForm(); document.getElementById('u-temp').value = '';
     document.querySelectorAll('#u-meteo .legacy-opt').forEach(o => o.remove());
@@ -8328,7 +8341,7 @@ window.renderUtenze = () => {
                 };
 
                 // Helper for Edit Button
-                const mkEdit = (id) => `<button class="btn btn-icon" style="width:24px;height:24px;padding:0;margin-left:5px;font-size:0.8rem;background:rgba(255,255,255,0.8);color:#2563eb" onclick="editUtenze('${id}')" title="Modifica">✏️</button>`;
+                const mkEdit = (id) => '';
 
                 // Cells
                 let cellElec = `<span style="color:#cbd5e1">-</span>`;
@@ -8376,7 +8389,7 @@ window.renderUtenze = () => {
                 if(d.notes.length) notesHtml.push(`<div style="font-size:0.8rem; color:#475569; margin-top:4px">${d.notes.join(' | ')}</div>`);
                 
                 // Delete Button for the whole row
-                const delBtn = `<button class="btn btn-icon" style="color:#ef4444;background:#fef2f2" onclick="deleteUtenzeDate('${r.date}')" title="Elimina intera giornata">🗑️</button>`;
+                const delBtn = `<div style="display:flex; gap:6px; justify-content:flex-end"><button class="btn btn-icon" onclick="editUtenzeDay('${r.date}')" title="Modifica giornata">✏️</button><button class="btn btn-icon" onclick="deleteUtenzeDate('${r.date}')" title="Elimina intera giornata">🗑️</button></div>`;
 
                 return { date: r.date, html: `
                     <tr class="u-row">
