@@ -1234,8 +1234,8 @@
                 <h3 style="margin:0 0 16px; font-size:1.1rem">➕ Registra Controllo Vasca</h3>
                 <div class="cb-row" style="flex-wrap:wrap">
                     <div class="group-ctx" style="flex:1 1 100%; flex-wrap:wrap">
-                        <div class="inp-field" style="flex:0.55"><label>Data</label><input type="date" id="v-date" class="inp-locked" readonly></div>
-                        <div class="inp-field" style="flex:0.4"><label>Ora</label><input type="text" id="v-time" class="inp-locked" readonly></div>
+                        <div class="inp-field" style="flex:0.55"><label>Data</label><input type="date" id="v-date"></div>
+                        <div class="inp-field" style="flex:0.4"><label>Ora</label><input type="time" id="v-time" oninput="vTimeSet()"></div>
                         <div class="inp-field" style="flex:0.7"><label>Vasca</label><select id="v-vasca"><option value="Interna">🏊 Interna</option><option value="Esterna">☀️ Esterna</option></select></div>
                         <div class="inp-field" style="flex:0.55"><label>T. acqua (°C)</label><input type="text" inputmode="decimal" id="v-ta" placeholder="28,0"></div>
                         <div class="inp-field" style="flex:0.55"><label>Cloro libero</label><input type="text" inputmode="decimal" id="v-cl" placeholder="mg/l"></div>
@@ -5170,11 +5170,11 @@ const vCell = (k, v) => v == null ? '<td style="color:#94a3b8">–</td>' : `<td 
 const vOutCount = (d) => ['ta', 'cl', 'cc', 'ph'].filter(k => vOut(k, d[k])).length;
 window.saveVasca = async () => {
     const d = document.getElementById('v-date').value || fmtDateISO(new Date()), op = document.getElementById('v-op').value.trim();
-    const rec = { date: d, time: document.getElementById('v-time').value, vasca: document.getElementById('v-vasca').value, ta: vNum('v-ta'), cl: vNum('v-cl'), cc: vNum('v-cc'), ph: vNum('v-ph'), tar: vNum('v-tar'), pers: vNum('v-pers'), op, note: document.getElementById('v-note').value.trim() };
+    const rec = { date: d, time: document.getElementById('v-time').value || vNowHHMM(), vasca: document.getElementById('v-vasca').value, ta: vNum('v-ta'), cl: vNum('v-cl'), cc: vNum('v-cc'), ph: vNum('v-ph'), tar: vNum('v-tar'), pers: vNum('v-pers'), op, note: document.getElementById('v-note').value.trim() };
     if (!op) return showToast('Scrivi il nome dell\'operatore', 'error');
     if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].some(k => rec[k] !== null && isNaN(rec[k]))) return showToast('Controlla i numeri inseriti', 'error');
     if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].every(k => rec[k] === null)) return showToast('Inserisci almeno un valore', 'error');
-    try { await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
+    try { await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); vTimeManual = false; const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
 };
 window.resetVascaFilter = () => { document.getElementById('v-date-start').value = ''; document.getElementById('v-date-end').value = ''; document.getElementById('v-search-vasca').value = ''; document.getElementById('v-only-out').checked = false; renderVasca(); };
 window.toggleVascaGroup = (gid, tr) => { const rows = document.querySelectorAll('.' + gid); const hid = rows[0] && rows[0].style.display === 'none'; rows.forEach(x => x.style.display = hid ? 'table-row' : 'none'); tr.querySelector('.group-arrow').innerText = hid ? '▼' : '▶'; };
@@ -5225,7 +5225,10 @@ window.switchSubViewVasca = (s) => {
     document.getElementById('sub-v-' + s).classList.remove('hidden'); document.getElementById('btn-sub-v-' + s).classList.add('btn-primary');
     renderVasca(); if (s === 'stats') renderVascaStats();
 };
-setInterval(() => { const n = new Date(), e = document.getElementById('v-time'); if (e) e.value = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }, 1000);
+let vTimeManual = false;
+window.vTimeSet = () => { vTimeManual = true; };
+const vNowHHMM = () => { const n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); };
+setInterval(() => { const e = document.getElementById('v-time'); if (e && !vTimeManual) e.value = vNowHHMM(); }, 1000);
 
 window.toggleDaeGroup = (groupId, headerTr) => {
     const rows = document.querySelectorAll(`.${groupId}`);
