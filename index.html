@@ -1231,15 +1231,16 @@
         <!-- Registra -->
         <div id="sub-v-register" class="hidden">
             <div class="glass-card" style="padding:20px; background:rgba(37,99,235,.07); border-radius:30px">
-                <h3 style="margin:0 0 16px; font-size:1.1rem">➕ Registra Controllo Vasca</h3>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px"><h3 style="margin:0; font-size:1.1rem" id="title-vasca">➕ Registra Controllo Vasca</h3><button class="btn btn-danger hidden" id="cancel-vasca" style="height:34px; font-size:0.75rem; padding:0 15px" onclick="cancelEditVasca()">Annulla Modifica</button></div>
                 <div class="cb-row" style="flex-wrap:wrap">
                     <div class="group-ctx" style="flex:1 1 100%; flex-wrap:wrap">
                         <div class="inp-field" style="flex:0.55"><label>Data</label><input type="date" id="v-date"></div>
                         <div class="inp-field" style="flex:0.4"><label>Ora</label><input type="time" id="v-time" oninput="vTimeSet()"></div>
                         <div class="inp-field" style="flex:0.7"><label>Vasca</label><select id="v-vasca"><option value="Interna">🏊 Interna</option><option value="Esterna">☀️ Esterna</option></select></div>
                         <div class="inp-field" style="flex:0.55"><label>T. acqua (°C)</label><input type="text" inputmode="decimal" id="v-ta" placeholder="28,0"></div>
-                        <div class="inp-field" style="flex:0.55"><label>Cloro libero</label><input type="text" inputmode="decimal" id="v-cl" placeholder="mg/l"></div>
-                        <div class="inp-field" style="flex:0.55"><label>Cloro comb.</label><input type="text" inputmode="decimal" id="v-cc" placeholder="mg/l"></div>
+                        <div class="inp-field" style="flex:0.55"><label>Cloro libero</label><input type="text" inputmode="decimal" id="v-cl" placeholder="mg/l" oninput="vUpdCT()"></div>
+                        <div class="inp-field" style="flex:0.55"><label>Cloro comb.</label><input type="text" inputmode="decimal" id="v-cc" placeholder="mg/l" oninput="vUpdCT()"></div>
+                        <div class="inp-field" style="flex:0.55"><label>Cl totale (calcolato)</label><input type="text" id="v-ct" class="inp-locked" readonly placeholder="–"></div>
                         <div class="inp-field" style="flex:0.4"><label>pH</label><input type="text" inputmode="decimal" id="v-ph" placeholder="7,2"></div>
                         <div class="inp-field" style="flex:0.55"><label>T. aria (°C)</label><input type="text" inputmode="decimal" id="v-tar" placeholder="30,0"></div>
                         <div class="inp-field" style="flex:0.6"><label>👥 Persone in vasca</label><input type="number" min="0" step="1" id="v-pers" placeholder="n."></div>
@@ -1247,7 +1248,7 @@
                     <div class="group-ctx" style="flex:1 1 100%">
                         <div class="inp-field" style="flex:1"><label>Operatore</label><input type="text" id="v-op" placeholder="Nome Cognome"></div>
                         <div class="inp-field" style="flex:2"><label>Note (facoltative)</label><input type="text" id="v-note" placeholder="Es. aggiunto cloro, retrolavaggio filtri…"></div>
-                        <div class="group-actions"><button class="btn btn-primary" style="height:44px; min-width:120px" onclick="saveVasca()">REGISTRA</button></div>
+                        <div class="group-actions"><button class="btn btn-primary" style="height:44px; min-width:120px" id="btn-save-vasca" onclick="saveVasca()">REGISTRA</button></div>
                     </div>
                 </div>
             </div>
@@ -1258,7 +1259,7 @@
             <div id="vasca-status" class="vasca-status"></div>
             <div id="vasca-kpi" class="vasca-kpi"></div>
             <h3 class="vasca-h">Controlli di oggi</h3>
-            <div class="table-wrap glass-card"><div style="overflow-x:auto;"><table><thead><tr><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th></th></tr></thead><tbody id="tbody-vasca-today"></tbody></table></div></div>
+            <div class="table-wrap glass-card"><div style="overflow-x:auto;"><table><thead><tr><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>Cl totale</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th></th></tr></thead><tbody id="tbody-vasca-today"></tbody></table></div></div>
         </div>
 
         <!-- Statistiche -->
@@ -1277,7 +1278,7 @@
         <div class="filter-row" style="margin-bottom:15px; flex-wrap:wrap; gap:10px; align-items:flex-end"><div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="v-date-start" class="arch-select" onchange="renderVasca()"></div><div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="v-date-end" class="arch-select" onchange="renderVasca()"></div></div><div style="display:none"><select id="v-search-vasca" class="arch-input" onchange="renderVasca()"><option value="">Tutte</option><option>Interna</option><option>Esterna</option></select><label class="arch-group" style="cursor:pointer; gap:6px"><input type="checkbox" id="v-only-out" onchange="renderVasca()"> <span class="arch-label">Solo fuori soglia</span></label></div>
             <div class="table-wrap glass-card"><div style="overflow-x:auto;">
             <table id="table-vasca">
-                <thead><tr><th>Data</th><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th style="text-align:right"></th></tr></thead>
+                <thead><tr><th>Data</th><th>Ora</th><th>Vasca</th><th>T. acqua</th><th>Cl libero</th><th>Cl comb.</th><th>Cl totale</th><th>pH</th><th>T. aria</th><th>Persone</th><th>Operatore</th><th>Note</th><th style="text-align:right"></th></tr></thead>
                 <tbody id="tbody-vasca"></tbody>
             </table>
         </div></div>
@@ -5155,7 +5156,7 @@ const archGroups = (name, items, cols, unit, sig, hasFilter) => {
     const st = ARCH[name], seasons = [];
     items.forEach(it => { const sy = getSeasonStartYear(it.date), mk = it.date.slice(0, 7); let S = seasons.find(x => x.sy === sy); if (!S) { S = { sy, months: [], items: [] }; seasons.push(S); } let M = S.months.find(x => x.mk === mk); if (!M) { M = { mk, items: [] }; S.months.push(M); } M.items.push(it); S.items.push(it); });
     if (!st.open || st.sig !== sig) { st.sig = sig; st.open = new Set(); if (hasFilter) seasons.forEach(S => { st.open.add('s:' + S.sy); S.months.forEach(M => st.open.add('m:' + M.mk)); }); else { st.open.add('s:' + seasons[0].sy); st.open.add('m:' + seasons[0].months[0].mk); } }
-    const head = (key, level, label, list) => { const open = st.open.has(key), fl = list.filter(x => x.flag).length, n = unit === 'giorni' ? new Set(list.map(x => x.date)).size : list.length;
+    const head = (key, level, label, list) => { const open = st.open.has(key), fl = list.reduce((a, x) => a + (x.fl != null ? x.fl : (x.flag ? 1 : 0)), 0), n = unit === 'giorni' ? new Set(list.map(x => x.date)).size : list.reduce((a, x) => a + (x.n || 1), 0);
         return `<tr onclick="toggleArch('${name}','${key}')" style="cursor:pointer; background:${level === 0 ? 'rgba(79,70,229,0.14)' : 'rgba(79,70,229,0.06)'}; font-weight:800"><td colspan="${cols}" style="${level ? 'padding-left:28px;' : ''}white-space:nowrap">${open ? '▾' : '▸'} ${label} <span style="font-weight:600; color:#64748b; font-size:0.75rem">· ${n} ${n === 1 ? (unit === 'giorni' ? 'giorno' : 'controllo') : unit}</span>${fl ? ` <span style="font-weight:700; font-size:0.75rem; color:#b91c1c">· ⚠ ${fl} fuori soglia</span>` : ''}</td></tr>`; };
     let h = ''; seasons.forEach(S => { const sk = 's:' + S.sy; h += head(sk, 0, '📅 Stagione ' + getSeasonLabel(S.sy), S.items); if (!st.open.has(sk)) return;
         S.months.forEach(M => { const mk = 'm:' + M.mk; h += head(mk, 1, MESI_ARCH[+M.mk.slice(5, 7) - 1] + ' ' + M.mk.slice(0, 4), M.items); if (st.open.has(mk)) h += M.items.map(x => x.html).join(''); }); });
@@ -5166,19 +5167,56 @@ const VASCA_LIM = { ta: [24, 30], cl: [0.7, 1.5], cc: [0, 0.4], ph: [6.5, 7.5] }
 const vNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = parseFloat(v); return isNaN(n) ? NaN : n; };
 const vOut = (k, v) => v != null && !isNaN(v) && (v < VASCA_LIM[k][0] || v > VASCA_LIM[k][1]);
 const vFmt = (v) => v == null ? '–' : String(v).replace('.', ',');
+const vCT = (d) => (d.cl == null && d.cc == null) ? null : Math.round(((d.cl || 0) + (d.cc || 0)) * 100) / 100;
+window.vUpdCT = () => { const a = vNum('v-cl'), b = vNum('v-cc'), e = document.getElementById('v-ct'); if (!e) return; const ok = (x) => x != null && !isNaN(x); e.value = (ok(a) || ok(b)) ? vFmt(Math.round(((ok(a) ? a : 0) + (ok(b) ? b : 0)) * 100) / 100) : ''; };
 const vCell = (k, v) => v == null ? '<td style="color:#94a3b8">–</td>' : `<td style="font-weight:${vOut(k, v) ? 800 : 600}; ${vOut(k, v) ? 'color:#b91c1c; background:rgba(254,202,202,.6)' : ''}">${vFmt(v)}${vOut(k, v) ? ' ⚠' : ''}</td>`;
 const vOutCount = (d) => ['ta', 'cl', 'cc', 'ph'].filter(k => vOut(k, d[k])).length;
+let editIdVasca = null;
+window.editVasca = (id) => {
+    const d = dataVasca.find(x => x.id === id); if (!d) return; editIdVasca = id;
+    switchSubViewVasca('register');
+    const set = (i, v) => { document.getElementById(i).value = v == null ? '' : String(v).replace('.', ','); };
+    document.getElementById('v-date').value = d.date; document.getElementById('v-time').value = d.time || ''; vTimeManual = true;
+    document.getElementById('v-vasca').value = d.vasca || 'Interna';
+    set('v-ta', d.ta); set('v-cl', d.cl); set('v-cc', d.cc); set('v-ph', d.ph); set('v-tar', d.tar); document.getElementById('v-pers').value = d.pers == null ? '' : d.pers;
+    document.getElementById('v-op').value = d.op || ''; document.getElementById('v-note').value = d.note || ''; vUpdCT();
+    document.getElementById('title-vasca').innerText = '✏️ Modifica Controllo Vasca'; const b = document.getElementById('btn-save-vasca'); b.innerText = 'AGGIORNA'; b.style.background = '#f59e0b';
+    document.getElementById('cancel-vasca').classList.remove('hidden');
+};
+window.cancelEditVasca = () => {
+    editIdVasca = null; vTimeManual = false;
+    ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); vUpdCT();
+    document.getElementById('v-date').value = fmtDateISO(new Date());
+    document.getElementById('title-vasca').innerText = '➕ Registra Controllo Vasca'; const b = document.getElementById('btn-save-vasca'); b.innerText = 'REGISTRA'; b.style.background = '';
+    document.getElementById('cancel-vasca').classList.add('hidden');
+};
 window.saveVasca = async () => {
     const d = document.getElementById('v-date').value || fmtDateISO(new Date()), op = document.getElementById('v-op').value.trim();
     const rec = { date: d, time: document.getElementById('v-time').value || vNowHHMM(), vasca: document.getElementById('v-vasca').value, ta: vNum('v-ta'), cl: vNum('v-cl'), cc: vNum('v-cc'), ph: vNum('v-ph'), tar: vNum('v-tar'), pers: vNum('v-pers'), op, note: document.getElementById('v-note').value.trim() };
     if (!op) return showToast('Scrivi il nome dell\'operatore', 'error');
     if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].some(k => rec[k] !== null && isNaN(rec[k]))) return showToast('Controlla i numeri inseriti', 'error');
     if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].every(k => rec[k] === null)) return showToast('Inserisci almeno un valore', 'error');
-    try { await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); vTimeManual = false; const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
+    try { if (editIdVasca) { await updateDoc(doc(db, 'vasca_log', editIdVasca), rec); showToast('Modifica salvata!'); cancelEditVasca(); switchSubViewVasca('archive'); return; } await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); vUpdCT(); vTimeManual = false; const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
 };
 window.resetVascaFilter = () => { document.getElementById('v-date-start').value = ''; document.getElementById('v-date-end').value = ''; document.getElementById('v-search-vasca').value = ''; document.getElementById('v-only-out').checked = false; renderVasca(); };
 window.toggleVascaGroup = (gid, tr) => { const rows = document.querySelectorAll('.' + gid); const hid = rows[0] && rows[0].style.display === 'none'; rows.forEach(x => x.style.display = hid ? 'table-row' : 'none'); tr.querySelector('.group-arrow').innerText = hid ? '▼' : '▶'; };
-const vRow = (d, gid, open, withDate) => `<tr class="${gid ? 'group-item ' + gid : ''}" style="${gid ? 'display:' + (open ? 'table-row' : 'none') + ';' : ''} background:rgba(255,255,255,0.25)">${withDate ? `<td style="font-weight:700; padding-left:48px">${archWd(d.date)}${d.date.split('-').reverse().join('/')}</td>` : ''}<td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta)}${vCell('cl', d.cl)}${vCell('cc', d.cc)}${vCell('ph', d.ph)}<td>${vFmt(d.tar)}</td><td style="font-weight:700">${d.pers != null ? d.pers : '–'}</td><td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right"><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`;
+const vRow = (d, gid, open, withDate) => `<tr class="${gid ? 'group-item ' + gid : ''}" style="${gid ? 'display:' + (open ? 'table-row' : 'none') + ';' : ''} background:rgba(255,255,255,0.25)">${withDate ? `<td style="font-weight:700; padding-left:48px">${archWd(d.date)}${d.date.split('-').reverse().join('/')}</td>` : ''}<td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta)}${vCell('cl', d.cl)}${vCell('cc', d.cc)}<td style="font-weight:700; color:#0f766e">${vFmt(vCT(d))}</td>${vCell('ph', d.ph)}<td>${vFmt(d.tar)}</td><td style="font-weight:700">${d.pers != null ? d.pers : '–'}</td><td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right; white-space:nowrap"><button class="btn btn-icon" style="color:#2563eb; background:transparent" onclick="editVasca('${d.id}')" title="Modifica">✏️</button><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`;
+const VD_OPEN = new Set();
+window.toggleVDay = (date) => { if (VD_OPEN.has(date)) VD_OPEN.delete(date); else VD_OPEN.add(date); renderVasca(); };
+const vRange = (list, k, outK) => { const v = list.map(x => x[k]).filter(x => x != null && !isNaN(x)); if (!v.length) return '<td style="color:#94a3b8">–</td>';
+    const mn = Math.min(...v), mx = Math.max(...v), ko = outK && v.some(x => vOut(outK, x)), t = mn === mx ? vFmt(mn) : vFmt(mn) + '–' + vFmt(mx);
+    return `<td style="font-weight:${ko ? 800 : 600}; white-space:nowrap; ${ko ? 'color:#b91c1c; background:rgba(254,202,202,.6)' : ''}">${t}${ko ? ' ⚠' : ''}</td>`; };
+const vDayRow = (date, L) => {
+    const open = VD_OPEN.has(date), times = L.map(x => x.time).filter(Boolean).sort(), nv = (v) => L.filter(x => x.vasca === v).length;
+    const ct = L.map(x => ({ ct: vCT(x) }));
+    const ops = [...new Set(L.map(x => (x.op || '').trim()).filter(Boolean))], pe = L.map(x => x.pers).filter(x => x != null), notes = L.filter(x => x.note).length;
+    const sum = `<tr onclick="toggleVDay('${date}')" style="cursor:pointer; background:rgba(255,255,255,0.45)"><td style="font-weight:700; padding-left:36px; white-space:nowrap">${open ? '▾' : '▸'} ${archWd(date)}${date.split('-').reverse().join('/')} <span style="font-weight:600; color:#64748b; font-size:.75rem">· ${L.length} controll${L.length === 1 ? 'o' : 'i'}</span></td>`
+        + `<td style="color:#2563eb; font-weight:600; white-space:nowrap">${times.length ? (times[0] === times[times.length - 1] ? times[0] : times[0] + '–' + times[times.length - 1]) : '-'}</td>`
+        + `<td style="white-space:nowrap">${nv('Interna') ? '🏊 ' + nv('Interna') : ''}${nv('Interna') && nv('Esterna') ? ' · ' : ''}${nv('Esterna') ? '☀️ ' + nv('Esterna') : ''}</td>`
+        + vRange(L, 'ta', 'ta') + vRange(L, 'cl', 'cl') + vRange(L, 'cc', 'cc') + vRange(ct, 'ct').replace('<td style="font-weight:600;', '<td style="color:#0f766e; font-weight:700;') + vRange(L, 'ph', 'ph') + vRange(L, 'tar')
+        + `<td style="font-weight:700">${pe.length ? 'max ' + Math.max(...pe) : '–'}</td><td>${escNote(ops.join(', '))}</td><td style="font-size:.8rem; color:#475569">${notes ? '📝 ' + notes : ''}</td><td></td></tr>`;
+    const det = open ? [...L].sort((a, b) => (a.time || '').localeCompare(b.time || '')).map(d => vRow(d, 'vd', true, true).replace(/<td style="font-weight:700; padding-left:48px">.*?<\/td>/, '<td style="padding-left:56px; color:#94a3b8">↳</td>')).join('') : '';
+    return sum + det; };
 const vSortDesc = (a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''));
 const vKpi = (list) => { const n = list.length, fo = list.filter(x => vOutCount(x)).length, avg = (k) => { const v = list.map(x => x[k]).filter(x => x != null); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length) : null; }, pe = list.map(x => x.pers).filter(x => x != null), ta = avg('ta');
     const box = (l, v, c) => `<div class="vk"><small>${l}</small><b style="${c || ''}">${v}</b></div>`;
@@ -5195,13 +5233,13 @@ window.renderVasca = () => {
     const d7 = fmtDateISO(new Date(Date.now() - 6 * 86400000));
     document.getElementById('vasca-kpi').innerHTML = '<div class="vk-t">Ultimi 7 giorni</div>' + vKpi(dataVasca.filter(x => x.date >= d7));
     const td = dataVasca.filter(x => x.date === today).sort(vSortDesc);
-    document.getElementById('tbody-vasca-today').innerHTML = td.length ? td.map(d => vRow(d, '', true, false)).join('') : '<tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b">Nessun controllo registrato oggi.</td></tr>';
+    document.getElementById('tbody-vasca-today').innerHTML = td.length ? td.map(d => vRow(d, '', true, false)).join('') : '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b">Nessun controllo registrato oggi.</td></tr>';
     // Archivio
     const sd = document.getElementById('v-date-start').value, se = document.getElementById('v-date-end').value, sv = document.getElementById('v-search-vasca').value, only = document.getElementById('v-only-out').checked, t = document.getElementById('tbody-vasca');
     let list = [...dataVasca]; if (sd) list = list.filter(d => d.date >= sd); if (se) list = list.filter(d => d.date <= se); if (sv) list = list.filter(d => d.vasca === sv); if (only) list = list.filter(d => vOutCount(d) > 0);
     list.sort(vSortDesc);
-    if (!list.length) t.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b">Nessun controllo trovato.</td></tr>';
-    else t.innerHTML = archGroups('va', list.map(d => ({ date: d.date, html: vRow(d, '', true, true), flag: vOutCount(d) > 0 })), 12, 'controlli', [sd, se, sv, only].join('|'), !!(sd || se || sv || only));
+    if (!list.length) t.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b">Nessun controllo trovato.</td></tr>';
+    else t.innerHTML = archGroups('va', (() => { const by = {}; list.forEach(d => (by[d.date] = by[d.date] || []).push(d)); return Object.keys(by).sort().reverse().map(dt => ({ date: dt, html: vDayRow(dt, by[dt]), n: by[dt].length, fl: by[dt].filter(x => vOutCount(x) > 0).length })); })(), 13, 'controlli', [sd, se, sv, only].join('|'), !!(sd || se || sv || only));
     if (!document.getElementById('sub-v-stats').classList.contains('hidden')) renderVascaStats();
 };
 window.renderVascaStats = () => {
