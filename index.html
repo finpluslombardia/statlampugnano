@@ -773,6 +773,14 @@
 .esp-step .ex-group-title{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b}
 .esp-last{position:sticky;bottom:10px;z-index:4;box-shadow:0 14px 36px rgba(30,41,59,.2)}
 .esp-last .esp-sh{margin-bottom:10px}
+
+/* Utenze archivio: fasce e meteo uniformi alle altre colonne */
+.u-cell .f-grid{display:flex;gap:18px;margin:0 0 4px;flex-wrap:wrap;font-size:inherit}
+.u-cell .f-item{background:none;border:0;padding:0;border-radius:0;text-align:left;display:flex;flex-direction:column;gap:0}
+.u-cell .f-item small{font-size:.68rem;font-weight:700;letter-spacing:.04em;color:#94a3b8}
+.u-cell .f-item strong{font-size:1.05rem;font-weight:800 !important;color:#a16207;line-height:1.2}
+.u-meteo-row{margin-top:0}
+.u-meteo-badge{font-weight:700}
 </style>
 </head>
 <body>
@@ -1283,7 +1291,7 @@
             </table>
         </div></div>
         </div>
-        <div style="font-size:.74rem; color:#64748b; margin:10px 4px">Valori in rosso = fuori dai limiti indicativi: T. acqua 24–30 °C · cloro libero 0,7–1,5 mg/l · cloro combinato ≤ 0,4 mg/l · pH 6,5–7,5.</div>
+        <div style="font-size:.74rem; color:#64748b; margin:10px 4px">Valori in rosso = fuori dai limiti indicativi: T. acqua 24–30 °C (vasca esterna: 18–30 °C) · cloro libero 0,7–1,5 mg/l · cloro combinato ≤ 0,4 mg/l · pH 6,5–7,5.</div>
     </div>
 </div>
 
@@ -5165,12 +5173,13 @@ const archGroups = (name, items, cols, unit, sig, hasFilter) => {
 // ============ CONTROLLO VASCA ============
 const VASCA_LIM = { ta: [24, 30], cl: [0.7, 1.5], cc: [0, 0.4], ph: [6.5, 7.5] };
 const vNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = parseFloat(v); return isNaN(n) ? NaN : n; };
-const vOut = (k, v) => v != null && !isNaN(v) && (v < VASCA_LIM[k][0] || v > VASCA_LIM[k][1]);
+const vLimit = (k, vasca) => (k === 'ta' && vasca === 'Esterna') ? [18, VASCA_LIM.ta[1]] : VASCA_LIM[k];
+const vOut = (k, v, vasca) => { const L = vLimit(k, vasca); return v != null && !isNaN(v) && (v < L[0] || v > L[1]); };
 const vFmt = (v) => v == null ? '–' : String(v).replace('.', ',');
 const vCT = (d) => (d.cl == null && d.cc == null) ? null : Math.round(((d.cl || 0) + (d.cc || 0)) * 100) / 100;
 window.vUpdCT = () => { const a = vNum('v-cl'), b = vNum('v-cc'), e = document.getElementById('v-ct'); if (!e) return; const ok = (x) => x != null && !isNaN(x); e.value = (ok(a) || ok(b)) ? vFmt(Math.round(((ok(a) ? a : 0) + (ok(b) ? b : 0)) * 100) / 100) : ''; };
-const vCell = (k, v) => v == null ? '<td style="color:#94a3b8">–</td>' : `<td style="font-weight:${vOut(k, v) ? 800 : 600}; ${vOut(k, v) ? 'color:#b91c1c; background:rgba(254,202,202,.6)' : ''}">${vFmt(v)}${vOut(k, v) ? ' ⚠' : ''}</td>`;
-const vOutCount = (d) => ['ta', 'cl', 'cc', 'ph'].filter(k => vOut(k, d[k])).length;
+const vCell = (k, v, vasca) => v == null ? '<td style="color:#94a3b8">–</td>' : `<td style="font-weight:${vOut(k, v, vasca) ? 800 : 600}; ${vOut(k, v, vasca) ? 'color:#b91c1c; background:rgba(254,202,202,.6)' : ''}">${vFmt(v)}${vOut(k, v, vasca) ? ' ⚠' : ''}</td>`;
+const vOutCount = (d) => ['ta', 'cl', 'cc', 'ph'].filter(k => vOut(k, d[k], d.vasca)).length;
 let editIdVasca = null;
 window.editVasca = (id) => {
     const d = dataVasca.find(x => x.id === id); if (!d) return; editIdVasca = id;
@@ -5200,11 +5209,11 @@ window.saveVasca = async () => {
 };
 window.resetVascaFilter = () => { document.getElementById('v-date-start').value = ''; document.getElementById('v-date-end').value = ''; document.getElementById('v-search-vasca').value = ''; document.getElementById('v-only-out').checked = false; renderVasca(); };
 window.toggleVascaGroup = (gid, tr) => { const rows = document.querySelectorAll('.' + gid); const hid = rows[0] && rows[0].style.display === 'none'; rows.forEach(x => x.style.display = hid ? 'table-row' : 'none'); tr.querySelector('.group-arrow').innerText = hid ? '▼' : '▶'; };
-const vRow = (d, gid, open, withDate) => `<tr class="${gid ? 'group-item ' + gid : ''}" style="${gid ? 'display:' + (open ? 'table-row' : 'none') + ';' : ''} background:rgba(255,255,255,0.25)">${withDate ? `<td style="font-weight:700; padding-left:48px">${archWd(d.date)}${d.date.split('-').reverse().join('/')}</td>` : ''}<td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta)}${vCell('cl', d.cl)}${vCell('cc', d.cc)}<td style="font-weight:700; color:#0f766e">${vFmt(vCT(d))}</td>${vCell('ph', d.ph)}<td>${vFmt(d.tar)}</td><td style="font-weight:700">${d.pers != null ? d.pers : '–'}</td><td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right; white-space:nowrap"><button class="btn btn-icon" style="color:#2563eb; background:transparent" onclick="editVasca('${d.id}')" title="Modifica">✏️</button><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`;
+const vRow = (d, gid, open, withDate) => `<tr class="${gid ? 'group-item ' + gid : ''}" style="${gid ? 'display:' + (open ? 'table-row' : 'none') + ';' : ''} background:rgba(255,255,255,0.25)">${withDate ? `<td style="font-weight:700; padding-left:48px">${archWd(d.date)}${d.date.split('-').reverse().join('/')}</td>` : ''}<td style="color:#2563eb; font-weight:600">${d.time || '-'}</td><td>${d.vasca === 'Esterna' ? '☀️' : '🏊'} ${d.vasca || ''}</td>${vCell('ta', d.ta, d.vasca)}${vCell('cl', d.cl, d.vasca)}${vCell('cc', d.cc, d.vasca)}<td style="font-weight:700; color:#0f766e">${vFmt(vCT(d))}</td>${vCell('ph', d.ph, d.vasca)}<td>${vFmt(d.tar)}</td><td style="font-weight:700">${d.pers != null ? d.pers : '–'}</td><td>${escNote(d.op || '')}</td><td style="max-width:220px; font-size:.82rem; color:#475569">${escNote(d.note || '')}</td><td style="text-align:right; white-space:nowrap"><button class="btn btn-icon" style="color:#2563eb; background:transparent" onclick="editVasca('${d.id}')" title="Modifica">✏️</button><button class="btn btn-icon" style="color:#ef4444; background:transparent" onclick="delDoc('vasca_log','${d.id}')">🗑️</button></td></tr>`;
 const VD_OPEN = new Set();
 window.toggleVDay = (date) => { if (VD_OPEN.has(date)) VD_OPEN.delete(date); else VD_OPEN.add(date); renderVasca(); };
 const vRange = (list, k, outK) => { const v = list.map(x => x[k]).filter(x => x != null && !isNaN(x)); if (!v.length) return '<td style="color:#94a3b8">–</td>';
-    const mn = Math.min(...v), mx = Math.max(...v), ko = outK && v.some(x => vOut(outK, x)), t = mn === mx ? vFmt(mn) : vFmt(mn) + '–' + vFmt(mx);
+    const mn = Math.min(...v), mx = Math.max(...v), ko = outK && list.some(r => vOut(outK, r[k], r.vasca)), t = mn === mx ? vFmt(mn) : vFmt(mn) + '–' + vFmt(mx);
     return `<td style="font-weight:${ko ? 800 : 600}; white-space:nowrap; ${ko ? 'color:#b91c1c; background:rgba(254,202,202,.6)' : ''}">${t}${ko ? ' ⚠' : ''}</td>`; };
 const vDayRow = (date, L) => {
     const open = VD_OPEN.has(date), times = L.map(x => x.time).filter(Boolean).sort(), nv = (v) => L.filter(x => x.vasca === v).length;
@@ -5247,7 +5256,7 @@ window.renderVascaStats = () => {
     const v = document.getElementById('vs-vasca').value, n = parseInt(document.getElementById('vs-per').value, 10), from = fmtDateISO(new Date(Date.now() - (n - 1) * 86400000));
     const L = dataVasca.filter(x => x.vasca === v && x.date >= from).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
     document.getElementById('vs-kpi').innerHTML = vKpi(L);
-    const lab = L.map(x => x.date.slice(8) + '/' + x.date.slice(5, 7) + (x.time ? ' ' + x.time : '')), lim = (k, i) => L.map(() => VASCA_LIM[k][i]);
+    const lab = L.map(x => x.date.slice(8) + '/' + x.date.slice(5, 7) + (x.time ? ' ' + x.time : '')), lim = (k, i) => L.map(() => vLimit(k, v)[i]);
     const mk = (id, type, datasets, extra) => { if (ch[id]) ch[id].destroy(); ch[id] = new Chart(document.getElementById(id), { type, data: { labels: type === 'bar' ? extra.labels : lab, datasets }, options: { animation: false, responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: datasets.length > 1, labels: { filter: (i) => !/limite/i.test(i.text) } } }, scales: { x: { ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: extra && extra.y ? extra.y : {} } } }); };
     const line = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color, tension: .25, pointRadius: 3, spanGaps: true, borderWidth: 2 });
     const lm = (label, data) => ({ label: 'limite ' + label, data, borderColor: 'rgba(220,38,38,.55)', borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5, fill: false });
@@ -8316,13 +8325,13 @@ window.renderUtenze = () => {
                         ${fmtDelta(r.delta.elec, 'elec')}
                     `;
                     
-                    const meteoHtml = d.elec.meteo ? `<div class="meteo-tag" style="justify-content:center; margin-top:6px; background:rgba(255,255,255,0.6); padding:2px 5px; border-radius:6px">${d.elec.meteo}</div>` : '';
+                    const meteoHtml = d.elec.meteo ? `<div class="u-meteo-row"><span class="u-delta-badge u-delta-elec u-meteo-badge">${d.elec.meteo}</span></div>` : '';
                     
                     cellFasce = `
                         <div class="f-grid">
-                            <div class="f-item"><small>F1</small> <strong>${d.elec.a1||0}</strong></div>
-                            <div class="f-item"><small>F2</small> <strong>${d.elec.a2||0}</strong></div>
-                            <div class="f-item"><small>F3</small> <strong>${d.elec.a3||0}</strong></div>
+                            <div class="f-item"><small>F1</small><strong>${d.elec.a1||0}</strong></div>
+                            <div class="f-item"><small>F2</small><strong>${d.elec.a2||0}</strong></div>
+                            <div class="f-item"><small>F3</small><strong>${d.elec.a3||0}</strong></div>
                         </div>
                         ${meteoHtml}
                     `;
