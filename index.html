@@ -848,6 +848,7 @@
 #table-riepilogo-mensile tr,#table-utenze-monthly tr,#table-riepilogo-incassi tr{border-bottom:0 !important}
 #table-riepilogo-mensile tfoot td,#table-utenze-monthly tfoot td,#table-riepilogo-incassi tfoot td{border-top:1.5px solid rgba(100,116,139,.22) !important}
 #table-riepilogo-mensile tbody tr:hover td,#table-utenze-monthly tbody tr:hover td,#table-riepilogo-incassi tbody tr:hover td{background:rgba(59,130,246,.05) !important}
+.inp-err{outline:2px solid #ef4444 !important;border-color:#ef4444 !important;background:#fef2f2 !important}
 </style>
 </head>
 <body>
@@ -1307,7 +1308,7 @@
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px"><h3 style="margin:0; font-size:1.1rem" id="title-vasca">➕ Registra Controllo Vasca</h3><button class="btn btn-danger hidden" id="cancel-vasca" style="height:34px; font-size:0.75rem; padding:0 15px" onclick="cancelEditVasca()">Annulla Modifica</button></div>
                 <div class="cb-row" style="flex-wrap:wrap">
                     <div class="group-ctx" style="flex:1 1 100%; flex-wrap:wrap">
-                        <div class="inp-field" style="flex:0.55"><label>Data</label><input type="date" id="v-date"></div>
+                        <div class="inp-field" style="flex:0.55"><label>Data</label><input type="date" id="v-date" oninput="vDateSet()"></div>
                         <div class="inp-field" style="flex:0.4"><label>Ora</label><input type="time" id="v-time" oninput="vTimeSet()"></div>
                         <div class="inp-field" style="flex:0.7"><label>Vasca</label><select id="v-vasca"><option value="Interna">🏊 Interna</option><option value="Esterna">☀️ Esterna</option></select></div>
                         <div class="inp-field" style="flex:0.55"><label>T. acqua (°C)</label><input type="text" inputmode="decimal" id="v-ta" placeholder="28,0"></div>
@@ -1319,9 +1320,10 @@
                         <div class="inp-field" style="flex:0.6"><label>👥 Persone in vasca</label><input type="number" min="0" step="1" id="v-pers" placeholder="n."></div>
                     </div>
                     <div class="group-ctx" style="flex:1 1 100%">
-                        <div class="inp-field" style="flex:1"><label>Operatore</label><input type="text" id="v-op" placeholder="Nome Cognome"></div>
+                        <div class="inp-field" style="flex:1"><label>Operatore</label><input type="text" id="v-op" placeholder="Nome Cognome" oninput="this.classList.remove('inp-err')"></div>
                         <div class="inp-field" style="flex:2"><label>Note (facoltative)</label><input type="text" id="v-note" placeholder="Es. aggiunto cloro, retrolavaggio filtri…"></div>
                         <div class="group-actions"><button class="btn btn-primary" style="height:44px; min-width:120px" id="btn-save-vasca" onclick="saveVasca()">REGISTRA</button></div>
+                    <div id="vasca-last" style="font-size:.82rem; font-weight:600; margin-top:10px; min-height:1.2em"></div>
                     </div>
                 </div>
             </div>
@@ -5201,7 +5203,7 @@ const archGroups = (name, items, cols, unit, sig, hasFilter) => {
 
 // ============ CONTROLLO VASCA ============
 const VASCA_LIM = { ta: [24, 30], cl: [0.7, 1.5], cc: [0, 0.4], ph: [6.5, 7.5] };
-const vNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = parseFloat(v); return isNaN(n) ? NaN : n; };
+const vNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = Number(v); return isNaN(n) ? NaN : n; };
 const vLimit = (k, vasca) => (k === 'ta' && vasca === 'Esterna') ? [18, VASCA_LIM.ta[1]] : VASCA_LIM[k];
 const vOut = (k, v, vasca) => { const L = vLimit(k, vasca); return v != null && !isNaN(v) && (v < L[0] || v > L[1]); };
 const vFmt = (v) => v == null ? '–' : String(v).replace('.', ',');
@@ -5214,7 +5216,7 @@ window.editVasca = (id) => {
     const d = dataVasca.find(x => x.id === id); if (!d) return; editIdVasca = id;
     switchSubViewVasca('register');
     const set = (i, v) => { document.getElementById(i).value = v == null ? '' : String(v).replace('.', ','); };
-    document.getElementById('v-date').value = d.date; document.getElementById('v-time').value = d.time || ''; vTimeManual = true;
+    document.getElementById('v-date').value = d.date; document.getElementById('v-time').value = d.time || ''; vTimeManual = true; vDateManual = true;
     document.getElementById('v-vasca').value = d.vasca || 'Interna';
     set('v-ta', d.ta); set('v-cl', d.cl); set('v-cc', d.cc); set('v-ph', d.ph); set('v-tar', d.tar); document.getElementById('v-pers').value = d.pers == null ? '' : d.pers;
     document.getElementById('v-op').value = d.op || ''; document.getElementById('v-note').value = d.note || ''; vUpdCT();
@@ -5222,19 +5224,36 @@ window.editVasca = (id) => {
     document.getElementById('cancel-vasca').classList.remove('hidden');
 };
 window.cancelEditVasca = () => {
-    editIdVasca = null; vTimeManual = false;
+    editIdVasca = null; vTimeManual = false; vDateManual = false;
     ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); vUpdCT();
     document.getElementById('v-date').value = fmtDateISO(new Date());
     document.getElementById('title-vasca').innerText = '➕ Registra Controllo Vasca'; const b = document.getElementById('btn-save-vasca'); b.innerText = 'REGISTRA'; b.style.background = '';
     document.getElementById('cancel-vasca').classList.add('hidden');
 };
+let vSaving = false;
+const vLast = (msg, ok) => { const e = document.getElementById('vasca-last'); if (e) { e.style.color = ok ? '#15803d' : '#b45309'; e.innerHTML = msg; } };
 window.saveVasca = async () => {
-    const d = document.getElementById('v-date').value || fmtDateISO(new Date()), op = document.getElementById('v-op').value.trim();
+    if (vSaving) return;
+    const d = document.getElementById('v-date').value || fmtDateISO(new Date()), opEl = document.getElementById('v-op'), op = opEl.value.trim();
     const rec = { date: d, time: document.getElementById('v-time').value || vNowHHMM(), vasca: document.getElementById('v-vasca').value, ta: vNum('v-ta'), cl: vNum('v-cl'), cc: vNum('v-cc'), ph: vNum('v-ph'), tar: vNum('v-tar'), pers: vNum('v-pers'), op, note: document.getElementById('v-note').value.trim() };
-    if (!op) return showToast('Scrivi il nome dell\'operatore', 'error');
-    if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].some(k => rec[k] !== null && isNaN(rec[k]))) return showToast('Controlla i numeri inseriti', 'error');
-    if (['ta', 'cl', 'cc', 'ph', 'tar', 'pers'].every(k => rec[k] === null)) return showToast('Inserisci almeno un valore', 'error');
-    try { if (editIdVasca) { await updateDoc(doc(db, 'vasca_log', editIdVasca), rec); showToast('Modifica salvata!'); cancelEditVasca(); switchSubViewVasca('archive'); return; } await addDoc(collection(db, 'vasca_log'), rec); ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); vUpdCT(); vTimeManual = false; const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } catch (e) { showToast(e.message, 'error'); }
+    const KS = ['ta', 'cl', 'cc', 'ph', 'tar', 'pers'], IDS = { ta: 'v-ta', cl: 'v-cl', cc: 'v-cc', ph: 'v-ph', tar: 'v-tar', pers: 'v-pers' };
+    if (!op) { opEl.classList.add('inp-err'); opEl.focus(); vLast('⚠️ Non salvato: scrivi il nome dell\'operatore', false); return showToast('Scrivi il nome dell\'operatore', 'error'); }
+    const bad = KS.filter(k => rec[k] !== null && isNaN(rec[k]));
+    if (bad.length) { document.getElementById(IDS[bad[0]]).focus(); vLast('⚠️ Non salvato: controlla i numeri inseriti', false); return showToast('Controlla i numeri inseriti', 'error'); }
+    if (KS.every(k => rec[k] === null)) { vLast('⚠️ Non salvato: inserisci almeno un valore', false); return showToast('Inserisci almeno un valore', 'error'); }
+    try { localStorage.setItem('vasca_op', op); } catch (e) {}
+    const btn = document.getElementById('btn-save-vasca'), txt = btn.innerText; vSaving = true; btn.disabled = true; btn.innerText = 'Salvo…';
+    const editing = editIdVasca;
+    try {
+        const job = editing ? updateDoc(doc(db, 'vasca_log', editing), rec) : addDoc(collection(db, 'vasca_log'), rec);
+        const r = await Promise.race([job.then(() => 'ok'), new Promise(res => setTimeout(() => res('slow'), 7000))]);
+        const hh = rec.time + ' · ' + rec.vasca + ' · ' + d.split('-').reverse().join('/');
+        if (r === 'slow') { vLast('⏳ Connessione lenta o assente: il controllo delle ' + hh + ' è in coda e si salverà appena torna la rete. <b>Non chiudere né ricaricare la pagina.</b>', false); showToast('Rete assente: salvataggio in coda, non chiudere la pagina', 'error'); job.then(() => { vLast('✔ Salvato: controllo delle ' + hh, true); showToast('Controllo vasca salvato'); }).catch(e => { vLast('❌ NON salvato: ' + e.message, false); showToast('Non salvato: ' + e.message, 'error'); }); }
+        else vLast('✔ Salvato alle ' + vNowHHMM() + ': ' + hh, true);
+        if (editing) { showToast('Modifica salvata!'); cancelEditVasca(); switchSubViewVasca('archive'); }
+        else { ['v-ta', 'v-cl', 'v-cc', 'v-ph', 'v-tar', 'v-pers', 'v-note'].forEach(i => document.getElementById(i).value = ''); vUpdCT(); vTimeManual = false; if (r === 'ok') { const n = vOutCount(rec); showToast(n ? `Registrato: ${n} valor${n > 1 ? 'i' : 'e'} fuori soglia ⚠` : 'Controllo vasca registrato!', n ? 'error' : undefined); } }
+    } catch (e) { vLast('❌ NON salvato: ' + (e.code === 'permission-denied' ? 'permesso negato dalle regole Firestore (vasca_log)' : e.message), false); showToast(e.code === 'permission-denied' ? 'Non salvato: permesso negato (regole Firestore)' : e.message, 'error'); }
+    finally { vSaving = false; btn.disabled = false; btn.innerText = editIdVasca ? 'AGGIORNA' : 'REGISTRA'; }
 };
 window.resetVascaFilter = () => { document.getElementById('v-date-start').value = ''; document.getElementById('v-date-end').value = ''; document.getElementById('v-search-vasca').value = ''; document.getElementById('v-only-out').checked = false; renderVasca(); };
 window.toggleVascaGroup = (gid, tr) => { const rows = document.querySelectorAll('.' + gid); const hid = rows[0] && rows[0].style.display === 'none'; rows.forEach(x => x.style.display = hid ? 'table-row' : 'none'); tr.querySelector('.group-arrow').innerText = hid ? '▼' : '▶'; };
@@ -5301,10 +5320,12 @@ window.switchSubViewVasca = (s) => {
     document.getElementById('sub-v-' + s).classList.remove('hidden'); document.getElementById('btn-sub-v-' + s).classList.add('btn-primary');
     renderVasca(); if (s === 'stats') renderVascaStats();
 };
-let vTimeManual = false;
+let vTimeManual = false, vDateManual = false;
+window.vDateSet = () => { vDateManual = true; };
+const vSyncDate = () => { const e = document.getElementById('v-date'), t = fmtDateISO(new Date()); if (e && !vDateManual && !editIdVasca && e.value !== t) e.value = t; };
 window.vTimeSet = () => { vTimeManual = true; };
 const vNowHHMM = () => { const n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); };
-setInterval(() => { const e = document.getElementById('v-time'); if (e && !vTimeManual) e.value = vNowHHMM(); }, 1000);
+setInterval(() => { const e = document.getElementById('v-time'); if (e && !vTimeManual) e.value = vNowHHMM(); vSyncDate(); }, 1000);
 
 window.toggleDaeGroup = (groupId, headerTr) => {
     const rows = document.querySelectorAll(`.${groupId}`);
@@ -9388,7 +9409,7 @@ window.updateUtenzeAuto = async () => {
 window.switchSubView=(s)=>{ ['overview','stats','riepilogo','archive','register'].forEach(v=>{ document.getElementById('sub-'+v).classList.add('hidden'); document.getElementById('btn-sub-'+v).classList.remove('btn-primary'); }); document.getElementById('sub-'+s).classList.remove('hidden'); document.getElementById('btn-sub-'+s).classList.add('btn-primary'); if(s==='register') updateMeteoSuggestion(); debouncedRefresh(); };
 function refreshCurrentView(){ if(!document.getElementById('sub-overview').classList.contains('hidden')) renderOverview(); if(!document.getElementById('sub-stats').classList.contains('hidden')) renderStats(); if(!document.getElementById('sub-riepilogo').classList.contains('hidden')) renderRiepilogoMensile(); if(!document.getElementById('sub-archive').classList.contains('hidden')) renderIngressiArchive(); }
 setInterval(()=>{ const n=new Date(); const s=n.getHours().toString().padStart(2,'0')+":"+n.getMinutes().toString().padStart(2,'0'); if(document.getElementById('d-time')) document.getElementById('d-time').value=s; if(document.getElementById('note-time')) document.getElementById('note-time').value=s; },1000);
-const today=fmtDateISO(new Date()); document.getElementById('i-date').value=today; document.getElementById('d-date').value=today; document.getElementById('v-date').value=today; document.getElementById('u-date').value=today; document.getElementById('inc-date').value=today;
+const today=fmtDateISO(new Date()); document.getElementById('i-date').value=today; document.getElementById('d-date').value=today; document.getElementById('v-date').value=today; try { const o = localStorage.getItem('vasca_op'); if (o) document.getElementById('v-op').value = o; } catch (e) {} document.getElementById('u-date').value=today; document.getElementById('inc-date').value=today;
 window.downloadCSV = () => { const start = document.getElementById('arch-date-start').value; const end = document.getElementById('arch-date-end').value; const fascia = document.getElementById('arch-filter-fascia').value; const meteo = document.getElementById('arch-filter-meteo').value; const filtered = dataIngressi.filter(d => { if (start && d.date < start) return false; if (end && d.date > end) return false; if (fascia !== 'all' && d.fascia !== fascia) return false; if (meteo !== 'all' && meteoFamily(d.meteo) !== meteo) return false; return true; }); if(!filtered.length) return showToast("Nessun dato da scaricare", "error"); let csvContent = "data:text/csv;charset=utf-8,Data;Tipo;Fascia;Meteo;TempMedia;EsclusoMedia;Intero;Ridotto;Abbonamenti;Gratuiti;Totale\n"; filtered.forEach(row => { csvContent += `${row.date};${row.type||'standard'};${row.fascia};${row.meteo};${typeof row.temp === 'number' ? row.temp : ''};${row.excludeStats?'SI':'NO'};${row.int};${row.rid};${row.abb_int + row.abb_rid};${row.grat};${row.totale}\n`; }); const encodedUri = encodeURI(csvContent); const link = document.createElement("a"); link.setAttribute("href", encodedUri); link.setAttribute("download", "archivio_ingressi.csv"); document.body.appendChild(link); link.click(); document.body.removeChild(link); };
 window.resetArchiveFilters = () => { document.getElementById('arch-date-start').value=""; document.getElementById('arch-date-end').value=""; document.getElementById('arch-filter-fascia').value="all"; document.getElementById('arch-filter-meteo').value="all"; limitIngressi = 200; renderIngressiArchive(true); };
 </script>
