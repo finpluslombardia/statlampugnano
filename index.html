@@ -939,7 +939,7 @@
     </ul>
     <div class="nav-section-title export-only hidden" style="margin-top:20px">Collaboratori</div>
     <ul class="nav-links export-only hidden">
-        <li class="nav-item" id="nav-module-collab" onclick="switchModule('collab')">👥 Collaboratori <span id="collab-badge" class="nav-badge hidden">0</span></li>
+        <li class="nav-item" id="nav-module-collab" onclick="switchModule('collab')">👥 Collaboratori</li>
     </ul>
     <div class="nav-section-title export-only hidden" style="margin-top:20px">Esporta</div>
     <ul class="nav-links export-only hidden">
@@ -2316,9 +2316,9 @@
     <div class="control-bar" style="padding:16px 20px"><div class="cb-header" style="margin:0"><span class="cb-title cb-title-lg">🧾 Fatture</span></div></div>
     <div class="scroll-area">
         <div class="filter-row" style="margin-bottom:20px; justify-content:center">
-            <button class="btn btn-primary" id="fat-b-overview" onclick="fatTab('overview')">Panoramica</button>
-            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="fat-b-list" onclick="fatTab('list')">Elenco</button>
-            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="fat-b-form" onclick="fatTab('form')">➕ Nuova fattura</button>
+            <button class="btn btn-primary" id="btn-sub-fat-overview" onclick="fatTab('overview')">Panoramica</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-list" onclick="fatTab('list')">Elenco</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-form" onclick="fatTab('form')">➕ Nuova fattura</button>
         </div>
 
         <div id="fat-overview">
@@ -5301,7 +5301,7 @@ const fatAddDays = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.
 const fatNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = Number(v); return isNaN(n) ? NaN : n; };
 window.fatBadge = () => { const b = document.getElementById('fat-badge'); if (!b) return; const n = dataFatture.filter(f => fatStatus(f) === 'scaduta').length; b.textContent = n; b.classList.toggle('hidden', !n); };
 window.fatTab = (t) => {
-    FAT.tab = t; ['overview', 'list', 'form'].forEach(x => { document.getElementById('fat-' + x).classList.toggle('hidden', x !== t); const b = document.getElementById('fat-b-' + x); b.classList.toggle('btn-primary', x === t); b.style.border = x === t ? '' : '1px solid rgba(0,0,0,0.1)'; });
+    FAT.tab = t; ['overview', 'list', 'form'].forEach(x => { document.getElementById('fat-' + x).classList.toggle('hidden', x !== t); const b = document.getElementById('btn-sub-fat-' + x); b.classList.toggle('btn-primary', x === t); });
     if (t === 'form' && !editIdFat) fatResetForm();
     fatRender();
 };
