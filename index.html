@@ -5528,15 +5528,15 @@ const rqBuildSheet = (X, d) => {
     const ws = {}, BL = '283593', PK = 'C2185B', put = (r, c, v, st, extra) => { ws[X.utils.encode_cell({ r, c })] = Object.assign({ v, t: typeof v === 'number' ? 'n' : 's', s: st || {} }, extra || {}); };
     const f = (o) => Object.assign({ name: 'Calibri', sz: 10, color: { rgb: '334155' } }, o), eur = '#,##0.00 "€"';
     put(0, 0, 'Fin Plus Lombardia SSD arl - CF Lampugnano', { font: f({ sz: 12, bold: true, color: { rgb: BL } }) });
-    put(1, 0, 'Via Lampugnano 76', { font: f({ sz: 9 }) }); put(2, 0, '20151, Milano (MI)', { font: f({ sz: 9 }) }); put(3, 0, 'cflampugnano@federnuoto.it', { font: f({ sz: 9 }) });
-    put(5, 0, 'Richiesta fattura', { font: f({ sz: 16, bold: true, color: { rgb: BL } }) });
-    put(7, 0, 'Data', { font: f({ bold: true, sz: 10 }) }); put(8, 0, d.data ? fatDm(d.data) : '', { font: f({}) });
-    put(10, 0, 'Fattura a', { font: f({ bold: true, sz: 10 }) }); put(10, 2, 'Periodo', { font: f({ bold: true, sz: 10 }) });
+    put(1, 0, 'Via Lampugnano 76', { font: f({ sz: 10 }) }); put(2, 0, '20151, Milano (MI)', { font: f({ sz: 10 }) }); put(3, 0, 'cflampugnano@federnuoto.it', { font: f({ sz: 10 }) });
+    put(5, 0, 'Richiesta fattura', { font: f({ sz: 20, bold: true, color: { rgb: BL } }) });
+    put(7, 0, 'Data', { font: f({ bold: true, sz: 12 }) }); put(8, 0, d.data ? fatDm(d.data) : '', { font: f({}) });
+    put(10, 0, 'Fattura a', { font: f({ bold: true, sz: 12 }) }); put(10, 2, 'Periodo', { font: f({ bold: true, sz: 12 }) });
     put(11, 0, d.cl, { font: f({ bold: true, sz: 10 }) }); if (rqPer(d)) put(11, 2, rqPer(d), { font: f({ bold: true }) });
     const A = d.A, info = []; const pv = [d.piva ? 'P.IVA ' + d.piva : '', A.sdi ? 'SDI ' + A.sdi : ''].filter(Boolean).join(' - '); if (pv) info.push(pv); if (A.cf) info.push('C.F. ' + A.cf); if (A.indirizzo) info.push(A.indirizzo);
     const cc = [A.cap, A.citta].filter(Boolean).join(' ') + (A.prov ? ' (' + A.prov + ')' : ''); if (cc.trim()) info.push(cc.trim()); if (A.telefono) info.push(A.telefono); if (A.email) info.push(A.email); if (A.pec) info.push(A.pec);
-    let r = 12; info.forEach(t => { put(r++, 0, t, { font: f({ sz: 9 }) }); });
-    r = Math.max(r, 12) + 1; const hs = { font: f({ bold: true, sz: 10, color: { rgb: BL } }), border: { bottom: { style: 'thin', color: { rgb: '94A3B8' } } } }, hr = Object.assign({ alignment: { horizontal: 'right' } }, hs);
+    let r = 12; info.forEach(t => { put(r++, 0, t, { font: f({ sz: 10 }) }); });
+    r = Math.max(r, 12) + 1; const hs = { font: f({ bold: true, sz: 12, color: { rgb: BL } }), border: { bottom: { style: 'thin', color: { rgb: '94A3B8' } } } }, hr = Object.assign({ alignment: { horizontal: 'right' } }, hs);
     put(r, 0, 'Descrizione', hs); put(r, 1, 'Ore', hr); put(r, 2, 'Corsie', hr); put(r, 3, 'Prezzo unitario', hr); put(r, 4, 'IVA', hr); put(r, 5, 'Prezzo totale', hr); r++;
     const first = r + 1; d.lines.forEach((l, i) => { const bg = i % 2 ? { fill: { patternType: 'solid', fgColor: { rgb: 'F1F5F9' } } } : {};
         put(r, 0, l.d, Object.assign({ font: f({ bold: true }), alignment: { wrapText: true, vertical: 'center' } }, bg)); put(r, 1, l.q == null ? 1 : l.q, Object.assign({ font: f({}), alignment: { horizontal: 'right' } }, bg)); put(r, 2, l.c == null ? 1 : l.c, Object.assign({ font: f({}), alignment: { horizontal: 'right' } }, bg)); put(r, 3, l.p == null ? 0 : l.p, Object.assign({ font: f({}) }, bg), { z: eur });
@@ -5545,7 +5545,7 @@ const rqBuildSheet = (X, d) => {
     const lab = { font: f({ color: { rgb: BL } }), alignment: { horizontal: 'right' } }, val = { font: f({ bold: true, sz: 10 }) };
     put(r, 4, 'Subtotale', lab); put(r, 5, d.imp, val, { z: eur, f: 'SUM(F' + first + ':F' + last + ')' }); const rs = r + 1; r++;
     put(r, 4, 'IVA', lab); put(r, 5, d.iva, val, { z: eur, f: 'SUMPRODUCT(F' + first + ':F' + last + ',E' + first + ':E' + last + ')' }); const ri = r + 1; r++;
-    put(r, 5, d.tot, { font: f({ bold: true, sz: 13, color: { rgb: PK } }) }, { z: eur, f: 'F' + rs + '+F' + ri }); r += 2;
+    put(r, 5, d.tot, { font: f({ bold: true, sz: 16, color: { rgb: PK } }) }, { z: eur, f: 'F' + rs + '+F' + ri }); r += 2;
     if (d.split) { put(r, 0, 'Operazione soggetta a scissione dei pagamenti (split payment) - art. 17-ter DPR 633/72', { font: f({ bold: true }) }); r++; put(r, 0, "L'IVA è versata direttamente dal cliente all'Erario.", { font: f({}) }); put(r, 4, 'Da incassare', lab); put(r, 5, d.imp, { font: f({ bold: true, sz: 12, color: { rgb: '0F766E' } }) }, { z: eur, f: 'F' + rs }); r += 2; }
     if (d.scad) { put(r, 0, 'Scadenza pagamento: ' + fatDm(d.scad) + ' (' + d.gg + ' giorni)', { font: f({}) }); r++; }
     ws['!ref'] = 'A1:F' + (r + 1); ws['!cols'] = [{ wch: 31 }, { wch: 6 }, { wch: 7 }, { wch: 13 }, { wch: 7 }, { wch: 14 }];
