@@ -886,6 +886,11 @@
 #table-fatture td:last-child .btn-icon{width:34px;height:34px;border-radius:50%;padding:0;font-size:.95rem;border:0}
 #table-fatture td:last-child .btn-icon[onclick*="Edit"]{background:#eef2ff !important;color:#2563eb !important}
 #table-fatture td:last-child .btn-icon[onclick*="del"]{background:#fef2f2 !important;color:#ef4444 !important}
+
+#cb-fatture .inp-field input,#cb-fatture .inp-field select{border:1px solid rgba(100,116,139,.16);background:rgba(255,255,255,.62);border-radius:16px;box-shadow:inset 0 1px 2px rgba(60,80,140,.06)}
+#cb-fatture .inp-field input:focus,#cb-fatture .inp-field select:focus{border-color:rgba(59,130,246,.55);background:rgba(255,255,255,.95);box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+#cb-fatture .fat-chk{border-radius:26px;padding:18px 22px;border:1px solid rgba(255,255,255,.8);background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.36))}
+#table-fat-todo .fat-act{border-radius:999px}
 </style>
 </head>
 <body>
@@ -2317,25 +2322,21 @@
         </div>
 
         <div id="fat-overview">
-            <div class="fat-kpis" id="fat-kpis"></div>
-            <div class="table-wrap glass-card" style="margin-top:20px">
-                <div style="padding:16px 22px 4px; font-weight:800; font-size:1rem">📋 Da fare</div>
-                <div style="padding:0 22px 12px; font-size:.82rem; color:#64748b">Scadute, in scadenza nei prossimi 7 giorni e da registrare nel gestionale. Clicca sul pulsante per segnare fatto.</div>
-                <div style="overflow-x:auto"><table id="table-fat-todo"><thead><tr><th>N°</th><th>Cliente</th><th>Totale</th><th>Scadenza</th><th>Cosa manca</th><th style="text-align:right">Azioni</th></tr></thead><tbody id="tbody-fat-todo"></tbody></table></div>
-            </div>
+            <div class="stat-section" style="--sc:8,145,178"><div class="stat-section-head"><h3>🧾 Situazione fatture</h3><span>Emesso, da incassare e da registrare</span></div>
+            <div class="kpi-grid" id="fat-kpis" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 0;"></div></div>
+            <div class="stat-section" style="--sc:234,88,12"><div class="stat-section-head"><h3>📋 Da fare</h3><span>Scadute, in scadenza entro 7 giorni e da registrare nel gestionale</span></div>
+            <div class="table-wrap glass-card"><div style="overflow-x:auto"><table id="table-fat-todo"><thead><tr><th>N°</th><th>Cliente</th><th>Totale</th><th>Scadenza</th><th>Cosa manca</th><th style="text-align:right">Azioni</th></tr></thead><tbody id="tbody-fat-todo"></tbody></table></div></div></div>
         </div>
 
         <div id="fat-list" class="hidden">
-            <div class="fat-bar">
-                <div class="fat-chips" id="fat-chips">
-                    <button class="fat-chip on" data-f="all" onclick="fatFilter('all')">Tutte</button>
-                    <button class="fat-chip" data-f="aperta" onclick="fatFilter('aperta')">Da incassare</button>
-                    <button class="fat-chip" data-f="scaduta" onclick="fatFilter('scaduta')">Scadute</button>
-                    <button class="fat-chip" data-f="pagata" onclick="fatFilter('pagata')">Pagate</button>
-                    <button class="fat-chip" data-f="norg" onclick="fatFilter('norg')">Da registrare</button>
-                </div>
-                <input type="text" id="fat-q" class="fat-q" placeholder="🔎 Cerca cliente, numero, descrizione" oninput="renderFatture()">
-                <div class="filter-row" style="margin:0"><div class="inp-field" style="width:150px"><label>Da</label><input type="date" id="fat-date-start" class="arch-select" onchange="renderFatture()"></div><div class="inp-field" style="width:150px"><label>A</label><input type="date" id="fat-date-end" class="arch-select" onchange="renderFatture()"></div></div>
+            <div class="filter-row" style="margin-bottom:15px; flex-wrap:wrap; gap:10px; align-items:flex-end"><div class="inp-field" style="flex:none; width:150px"><label>Da</label><input type="date" id="fat-date-start" class="arch-select" onchange="renderFatture()"></div><div class="inp-field" style="flex:none; width:150px"><label>A</label><input type="date" id="fat-date-end" class="arch-select" onchange="renderFatture()"></div></div>
+            <input type="hidden" id="fat-q">
+            <div class="fat-chips" id="fat-chips" style="margin-bottom:14px">
+                <button class="fat-chip on" data-f="all" onclick="fatFilter('all')">Tutte</button>
+                <button class="fat-chip" data-f="aperta" onclick="fatFilter('aperta')">Da incassare</button>
+                <button class="fat-chip" data-f="scaduta" onclick="fatFilter('scaduta')">Scadute</button>
+                <button class="fat-chip" data-f="pagata" onclick="fatFilter('pagata')">Pagate</button>
+                <button class="fat-chip" data-f="norg" onclick="fatFilter('norg')">Da registrare</button>
             </div>
             <div class="table-wrap glass-card"><div style="overflow-x:auto"><table id="table-fatture">
                 <thead><tr><th>Data emissione</th><th>N°</th><th>Cliente</th><th>Descrizione</th><th style="text-align:right">Totale</th><th>Scadenza</th><th>Pagamento</th><th>Gestionale</th><th style="text-align:right">Azioni</th></tr></thead>
@@ -2344,8 +2345,8 @@
         </div>
 
         <div id="fat-form" class="hidden">
-            <div class="control-bar" id="cb-fatture" style="margin-bottom:0">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px"><h3 style="margin:0; font-size:1.1rem" id="title-fatture">➕ Nuova fattura</h3><button class="btn btn-danger hidden" id="cancel-fatture" style="height:34px; font-size:.75rem; padding:0 15px" onclick="fatCancelEdit()">Annulla Modifica</button></div>
+            <div class="glass-card" id="cb-fatture" style="padding:26px">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px"><h3 style="margin:0; font-size:1.1rem; font-weight:600" id="title-fatture">➕ Nuova fattura</h3><button class="btn btn-danger hidden" id="cancel-fatture" style="height:34px; font-size:.75rem; padding:0 15px" onclick="fatCancelEdit()">Annulla Modifica</button></div>
                 <div class="fat-grid">
                     <div class="inp-field"><label>N° fattura</label><input type="text" id="f-num" placeholder="es. 12/2026"></div>
                     <div class="inp-field"><label>Data emissione</label><input type="date" id="f-data" onchange="fatDueAuto()"></div>
@@ -5316,15 +5317,15 @@ window.fatToggle = async (id, k) => {
     const upd = k === 'pagata' ? { pagata: on, dataPagamento: on ? t : null } : { gestionale: on, dataGestionale: on ? t : null };
     try { await updateDoc(doc(db, 'fatture_log', id), upd); showToast(on ? (k === 'pagata' ? 'Segnata come pagata' : 'Segnata come registrata nel gestionale') : 'Annullato'); } catch (e) { showToast(e.message, 'error'); }
 };
-const fatKpi = (l, v, sub, c) => `<div class="fat-kpi" style="--c:${c}"><div class="fat-kl">${l}</div><div class="fat-kv">${v}</div><div class="fat-ks">${sub}</div></div>`;
+const fatKpi = (l, v, sub, c) => `<div class="kpi-card glass-card"><div class="kpi-head">${l}</div><div class="kpi-val kpi-val-money" style="color:rgb(${c})">${v}</div><div class="kpi-sub" style="color:#64748b">${sub}</div></div>`;
 function fatOverview() {
     const sy = getSeasonStartYear(fmtDateISO(new Date())), inS = dataFatture.filter(f => f.data && getSeasonStartYear(f.data) === sy);
     const sum = (a) => a.reduce((x, f) => x + fatTot(f), 0), op = dataFatture.filter(f => fatStatus(f) === 'aperta'), sc = dataFatture.filter(f => fatStatus(f) === 'scaduta'), nr = dataFatture.filter(f => !f.gestionale);
     document.getElementById('fat-kpis').innerHTML =
-        fatKpi('Emesse · stagione ' + getSeasonLabel(sy), fmtEUR(sum(inS)), inS.length + ' fatture', '37,99,235') +
-        fatKpi('Da incassare', fmtEUR(sum(op) + sum(sc)), (op.length + sc.length) + ' fatture aperte', '234,88,12') +
-        fatKpi('Scadute', fmtEUR(sum(sc)), sc.length + (sc.length === 1 ? ' fattura' : ' fatture'), '220,38,38') +
-        fatKpi('Da registrare nel gestionale', String(nr.length), nr.length ? fmtEUR(sum(nr)) + ' in totale' : 'tutto registrato ✓', '124,58,237');
+        fatKpi('🧾 Emesse · ' + getSeasonLabel(sy), fmtEUR(sum(inS)), inS.length + ' fatture', '37,99,235') +
+        fatKpi('⏳ Da incassare', fmtEUR(sum(op) + sum(sc)), (op.length + sc.length) + ' fatture aperte', '234,88,12') +
+        fatKpi('⚠️ Scadute', fmtEUR(sum(sc)), sc.length + (sc.length === 1 ? ' fattura' : ' fatture'), '220,38,38') +
+        fatKpi('📥 Da registrare', String(nr.length), nr.length ? fmtEUR(sum(nr)) + ' in totale' : 'tutto registrato ✓', '124,58,237');
     const t = fmtDateISO(new Date()), t7 = fatAddDays(t, 7), rows = [];
     dataFatture.forEach(f => { const st = fatStatus(f), why = [];
         if (st === 'scaduta') why.push(`<span class="fat-badge ko">⚠️ Scaduta da ${Math.round((new Date(t) - new Date(f.scadenza)) / 864e5)} gg</span>`);
