@@ -2370,8 +2370,8 @@
             <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-all" onclick="fatTab('all')">Tutte</button>
             <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-cli" onclick="fatTab('cli')">Per società</button>
             <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-anag" onclick="fatTab('anag')">Anagrafica</button>
-            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-rq" onclick="fatTab('rq')">Richiesta fattura</button>
-            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-form" onclick="fatTab('form')">➕ Nuova fattura</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-rq" onclick="fatTab('rq')">➕ Nuova fattura</button>
+            <button class="btn hidden" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-form" onclick="fatTab('form')">Registra fattura</button>
         </div>
 
         <div id="fat-overview">
@@ -2445,7 +2445,7 @@
 
         <div id="fat-rq" class="hidden">
             <div class="glass-card" id="rq-form" style="padding:26px">
-                <div style="margin-bottom:16px"><h3 style="margin:0; font-size:1.1rem; font-weight:600">✉️ Richiesta emissione fattura</h3><div style="font-size:.84rem; color:#64748b; margin-top:4px">Compila i dati, controlla il testo e invialo alla commercialista.</div></div>
+                <div style="margin-bottom:16px"><h3 style="margin:0; font-size:1.1rem; font-weight:600">🧾 Nuova fattura</h3><div style="font-size:.84rem; color:#64748b; margin-top:4px">Prepara la richiesta per la commercialista e aggiungila al mese. Per una fattura già emessa (anche vecchia, con data passata) usa «Registra la fattura emessa».</div></div>
                 <div class="fat-grid">
                     <div class="inp-field fat-w2"><label>Società</label><input type="text" id="rq-cliente" list="f-clienti" autocomplete="off" placeholder="Scegli dall'anagrafica o scrivi il nome" oninput="this.classList.remove('inp-err'); rqGen()" onchange="rqPick()"></div>
                     <div class="inp-field"><label>Periodo dal</label><input type="date" id="rq-pdal" onchange="rqGen()"></div>
