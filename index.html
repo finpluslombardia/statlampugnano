@@ -915,6 +915,18 @@
 #table-fat-cli td:last-child .btn-icon{width:34px;height:34px;border-radius:50%;padding:0;font-size:.95rem;border:0}
 #table-fat-cli td:last-child .btn-icon[onclick*="Edit"]{background:#eef2ff !important;color:#2563eb !important}
 #table-fat-cli td:last-child .btn-icon[onclick*="del"]{background:#fef2f2 !important;color:#ef4444 !important}
+#table-fat-anag{border-collapse:collapse}
+#table-fat-anag th{background:rgba(255,255,255,.35) !important;color:#64748b !important;font-size:.7rem !important;font-weight:700 !important;letter-spacing:.04em;padding:16px 10px !important;text-transform:uppercase;border-bottom:1.5px solid rgba(100,116,139,.14) !important;white-space:nowrap}
+#table-fat-anag td{background:transparent !important;padding:12px 10px;font-size:.9rem;font-weight:600 !important;color:#334155;vertical-align:middle;border-bottom:1.5px solid rgba(100,116,139,.14) !important}
+#table-fat-anag tr{border-bottom:0 !important}
+#table-fat-anag tbody tr:hover td{background:rgba(59,130,246,.05) !important}
+#table-fat-anag td:first-child:not([colspan]){padding-left:36px !important;font-weight:700 !important;white-space:nowrap}
+#table-fat-anag th:first-child{padding-left:36px !important}
+#table-fat-anag th:last-child{text-align:right !important;padding-right:20px !important}
+#table-fat-anag td:last-child{padding-right:20px}
+#table-fat-anag td:last-child .btn-icon{width:34px;height:34px;border-radius:50%;padding:0;font-size:.95rem;border:0}
+#table-fat-anag td:last-child .btn-icon[onclick*="Edit"]{background:#eef2ff !important;color:#2563eb !important}
+#table-fat-anag td:last-child .btn-icon[onclick*="del"]{background:#fef2f2 !important;color:#ef4444 !important}
 </style>
 </head>
 <body>
@@ -2344,6 +2356,7 @@
             <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-list" onclick="fatTab('list')">Archivio</button>
             <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-all" onclick="fatTab('all')">Tutte</button>
             <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-cli" onclick="fatTab('cli')">Per società</button>
+            <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-anag" onclick="fatTab('anag')">Anagrafica</button>
             <button class="btn" style="border:1px solid rgba(0,0,0,0.1)" id="btn-sub-fat-form" onclick="fatTab('form')">➕ Nuova fattura</button>
         </div>
 
@@ -2394,6 +2407,25 @@
             </div>
             <div class="table-wrap glass-card"><div style="overflow-x:auto"><table id="table-fat-cli"><thead><tr><th>Data emissione</th><th>N°</th><th>Cliente</th><th>Descrizione</th><th style="text-align:right">Totale</th><th>Scadenza</th><th>Pagamento</th><th>Gestionale</th><th style="text-align:right">Azioni</th></tr></thead><tbody id="tbody-fat-cli"></tbody></table></div></div>
             <div id="fc-foot" style="margin:12px 6px; font-size:.88rem; font-weight:700; color:#334155"></div>
+        </div>
+
+        <div id="fat-anag" class="hidden">
+            <div class="filter-row" style="margin-bottom:15px; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between"><input type="text" id="ag-q" class="fat-q" placeholder="🔎 Cerca società, P.IVA, città, referente" oninput="fatRender()"><div style="display:flex; gap:10px; align-items:center"><button class="btn" id="ag-imp-btn" style="height:44px; border:1px solid rgba(0,0,0,0.1)" onclick="agImport()">📥 Importa dalle fatture</button><button class="btn btn-primary" style="height:44px" onclick="agNew()">➕ Nuova società</button></div></div>
+            <div class="glass-card hidden" id="ag-form" style="padding:26px; margin-bottom:18px">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px"><h3 style="margin:0; font-size:1.1rem; font-weight:600" id="ag-title">➕ Nuova società</h3><button class="btn btn-danger" style="height:34px; font-size:.75rem; padding:0 15px" onclick="agClose()">Chiudi</button></div>
+                <div class="fat-grid">
+                    <div class="inp-field fat-w2"><label>Ragione sociale</label><input type="text" id="ag-nome" placeholder="Nome della società"></div><div class="inp-field "><label>Partita IVA</label><input type="text" id="ag-piva" placeholder="11 cifre"></div><div class="inp-field "><label>Codice fiscale</label><input type="text" id="ag-cf" placeholder=""></div>
+                    <div class="inp-field fat-w2"><label>Indirizzo</label><input type="text" id="ag-ind" placeholder="Via e numero"></div><div class="inp-field "><label>CAP</label><input type="text" id="ag-cap" placeholder=""></div><div class="inp-field "><label>Città</label><input type="text" id="ag-citta" placeholder=""></div>
+                    <div class="inp-field "><label>Provincia</label><input type="text" id="ag-prov" placeholder="es. MI"></div><div class="inp-field "><label>Referente</label><input type="text" id="ag-ref" placeholder="Nome e cognome"></div><div class="inp-field "><label>Telefono</label><input type="text" id="ag-tel" placeholder=""></div><div class="inp-field "><label>Email</label><input type="text" id="ag-email" placeholder=""></div>
+                    <div class="inp-field "><label>PEC</label><input type="text" id="ag-pec" placeholder=""></div><div class="inp-field "><label>Codice destinatario (SDI)</label><input type="text" id="ag-sdi" placeholder="7 caratteri"></div>
+                    <div class="inp-field"><label>IVA predefinita</label><select id="ag-iva"><option value="22">22%</option><option value="10">10%</option><option value="4">4%</option><option value="0" selected>Esente / 0%</option></select></div>
+                    <div class="inp-field "><label>Giorni di pagamento</label><input type="text" id="ag-gg" placeholder="30"></div>
+                </div>
+                <div class="inp-field" style="margin-top:12px"><label>Note</label><input type="text" id="ag-note" placeholder="Facoltativo"></div>
+                <div class="group-actions" style="margin-top:14px"><button class="btn btn-primary" style="height:44px; min-width:140px" id="ag-save" onclick="agSave()">SALVA</button></div>
+            </div>
+            <div class="table-wrap glass-card"><div style="overflow-x:auto"><table id="table-fat-anag"><thead><tr><th>Società</th><th>P.IVA / C.F.</th><th>Indirizzo</th><th>Contatti</th><th style="text-align:right">Fatture</th><th style="text-align:right">Fatturato</th><th style="text-align:right">Azioni</th></tr></thead><tbody id="tbody-fat-anag"></tbody></table></div></div>
+            <div id="ag-foot" style="margin:12px 6px; font-size:.88rem; font-weight:700; color:#334155"></div>
         </div>
 
         <div id="fat-form" class="hidden">
@@ -2878,7 +2910,7 @@ import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, deleteDoc
 
 const firebaseConfig = { apiKey: "AIzaSyCfXF61GUht7VPwkRTTiAn-nlhqEhDTW-0", authDomain: "piscinastats-64519.firebaseapp.com", projectId: "piscinastats-64519", storageBucket: "piscinastats-64519.firebasestorage.app", messagingSenderId: "297663099794", appId: "1:297663099794:web:edd9ffc2f7a90f7549c74b" };
 const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
-let dataFatture=[], dataVasca=[], dataIngressi=[], dataDae=[], dataUtenze=[], dataIncassi=[], dataNote=[]; let editIdIngressi=null, editIdUtenze=null, editIdIncassi=null;
+let dataFClienti=[], dataFatture=[], dataVasca=[], dataIngressi=[], dataDae=[], dataUtenze=[], dataIncassi=[], dataNote=[]; let editIdIngressi=null, editIdUtenze=null, editIdIncassi=null;
 let isRestrictedIncassiUser = false; // seg.cflampugnano@gmail.com: collaboratore, vede solo Archivio e Registra Incasso nel modulo Incassi
 let limitIngressi = 200;
 let limitUtenze = 200;
@@ -2975,6 +3007,10 @@ function startListening() {
             if(!document.getElementById('module-incassi').classList.contains('hidden')) debouncedRefresh();
         }, errHandler);
 
+        if (exportAllowed) onSnapshot(collection(db, 'fatture_clienti'), (snap) => {
+            dataFClienti = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            try { if (!document.getElementById('module-fatture').classList.contains('hidden')) fatRender(); } catch (e) { console.warn('anagrafica', e); }
+        }, (e) => { console.warn('fatture_clienti non leggibile', e); showToast('Anagrafica società: pubblica le regole Firestore aggiornate (fatture_clienti)', 'error'); });
         if (exportAllowed) onSnapshot(collection(db, 'fatture_log'), (snap) => {
             dataFatture = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             try { fatBadge(); if (!document.getElementById('module-fatture').classList.contains('hidden')) fatRender(); } catch (e) { console.warn('fatture', e); }
@@ -5354,11 +5390,11 @@ const fatAddDays = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.
 const fatNum = (id) => { const v = String(document.getElementById(id).value || '').trim().replace(',', '.'); if (v === '') return null; const n = Number(v); return isNaN(n) ? NaN : n; };
 window.fatBadge = () => { const b = document.getElementById('fat-badge'); if (!b) return; const n = dataFatture.filter(f => fatStatus(f) === 'scaduta').length; b.textContent = n; b.classList.toggle('hidden', !n); };
 window.fatTab = (t) => {
-    FAT.tab = t; if (t !== 'form') FAT.last = t; ['overview', 'list', 'all', 'cli', 'form'].forEach(x => { document.getElementById('fat-' + x).classList.toggle('hidden', x !== t); const b = document.getElementById('btn-sub-fat-' + x); b.classList.toggle('btn-primary', x === t); });
+    FAT.tab = t; if (t !== 'form') FAT.last = t; ['overview', 'list', 'all', 'cli', 'anag', 'form'].forEach(x => { document.getElementById('fat-' + x).classList.toggle('hidden', x !== t); const b = document.getElementById('btn-sub-fat-' + x); b.classList.toggle('btn-primary', x === t); });
     if (t === 'form' && !editIdFat) fatResetForm();
     fatRender();
 };
-window.fatRender = () => { fatBadge(); fatClientiList(); if (FAT.tab === 'overview') fatOverview(); if (FAT.tab === 'list') renderFatture(); if (FAT.tab === 'all') renderFatAll(); if (FAT.tab === 'cli') renderFatCli(); };
+window.fatRender = () => { fatBadge(); fatClientiList(); if (FAT.tab === 'overview') fatOverview(); if (FAT.tab === 'list') renderFatture(); if (FAT.tab === 'all') renderFatAll(); if (FAT.tab === 'cli') renderFatCli(); if (FAT.tab === 'anag') renderFatAnag(); };
 window.fatFilter = (f) => { FAT.filter = f; document.querySelectorAll('.fat-chip').forEach(b => b.classList.toggle('on', b.dataset.f === f)); fatRender(); };
 const fatPill = (f) => { const st = fatStatus(f);
     return st === 'pagata' ? `<span class="fat-badge ok" onclick="fatToggle('${f.id}','pagata')" title="Clicca per annullare">✅ Pagata${f.dataPagamento ? ' ' + fatDm(f.dataPagamento).slice(0, 5) : ''}</span>`
@@ -5403,10 +5439,49 @@ window.renderFatCli = () => { const { L, any } = fatSel('fc'), G = {};
         if (open) h += g.L.map(fatRow).join(''); });
     document.getElementById('tbody-fat-cli').innerHTML = h || '<tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8">Nessuna fattura</td></tr>';
     document.getElementById('fc-foot').innerHTML = gs.length ? `${gs.length} ${gs.length === 1 ? 'società' : 'società'} · ` + fatFootTxt(L) : ''; };
-window.fatClientiList = () => { const dl = document.getElementById('f-clienti'); if (!dl) return; const M = {}; [...dataFatture].sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(f => { if (f.cliente) M[f.cliente.trim().toLowerCase()] = f; });
-    dl.innerHTML = Object.values(M).sort((a, b) => a.cliente.localeCompare(b.cliente, 'it')).map(f => `<option value="${escNote(f.cliente)}" label="${escNote(f.piva ? 'P.IVA ' + f.piva : '')}"></option>`).join(''); };
-window.fatPickCli = () => { const v = document.getElementById('f-cliente').value.trim().toLowerCase(); if (!v) return; const f = [...dataFatture].filter(x => (x.cliente || '').trim().toLowerCase() === v).sort((a, b) => (b.data || '').localeCompare(a.data || ''))[0]; if (!f) return;
-    const pv = document.getElementById('f-piva'); if (!pv.value && f.piva) pv.value = f.piva; if (!editIdFat) { document.getElementById('f-iva').value = String(f.ivaPct == null ? 0 : f.ivaPct); fatCalc(); } };
+const fatKey = (n) => String(n || '').trim().toLowerCase();
+const agFind = (n) => dataFClienti.find(c => fatKey(c.nome) === fatKey(n));
+window.fatClientiList = () => { const dl = document.getElementById('f-clienti'); if (!dl) return; const M = {}; [...dataFatture].sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(f => { if (f.cliente) M[fatKey(f.cliente)] = { nome: f.cliente, piva: f.piva }; }); dataFClienti.forEach(c => { M[fatKey(c.nome)] = { nome: c.nome, piva: c.piva }; });
+    dl.innerHTML = Object.values(M).sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map(f => `<option value="${escNote(f.nome)}" label="${escNote(f.piva ? 'P.IVA ' + f.piva : '')}"></option>`).join(''); };
+window.fatPickCli = () => { const v = fatKey(document.getElementById('f-cliente').value); if (!v) return; const A = agFind(v), pv = document.getElementById('f-piva');
+    if (A) { if (!pv.value && A.piva) pv.value = A.piva; if (!editIdFat) { document.getElementById('f-iva').value = String(A.ivaPct == null ? 0 : A.ivaPct); fatCalc(); fatDueAuto(); } return; }
+    const f = [...dataFatture].filter(x => fatKey(x.cliente) === v).sort((a, b) => (b.data || '').localeCompare(a.data || ''))[0]; if (!f) return;
+    if (!pv.value && f.piva) pv.value = f.piva; if (!editIdFat) { document.getElementById('f-iva').value = String(f.ivaPct == null ? 0 : f.ivaPct); fatCalc(); } };
+// ---- anagrafica società ----
+let editIdAg = null;
+const agIds = ['nome', 'piva', 'cf', 'ind', 'cap', 'citta', 'prov', 'ref', 'tel', 'email', 'pec', 'sdi', 'gg', 'note'];
+const agV = (i) => document.getElementById('ag-' + i).value.trim();
+window.agClose = () => { document.getElementById('ag-form').classList.add('hidden'); editIdAg = null; };
+window.agNew = () => { editIdAg = null; agIds.forEach(i => document.getElementById('ag-' + i).value = ''); document.getElementById('ag-gg').value = '30'; document.getElementById('ag-iva').value = '0'; document.getElementById('ag-title').innerText = '➕ Nuova società'; document.getElementById('ag-save').innerText = 'SALVA'; document.getElementById('ag-form').classList.remove('hidden'); document.getElementById('ag-nome').focus(); };
+window.agEdit = (id) => { const c = dataFClienti.find(x => x.id === id); if (!c) return; agNew(); editIdAg = id; const m = { nome: 'nome', piva: 'piva', cf: 'cf', ind: 'indirizzo', cap: 'cap', citta: 'citta', prov: 'prov', ref: 'referente', tel: 'telefono', email: 'email', pec: 'pec', sdi: 'sdi', gg: 'giorniPag', note: 'note' };
+    Object.entries(m).forEach(([i, k]) => document.getElementById('ag-' + i).value = c[k] == null ? '' : c[k]); document.getElementById('ag-iva').value = String(c.ivaPct == null ? 0 : c.ivaPct);
+    document.getElementById('ag-title').innerText = '✏️ Modifica ' + c.nome; document.getElementById('ag-save').innerText = 'AGGIORNA'; };
+window.agSave = async () => {
+    if (!exportAllowed) return; const nome = agV('nome'); if (!nome) { document.getElementById('ag-nome').classList.add('inp-err'); return showToast('Scrivi la ragione sociale', 'error'); }
+    const piva = agV('piva').replace(/\s/g, ''), gg = agV('gg') === '' ? 30 : Number(agV('gg').replace(',', '.'));
+    if (isNaN(gg) || gg < 0) return showToast('Giorni di pagamento non validi', 'error');
+    if (piva && !/^\d{11}$/.test(piva) && !confirm('La partita IVA "' + piva + '" non ha 11 cifre. Salvare comunque?')) return;
+    const dup = dataFClienti.find(c => c.id !== editIdAg && (fatKey(c.nome) === fatKey(nome) || (piva && c.piva === piva))); if (dup && !confirm('Esiste già una società simile: "' + dup.nome + '". Salvare comunque?')) return;
+    const rec = { nome, piva, cf: agV('cf').toUpperCase().replace(/\s/g, ''), indirizzo: agV('ind'), cap: agV('cap'), citta: agV('citta'), prov: agV('prov').toUpperCase(), referente: agV('ref'), telefono: agV('tel'), email: agV('email'), pec: agV('pec'), sdi: agV('sdi').toUpperCase(), ivaPct: Number(document.getElementById('ag-iva').value) || 0, giorniPag: gg, note: agV('note'), updatedAt: Date.now() };
+    const btn = document.getElementById('ag-save'); if (btn.disabled) return; btn.disabled = true;
+    try {
+        if (editIdAg) { const old = dataFClienti.find(c => c.id === editIdAg); await updateDoc(doc(db, 'fatture_clienti', editIdAg), rec);
+            if (old && (fatKey(old.nome) !== fatKey(nome) || (rec.piva && old.piva !== rec.piva))) { const L = dataFatture.filter(f => fatKey(f.cliente) === fatKey(old.nome)); for (const f of L) await updateDoc(doc(db, 'fatture_log', f.id), { cliente: nome, piva: rec.piva || f.piva || '' }); if (L.length) showToast('Aggiornate anche ' + L.length + ' fatture'); }
+            showToast('Società aggiornata!'); } else { rec.createdAt = Date.now(); await addDoc(collection(db, 'fatture_clienti'), rec); showToast('Società salvata!'); }
+        agClose();
+    } catch (e) { showToast(e.code === 'permission-denied' ? 'Non salvato: permesso negato (regole Firestore fatture_clienti)' : e.message, 'error'); }
+    finally { btn.disabled = false; }
+};
+window.agImport = async () => { if (!exportAllowed) return; const M = {}; [...dataFatture].sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(f => { if (f.cliente && !agFind(f.cliente)) M[fatKey(f.cliente)] = f; });
+    const L = Object.values(M); if (!L.length) return showToast('Tutte le società delle fatture sono già in anagrafica'); if (!confirm('Importare ' + L.length + ' società dalle fatture già inserite?')) return;
+    try { for (const f of L) await addDoc(collection(db, 'fatture_clienti'), { nome: f.cliente, piva: f.piva || '', ivaPct: f.ivaPct == null ? 0 : f.ivaPct, giorniPag: 30, createdAt: Date.now(), updatedAt: Date.now() }); showToast('Importate ' + L.length + ' società'); } catch (e) { showToast(e.message, 'error'); } };
+window.renderFatAnag = () => { const t = document.getElementById('tbody-fat-anag'); if (!t) return; const q = (document.getElementById('ag-q').value || '').toLowerCase().trim();
+    const L = dataFClienti.filter(c => !q || [c.nome, c.piva, c.cf, c.citta, c.referente, c.email, c.indirizzo].join(' ').toLowerCase().includes(q)).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'it'));
+    const miss = new Set(dataFatture.filter(f => f.cliente && !agFind(f.cliente)).map(f => fatKey(f.cliente))).size; const ib = document.getElementById('ag-imp-btn'); if (ib) ib.classList.toggle('hidden', !miss), ib && (ib.innerText = '📥 Importa dalle fatture (' + miss + ')');
+    t.innerHTML = L.length ? L.map(c => { const F = dataFatture.filter(f => fatKey(f.cliente) === fatKey(c.nome)), tot = F.reduce((a, f) => a + fatTot(f), 0), sub = (x) => x ? `<div style="font-size:.76rem; color:#94a3b8; font-weight:500">${escNote(x)}</div>` : '';
+        const ind = [c.indirizzo, [c.cap, c.citta].filter(Boolean).join(' ') + (c.prov ? ' (' + c.prov + ')' : '')].filter(x => x && x.trim() !== '').join(', ');
+        return `<tr><td style="font-weight:800 !important">${escNote(c.nome)}${sub(c.note)}</td><td style="white-space:nowrap">${c.piva ? escNote(c.piva) : '–'}${sub(c.cf ? 'C.F. ' + c.cf : '')}</td><td style="white-space:normal; font-weight:500 !important; color:#64748b">${escNote(ind) || '–'}</td><td style="white-space:normal; font-weight:500 !important; color:#64748b">${escNote(c.referente || '')}${sub(c.telefono)}${sub(c.email)}${sub(c.pec ? 'PEC ' + c.pec : '')}${sub(c.sdi ? 'SDI ' + c.sdi : '')}</td><td style="text-align:right">${F.length}</td><td style="text-align:right; font-weight:800 !important; white-space:nowrap">${fmtEUR(tot)}</td><td style="text-align:right; white-space:nowrap"><button class="btn btn-icon" onclick="agEdit('${c.id}')" title="Modifica">✏️</button><button class="btn btn-icon" onclick="delDoc('fatture_clienti','${c.id}')" title="Elimina">🗑️</button></td></tr>`; }).join('') : '<tr><td colspan="7" style="text-align:center; padding:24px; color:#94a3b8">Nessuna società in anagrafica</td></tr>';
+    document.getElementById('ag-foot').innerHTML = L.length ? L.length + (L.length === 1 ? ' società' : ' società') : ''; };
 window.renderFatture = () => {
     const t = document.getElementById('tbody-fatture'); if (!t) return;
     const q = (document.getElementById('fat-q').value || '').toLowerCase().trim(), ds = document.getElementById('fat-date-start').value, de = document.getElementById('fat-date-end').value, fl = FAT.filter;
@@ -5420,7 +5495,7 @@ window.renderFatture = () => {
     document.getElementById('fat-foot').innerHTML = L.length ? `${L.length} ${L.length === 1 ? 'fattura' : 'fatture'} · totale ${fmtEUR(tot)} · di cui da incassare <span style="color:#ea580c">${fmtEUR(open)}</span>` : '';
 };
 window.fatCalc = () => { const i = fatNum('f-imp'), p = Number(document.getElementById('f-iva').value) || 0, e = document.getElementById('f-tot'); e.value = (i == null || isNaN(i)) ? '' : String(Math.round(i * (1 + p / 100) * 100) / 100).replace('.', ','); };
-window.fatDueAuto = () => { if (fatDueManual) return; const d = document.getElementById('f-data').value; if (d) document.getElementById('f-scad').value = fatAddDays(d, 30); };
+window.fatDueAuto = () => { if (fatDueManual) return; const d = document.getElementById('f-data').value, A = agFind(document.getElementById('f-cliente').value), g = (A && A.giorniPag != null) ? Number(A.giorniPag) : 30; if (d) document.getElementById('f-scad').value = fatAddDays(d, g); };
 window.fatFormToggle = () => { const p = document.getElementById('f-pagata').checked, g = document.getElementById('f-gest').checked; document.getElementById('f-pag-sub').classList.toggle('hidden', !p); document.getElementById('f-gest-sub').classList.toggle('hidden', !g); if (p && !document.getElementById('f-datapag').value) document.getElementById('f-datapag').value = fmtDateISO(new Date()); if (g && !document.getElementById('f-datagest').value) document.getElementById('f-datagest').value = fmtDateISO(new Date()); };
 const fatNextNum = () => { const last = [...dataFatture].filter(f => f.numero).sort((a, b) => (b.data || '').localeCompare(a.data || '') || String(b.numero).localeCompare(String(a.numero), 'it', { numeric: true }))[0]; if (!last) return ''; const m = String(last.numero).match(/^(.*?)(\d+)(\D*)$/); return m ? m[1] + String(Number(m[2]) + 1).padStart(m[2].length, '0') + m[3] : ''; };
 function fatResetForm() {
@@ -5452,6 +5527,7 @@ window.fatSave = async () => {
         gestionale: ge, dataGestionale: ge ? (document.getElementById('f-datagest').value || fmtDateISO(new Date())) : null, note: document.getElementById('f-note').value.trim(), updatedAt: Date.now() };
     const btn = document.getElementById('btn-save-fatture'); if (btn.disabled) return; btn.disabled = true;
     try {
+        if (!agFind(rec.cliente)) { try { await addDoc(collection(db, 'fatture_clienti'), { nome: rec.cliente, piva: rec.piva || '', ivaPct: pct, giorniPag: 30, createdAt: Date.now(), updatedAt: Date.now() }); } catch (e) { console.warn('anagrafica auto', e); } }
         if (editIdFat) { await updateDoc(doc(db, 'fatture_log', editIdFat), rec); showToast('Fattura aggiornata!'); } else { rec.createdAt = Date.now(); await addDoc(collection(db, 'fatture_log'), rec); showToast('Fattura registrata!'); }
         fatResetForm(); fatTab(FAT.last || 'list');
     } catch (e) { showToast(e.code === 'permission-denied' ? 'Non salvato: permesso negato (regole Firestore fatture_log)' : e.message, 'error'); }
