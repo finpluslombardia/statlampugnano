@@ -2501,12 +2501,14 @@
                     <div class="inp-field"><label>Data emissione</label><input type="date" id="f-data" onchange="fatDueAuto()"></div>
                     <div class="inp-field"><label>Cliente</label><input type="text" id="f-cliente" list="f-clienti" placeholder="Nome / ragione sociale" autocomplete="off" oninput="this.classList.remove('inp-err')" onchange="fatPickCli()"><datalist id="f-clienti"></datalist></div>
                     <div class="inp-field"><label>Partita IVA</label><input type="text" id="f-piva" inputmode="numeric" maxlength="16" placeholder="11 cifre"></div>
-                    <div class="inp-field fat-w2"><label>Descrizione</label><input type="text" id="f-descr" placeholder="es. Corso nuoto gennaio-marzo"></div>
-                    <div class="inp-field"><label>Imponibile €</label><input type="text" inputmode="decimal" id="f-imp" placeholder="0,00" oninput="fatCalc()"></div>
-                    <div class="inp-field"><label>IVA</label><select id="f-iva" onchange="fatCalc()"><option value="22">22%</option><option value="10">10%</option><option value="4">4%</option><option value="0" selected>Esente / 0%</option></select></div>
-                    <div class="inp-field"><label>Totale € (calcolato)</label><input type="text" id="f-tot" class="inp-locked" readonly placeholder="–"></div>
+                    <div class="inp-field"><label>Periodo dal</label><input type="date" id="f-pdal"></div>
+                    <div class="inp-field"><label>Periodo al</label><input type="date" id="f-pal"></div>
                     <div class="inp-field"><label>Scadenza pagamento</label><input type="date" id="f-scad" oninput="fatDueManual=true"></div>
+                    <div class="inp-field"><label>Split payment</label><select id="f-split" onchange="fvTots()"><option value="0" selected>No</option><option value="1">Sì</option></select></div>
                 </div>
+                <div style="margin-top:14px; font-weight:600">Voci della fattura</div>
+                <div id="fv-lines" style="margin-top:8px"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:6px 0 4px"><button class="btn" style="height:38px; border:1px solid rgba(0,0,0,0.1)" onclick="fvAddLine()">➕ Aggiungi voce</button><div id="fv-tots" style="font-weight:700; color:#334155"></div></div>
                 <div class="fat-checks">
                     <div class="fat-chk"><label class="fat-sw"><input type="checkbox" id="f-pagata" onchange="fatFormToggle()"><span>💰 Pagata</span></label>
                         <div class="fat-sub hidden" id="f-pag-sub"><div class="inp-field"><label>Data pagamento</label><input type="date" id="f-datapag"></div><div class="inp-field"><label>Metodo</label><select id="f-metodo"><option>Bonifico</option><option>Contanti</option><option>Carta / POS</option><option>Assegno</option><option>Altro</option></select></div></div></div>
@@ -5546,23 +5548,26 @@ const agFind = (n) => dataFClienti.find(c => fatKey(c.nome) === fatKey(n));
 window.fatClientiList = () => { const dl = document.getElementById('f-clienti'); if (!dl) return; const M = {}; [...dataFatture].sort((a, b) => (a.data || '').localeCompare(b.data || '')).forEach(f => { if (f.cliente) M[fatKey(f.cliente)] = { nome: f.cliente, piva: f.piva }; }); dataFClienti.forEach(c => { M[fatKey(c.nome)] = { nome: c.nome, piva: c.piva }; });
     dl.innerHTML = Object.values(M).sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map(f => `<option value="${escNote(f.nome)}" label="${escNote(f.piva ? 'P.IVA ' + f.piva : '')}"></option>`).join(''); };
 window.fatPickCli = () => { const v = fatKey(document.getElementById('f-cliente').value); if (!v) return; const A = agFind(v), pv = document.getElementById('f-piva');
-    if (A) { if (!pv.value && A.piva) pv.value = A.piva; if (!editIdFat) { document.getElementById('f-iva').value = String(A.ivaPct == null ? 0 : A.ivaPct); fatCalc(); fatDueAuto(); } return; }
+    if (A) { if (!pv.value && A.piva) pv.value = A.piva; if (!editIdFat) { fvL.forEach(l => l.v = Number(A.ivaPct) || 0); document.getElementById('f-split').value = A.split ? '1' : '0'; fvRender(); fatDueAuto(); } return; }
     const f = [...dataFatture].filter(x => fatKey(x.cliente) === v).sort((a, b) => (b.data || '').localeCompare(a.data || ''))[0]; if (!f) return;
-    if (!pv.value && f.piva) pv.value = f.piva; if (!editIdFat) { document.getElementById('f-iva').value = String(f.ivaPct == null ? 0 : f.ivaPct); fatCalc(); } };
+    if (!pv.value && f.piva) pv.value = f.piva; if (!editIdFat) { fvL.forEach(l => l.v = Number(f.ivaPct) || 0); fvRender(); } };
 // ---- richiesta fattura alla commercialista ----
 let rqInited = false;
 const rqCfg = () => { try { return JSON.parse(localStorage.getItem('fat_rq_cfg') || '{}'); } catch (e) { return {}; } };
 let rqIvaDef = 0, rqL = [{ d: '', q: '1', c: '1', p: '', v: 0 }];
 const rqN = (v) => { const t = String(v == null ? '' : v).trim().replace(',', '.'); if (t === '') return null; const n = Number(t); return isNaN(n) ? NaN : n; };
 const rqIvaOpt = (v) => [[22, '22%'], [10, '10%'], [4, '4%'], [0, 'Esente / 0%']].map(([k, l]) => `<option value="${k}"${Number(v) === k ? ' selected' : ''}>${l}</option>`).join('');
-function rqRenderLines() { document.getElementById('rq-lines').innerHTML = rqL.map((l, i) => { const lb = (t) => i === 0 ? `<label>${t}</label>` : ''; return `<div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin-bottom:8px; align-items:start" class="rq-row"><div class="inp-field" style="margin:0">${lb('Descrizione')}<input type="text" value="${escNote(l.d)}" placeholder="es. Canone concessione bar" oninput="rqLineSet(${i},'d',this.value)"></div><div style="display:grid; grid-template-columns:62px 62px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 40px; gap:10px; align-items:start"><div class="inp-field" style="margin:0">${lb('Ore / Qtà')}<input type="text" inputmode="decimal" value="${escNote(l.q)}" oninput="rqLineSet(${i},'q',this.value)"></div><div class="inp-field" style="margin:0">${lb('Corsie')}<input type="text" inputmode="numeric" value="${escNote(l.c)}" title="Numero di corsie (1 se vasca intera o voce a quantità)" oninput="rqLineSet(${i},'c',this.value)"></div><div class="inp-field" style="margin:0">${lb('Prezzo unit. €')}<input type="text" inputmode="decimal" value="${escNote(l.p)}" placeholder="0,00" oninput="rqLineSet(${i},'p',this.value)"></div><div class="inp-field" style="margin:0">${lb('IVA')}<select onchange="rqLineSet(${i},'v',this.value)">${rqIvaOpt(l.v)}</select><div id="rq-li-${i}" style="font-size:.8rem; font-weight:600; color:#64748b; margin:4px 0 0 4px"></div></div><div class="inp-field" style="margin:0">${lb('Totale €')}<input type="text" class="inp-locked" readonly id="rq-lt-${i}" value=""></div><div style="${i === 0 ? 'padding-top:20px' : ''}">${rqL.length > 1 ? `<button class="btn btn-icon" title="Rimuovi" onclick="rqDelLine(${i})">🗑️</button>` : ''}</div></div></div>`; }).join(''); rqTots(); }
+const linesHtml = (L, px) => L.map((l, i) => { const lb = (t) => i === 0 ? `<label>${t}</label>` : ''; return `<div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin-bottom:8px; align-items:start" class="rq-row"><div class="inp-field" style="margin:0">${lb('Descrizione')}<input type="text" value="${escNote(l.d)}" placeholder="es. Canone concessione bar" oninput="${px}LineSet(${i},'d',this.value)"></div><div style="display:grid; grid-template-columns:62px 62px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 40px; gap:10px; align-items:start"><div class="inp-field" style="margin:0">${lb('Ore / Qtà')}<input type="text" inputmode="decimal" value="${escNote(l.q)}" oninput="${px}LineSet(${i},'q',this.value)"></div><div class="inp-field" style="margin:0">${lb('Corsie')}<input type="text" inputmode="numeric" value="${escNote(l.c)}" title="Numero di corsie (1 se vasca intera o voce a quantità)" oninput="${px}LineSet(${i},'c',this.value)"></div><div class="inp-field" style="margin:0">${lb('Prezzo unit. €')}<input type="text" inputmode="decimal" value="${escNote(l.p)}" placeholder="0,00" oninput="${px}LineSet(${i},'p',this.value)"></div><div class="inp-field" style="margin:0">${lb('IVA')}<select onchange="${px}LineSet(${i},'v',this.value)">${rqIvaOpt(l.v)}</select><div id="${px}-li-${i}" style="font-size:.8rem; font-weight:600; color:#64748b; margin:4px 0 0 4px"></div></div><div class="inp-field" style="margin:0">${lb('Totale €')}<input type="text" class="inp-locked" readonly id="${px}-lt-${i}" value=""></div><div style="${i === 0 ? 'padding-top:20px' : ''}">${L.length > 1 ? `<button class="btn btn-icon" title="Rimuovi" onclick="${px}DelLine(${i})">🗑️</button>` : ''}</div></div></div>`; }).join('');
+function rqRenderLines() { document.getElementById('rq-lines').innerHTML = linesHtml(rqL, 'rq'); rqTots(); }
 window.rqAddLine = () => { rqL.push({ d: '', q: '1', c: '1', p: '', v: rqIvaDef }); rqRenderLines(); rqGen(); };
 window.rqDelLine = (i) => { rqL.splice(i, 1); rqRenderLines(); rqGen(); };
 window.rqLineSet = (i, k, v) => { rqL[i][k] = v; rqTots(); rqGen(); };
 const rqLineTot = (l) => { const q = rqN(l.q), p = rqN(l.p); let c = rqN(l.c); if (c == null) c = 1; return (q == null || p == null || isNaN(q) || isNaN(p) || isNaN(c)) ? null : Math.round(q * c * p * 100) / 100; };
-const rqSums = () => { const imp = Math.round(rqL.reduce((a, l) => a + (rqLineTot(l) || 0), 0) * 100) / 100, iva = Math.round(rqL.reduce((a, l) => a + (rqLineTot(l) || 0) * (Number(l.v) || 0) / 100, 0) * 100) / 100; return { imp, iva, tot: Math.round((imp + iva) * 100) / 100 }; };
-function rqTots() { rqL.forEach((l, i) => { const ia = document.getElementById('rq-li-' + i); if (ia) { const t0 = rqLineTot(l); ia.textContent = t0 == null ? '' : 'IVA ' + fmtEUR(Math.round(t0 * (Number(l.v) || 0)) / 100); } const e = document.getElementById('rq-lt-' + i); if (e) { const t = rqLineTot(l); e.value = t == null ? '' : String(t).replace('.', ','); } });
-    const S = rqSums(), sp = document.getElementById('rq-split').value === '1'; document.getElementById('rq-tots').innerHTML = `Imponibile ${fmtEUR(S.imp)} · IVA ${fmtEUR(S.iva)} · <span style="color:#be185d">Totale ${fmtEUR(S.tot)}</span>${sp ? ` · <span style="color:#0f766e">Da incassare (split) ${fmtEUR(S.imp)}</span>` : ''}`; }
+const rqSums = (L = rqL) => { const imp = Math.round(L.reduce((a, l) => a + (rqLineTot(l) || 0), 0) * 100) / 100, iva = Math.round(L.reduce((a, l) => a + (rqLineTot(l) || 0) * (Number(l.v) || 0) / 100, 0) * 100) / 100; return { imp, iva, tot: Math.round((imp + iva) * 100) / 100 }; };
+function rqTots() { lineCells(rqL, 'rq');
+    document.getElementById('rq-tots').innerHTML = totsHtml(rqSums(), document.getElementById('rq-split').value === '1'); }
+function lineCells(L, px) { L.forEach((l, i) => { const ia = document.getElementById(px + '-li-' + i); if (ia) { const t0 = rqLineTot(l); ia.textContent = t0 == null ? '' : 'IVA ' + fmtEUR(Math.round(t0 * (Number(l.v) || 0)) / 100); } const e = document.getElementById(px + '-lt-' + i); if (e) { const t = rqLineTot(l); e.value = t == null ? '' : String(t).replace('.', ','); } }); }
+const totsHtml = (S, sp) => `Imponibile ${fmtEUR(S.imp)} · IVA ${fmtEUR(S.iva)} · <span style="color:#be185d">Totale ${fmtEUR(S.tot)}</span>${sp ? ` · <span style="color:#0f766e">Da incassare (split) ${fmtEUR(S.imp)}</span>` : ''}`;
 let rqScadMan = false;
 const rqDiff = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
 window.rqScadAuto = () => { if (rqScadMan) return; const d = document.getElementById('rq-data').value, g = Number(document.getElementById('rq-gg').value); document.getElementById('rq-scad').value = (d && !isNaN(g)) ? fatAddDays(d, g) : ''; };
@@ -5606,8 +5611,8 @@ const rqBuildSheet = (X, d) => {
 const rqBuildWb = (X, d) => { const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, rqBuildSheet(X, d), 'Richiesta fattura'); return wb; };
 window.rqXlsx = () => { const d = rqCheck(); if (!d) return; try { const nm = 'Richiesta fattura ' + d.cl.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() + ' ' + (d.data || fmtDateISO(new Date())) + '.xlsx'; XLSX.writeFile(rqBuildWb(XLSX, d), nm); showToast('Excel scaricato'); } catch (e) { console.error(e); showToast('Errore nel creare il file Excel', 'error'); } };
 window.rqMail = () => { const d = rqCheck(); if (!d) return; const a = document.createElement('a'); a.href = 'mailto:?subject=' + encodeURIComponent('Richiesta emissione fattura – ' + d.cl) + '&body=' + encodeURIComponent('Buongiorno,\nin allegato la richiesta di emissione fattura.\nGrazie'); document.body.appendChild(a); a.click(); a.remove(); showToast('Si apre il tuo programma di posta: allega l\'Excel'); };
-window.rqToInvoice = () => { const d = rqCheck(); if (!d) return; fatTab('form'); rqFromForm = true; rqPending = rqKeep(d); const set = (i, v) => document.getElementById(i).value = v == null ? '' : v; const pct = d.pct != null ? d.pct : (d.lines.slice().sort((a, b) => (b.t || 0) - (a.t || 0))[0] || {}).v || 0;
-    set('f-cliente', d.cl); set('f-descr', d.descr + (rqPer(d) ? ' (' + rqPer(d) + ')' : '')); set('f-imp', String(d.imp).replace('.', ',')); set('f-iva', String(pct)); if (d.piva) set('f-piva', d.piva); if (d.data) set('f-data', d.data); fatCalc(); fatDueManual = false; fatDueAuto(); if (d.gg != null && d.data) set('f-scad', d.scad); showToast(d.pct == null ? 'Più aliquote IVA: controlla il totale' : 'Dati copiati: aggiungi il numero della fattura emessa', d.pct == null ? 'error' : undefined); };
+window.rqToInvoice = () => { const d = rqCheck(); if (!d) return; fatTab('form'); rqFromForm = true; const set = (i, v) => document.getElementById(i).value = v == null ? '' : v;
+    set('f-cliente', d.cl); fvLoad(d.lines, d.pdal, d.pal, d.split); if (d.piva) set('f-piva', d.piva); if (d.data) set('f-data', d.data); fatDueManual = false; fatDueAuto(); if (d.gg != null && d.data) set('f-scad', d.scad); showToast('Dati copiati: aggiungi il numero della fattura emessa'); };
 // ---- scheda fattura (sola lettura + PDF) ----
 let fatViewId = null;
 const fvData = (f) => { const A = agFind(f.cliente) || {}, linked = dataFRich.find(r => r.fatturaId === f.id) || null;
@@ -5620,7 +5625,7 @@ const fvData = (f) => { const A = agFind(f.cliente) || {}, linked = dataFRich.fi
     const info = [['Data emissione', fatDm(f.data)], ['Periodo', periodo], ['Scadenza pagamento', fatDm(f.scadenza)], ['Split payment', src.split ? 'Sì' : ''],
         ['Pagamento', f.pagata ? 'Pagata' + (f.dataPagamento ? ' il ' + fatDm(f.dataPagamento) : '') + (f.metodo ? ' - ' + f.metodo : '') : (st === 'scaduta' ? 'Scaduta, da incassare' : 'Da incassare')],
         ['Gestionale', f.gestionale ? 'Registrata' + (f.dataGestionale ? ' il ' + fatDm(f.dataGestionale) : '') : 'Da registrare']].filter(x => x[1]);
-    return { f, cli, info, righe, split: !!src.split, tot: fatTot(f), iva: f.iva != null ? f.iva : fatTot(f) - (f.imponibile || 0) }; };
+    return { f, cli, info, righe, pdal: src.pdal || '', pal: src.pal || '', split: !!src.split, tot: fatTot(f), iva: f.iva != null ? f.iva : fatTot(f) - (f.imponibile || 0) }; };
 window.fatViewClose = () => { fatViewId = null; const m = document.getElementById('fat-view'); if (m) m.remove(); };
 window.fatView = (id) => { const f = dataFatture.find(x => x.id === id); if (!f) return fatViewClose(); const d = fvData(f); fatViewClose(); fatViewId = id;
     const kv = (L) => L.map(x => `<div class="fv-kv"><span>${x[0]}</span><b>${escNote(x[1])}</b></div>`).join('');
@@ -5665,9 +5670,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fatViewI
 
 // ---- richieste del mese ----
 window.rqRowToInvoice = (id) => { const r = dataFRich.find(x => x.id === id); if (!r) return; fatTab('form'); const set = (i, v) => document.getElementById(i).value = v == null ? '' : v; const d = rqRecToD(r);
-    const pct = d.pct != null ? d.pct : (d.lines.slice().sort((a, b) => (b.t || 0) - (a.t || 0))[0] || {}).v || 0;
-    set('f-cliente', d.cl); set('f-descr', d.descr + (rqPer(d) ? ' (' + rqPer(d) + ')' : '')); set('f-imp', String(d.imp).replace('.', ',')); set('f-iva', String(pct)); if (d.piva) set('f-piva', d.piva); if (d.data) set('f-data', d.data); fatCalc(); fatDueManual = false; fatDueAuto(); if (d.gg != null && d.data) set('f-scad', d.scad);
-    rqLink = id; rqPending = rqKeep(d); const n = document.getElementById('f-num'); if (n) n.focus(); showToast(d.pct == null ? 'Più aliquote IVA: controlla il totale e scrivi il numero' : 'Scrivi il numero della fattura emessa e salva', d.pct == null ? 'error' : undefined); };
+    set('f-cliente', d.cl); fvLoad(d.lines, d.pdal, d.pal, d.split); if (d.piva) set('f-piva', d.piva); if (d.data) set('f-data', d.data); fatDueManual = false; fatDueAuto(); if (d.gg != null && d.data) set('f-scad', d.scad);
+    rqLink = id; const n = document.getElementById('f-num'); if (n) n.focus(); showToast('Scrivi il numero della fattura emessa e salva'); };
 let editIdRq = null;
 const rqMonthLabel = (m) => { const [y, mo] = m.split('-'); return MESI_ARCH[+mo - 1] + ' ' + y; };
 const rqRecToD = (r) => { const A = agFind(r.cliente) || {}, lines = (r.lines || []).map(l => ({ d: l.d || '', q: l.q, c: l.c == null ? 1 : l.c, p: l.p, t: l.t, v: Number(l.v) || 0 })), pcts = [...new Set(lines.map(l => l.v))];
@@ -5750,16 +5754,28 @@ window.renderFatture = () => {
     const tot = L.reduce((a, f) => a + fatTot(f), 0), open = L.filter(f => !f.pagata).reduce((a, f) => a + fatTot(f), 0);
     document.getElementById('fat-foot').innerHTML = L.length ? `${L.length} ${L.length === 1 ? 'fattura' : 'fatture'} · totale ${fmtEUR(tot)} · di cui da incassare <span style="color:#ea580c">${fmtEUR(open)}</span>` : '';
 };
-window.fatCalc = () => { const i = fatNum('f-imp'), p = Number(document.getElementById('f-iva').value) || 0, e = document.getElementById('f-tot'); e.value = (i == null || isNaN(i)) ? '' : String(Math.round(i * (1 + p / 100) * 100) / 100).replace('.', ','); };
+let fvL = [{ d: '', q: '1', c: '1', p: '', v: 0 }];
+const fvBlank = (v) => ({ d: '', q: '1', c: '1', p: '', v: v || 0 });
+const fvStr = (l) => ({ d: l.d || '', q: String(l.q == null ? 1 : l.q).replace('.', ','), c: String(l.c == null ? 1 : l.c).replace('.', ','), p: String(l.p == null ? '' : l.p).replace('.', ','), v: Number(l.v) || 0 });
+window.fvTots = () => { lineCells(fvL, 'fv'); document.getElementById('fv-tots').innerHTML = totsHtml(rqSums(fvL), document.getElementById('f-split').value === '1'); };
+function fvRender() { document.getElementById('fv-lines').innerHTML = linesHtml(fvL, 'fv'); fvTots(); }
+window.fvLineSet = (i, k, v) => { fvL[i][k] = v; fvTots(); };
+window.fvAddLine = () => { fvL.push(fvBlank(fvL.length ? fvL[fvL.length - 1].v : 0)); fvRender(); };
+window.fvDelLine = (i) => { fvL.splice(i, 1); fvRender(); };
+const fvLoad = (lines, pdal, pal, split) => { fvL = lines.length ? lines.map(fvStr) : [fvBlank()]; document.getElementById('f-pdal').value = pdal || ''; document.getElementById('f-pal').value = pal || ''; document.getElementById('f-split').value = split ? '1' : '0'; fvRender(); };
+// voci di una fattura già salvata: quelle memorizzate, altrimenti una voce ricavata da descrizione e imponibile
+const fvFromInvoice = (f) => { const d = fvData(f), m = String(f.descrizione || '').match(/\s*\((\d{2})\/(\d{2})\/(\d{4}) - (\d{2})\/(\d{2})\/(\d{4})\)\s*$/);
+    const testo = m ? String(f.descrizione).slice(0, m.index) : (f.descrizione || ''), pdal = d.pdal || (m ? `${m[3]}-${m[2]}-${m[1]}` : ''), pal = d.pal || (m ? `${m[6]}-${m[5]}-${m[4]}` : '');
+    const lines = d.righe.length ? d.righe.map(l => Object.assign({}, l)) : [{ d: testo, q: 1, c: 1, p: f.imponibile, v: f.ivaPct }]; if (lines.length === 1) lines[0].d = testo;
+    return { lines, pdal, pal, split: d.split }; };
 window.fatDueAuto = () => { if (fatDueManual) return; const d = document.getElementById('f-data').value, A = agFind(document.getElementById('f-cliente').value), g = (A && A.giorniPag != null) ? Number(A.giorniPag) : 30; if (d) document.getElementById('f-scad').value = fatAddDays(d, g); };
 window.fatFormToggle = () => { const p = document.getElementById('f-pagata').checked, g = document.getElementById('f-gest').checked; document.getElementById('f-pag-sub').classList.toggle('hidden', !p); document.getElementById('f-gest-sub').classList.toggle('hidden', !g); if (p && !document.getElementById('f-datapag').value) document.getElementById('f-datapag').value = fmtDateISO(new Date()); if (g && !document.getElementById('f-datagest').value) document.getElementById('f-datagest').value = fmtDateISO(new Date()); };
 const fatNextNum = () => { const last = [...dataFatture].filter(f => f.numero).sort((a, b) => (b.data || '').localeCompare(a.data || '') || String(b.numero).localeCompare(String(a.numero), 'it', { numeric: true }))[0]; if (!last) return ''; const m = String(last.numero).match(/^(.*?)(\d+)(\D*)$/); return m ? m[1] + String(Number(m[2]) + 1).padStart(m[2].length, '0') + m[3] : ''; };
-let rqLink = null, rqFromForm = false, rqPending = null;
-const rqKeep = (d) => ({ righe: d.lines.map(l => ({ d: l.d, q: l.q == null ? 1 : l.q, c: l.c == null ? 1 : l.c, p: l.p || 0, t: l.t || 0, v: l.v })), pdal: d.pdal || '', pal: d.pal || '', split: !!d.split });
-function fatResetForm() { rqLink = null; rqFromForm = false; rqPending = null;
+let rqLink = null, rqFromForm = false;
+function fatResetForm() { rqLink = null; rqFromForm = false;
     editIdFat = null; fatDueManual = false;
-    ['f-cliente', 'f-piva', 'f-descr', 'f-imp', 'f-note', 'f-tot', 'f-datapag', 'f-datagest'].forEach(i => document.getElementById(i).value = '');
-    document.getElementById('f-num').value = fatNextNum(); document.getElementById('f-data').value = fmtDateISO(new Date()); document.getElementById('f-iva').value = '0'; document.getElementById('f-metodo').value = 'Bonifico';
+    ['f-cliente', 'f-piva', 'f-note', 'f-datapag', 'f-datagest'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('f-num').value = fatNextNum(); document.getElementById('f-data').value = fmtDateISO(new Date()); fvLoad([], '', '', false); document.getElementById('f-metodo').value = 'Bonifico';
     document.getElementById('f-pagata').checked = false; document.getElementById('f-gest').checked = false; fatFormToggle(); fatDueAuto();
     document.getElementById('title-fatture').innerText = '➕ Nuova fattura'; const b = document.getElementById('btn-save-fatture'); b.innerText = 'REGISTRA'; b.style.background = ''; document.getElementById('cancel-fatture').classList.add('hidden');
 }
@@ -5767,23 +5783,23 @@ window.fatCancelEdit = () => { fatResetForm(); fatTab(FAT.last || 'list'); };
 window.fatEdit = (id) => {
     const f = dataFatture.find(x => x.id === id); if (!f) return; FAT.tab = 'form'; editIdFat = id; fatTab('form'); editIdFat = id;
     const set = (i, v) => document.getElementById(i).value = v == null ? '' : v;
-    set('f-num', f.numero); set('f-data', f.data); set('f-cliente', f.cliente); set('f-piva', f.piva); set('f-descr', f.descrizione); set('f-imp', f.imponibile == null ? '' : String(f.imponibile).replace('.', ',')); set('f-iva', String(f.ivaPct == null ? 0 : f.ivaPct)); fatCalc();
+    set('f-num', f.numero); set('f-data', f.data); set('f-cliente', f.cliente); set('f-piva', f.piva); { const v = fvFromInvoice(f); fvLoad(v.lines, v.pdal, v.pal, v.split); }
     set('f-scad', f.scadenza); fatDueManual = true; document.getElementById('f-pagata').checked = !!f.pagata; set('f-datapag', f.dataPagamento); set('f-metodo', f.metodo || 'Bonifico'); document.getElementById('f-gest').checked = !!f.gestionale; set('f-datagest', f.dataGestionale); set('f-note', f.note); fatFormToggle();
     document.getElementById('title-fatture').innerText = '✏️ Modifica fattura ' + (f.numero || ''); const b = document.getElementById('btn-save-fatture'); b.innerText = 'AGGIORNA'; b.style.background = '#f59e0b'; document.getElementById('cancel-fatture').classList.remove('hidden');
 };
 window.fatSave = async () => {
     if (!exportAllowed) return;
-    const cl = document.getElementById('f-cliente'), imp = fatNum('f-imp'), numero = document.getElementById('f-num').value.trim(), data = document.getElementById('f-data').value;
+    const cl = document.getElementById('f-cliente'), lines = fvL.map(l => ({ d: l.d.trim(), q: rqN(l.q) == null ? 1 : rqN(l.q), c: rqN(l.c) == null ? 1 : rqN(l.c), p: rqN(l.p), t: rqLineTot(l), v: Number(l.v) || 0 })).filter(l => l.d || l.p != null), S = rqSums(fvL), imp = S.imp, numero = document.getElementById('f-num').value.trim(), data = document.getElementById('f-data').value;
     if (!cl.value.trim()) { cl.classList.add('inp-err'); cl.focus(); return showToast('Scrivi il cliente', 'error'); }
-    if (imp == null || isNaN(imp) || imp <= 0) return showToast('Inserisci un importo valido', 'error');
+    if (lines.some(l => l.t == null)) return showToast('Controlla ore, corsie e prezzo delle voci', 'error');
+    if (!(imp > 0)) return showToast('Inserisci almeno una voce con prezzo', 'error');
     if (!data) return showToast('Inserisci la data di emissione', 'error');
     if (numero && dataFatture.some(f => f.id !== editIdFat && String(f.numero).trim().toLowerCase() === numero.toLowerCase() && (f.data || '').slice(0, 4) === data.slice(0, 4)) && !confirm('Esiste già una fattura n° ' + numero + ' nello stesso anno. Salvare comunque?')) return;
     const pv = document.getElementById('f-piva').value.replace(/\s/g, ''); if (pv && !/^\d{11}$/.test(pv) && !confirm('La partita IVA "' + pv + '" non ha 11 cifre. Salvare comunque?')) return;
-    const pct = Number(document.getElementById('f-iva').value) || 0, tot = Math.round(imp * (1 + pct / 100) * 100) / 100, pag = document.getElementById('f-pagata').checked, ge = document.getElementById('f-gest').checked;
-    const rec = { numero, data, cliente: cl.value.trim(), piva: document.getElementById('f-piva').value.replace(/\s/g, ''), descrizione: document.getElementById('f-descr').value.trim(), imponibile: imp, ivaPct: pct, iva: Math.round((tot - imp) * 100) / 100, totale: tot, scadenza: document.getElementById('f-scad').value || null,
+    const pct = [...lines].sort((a, b) => b.t - a.t)[0].v, tot = S.tot, pdal = document.getElementById('f-pdal').value, pal = document.getElementById('f-pal').value, per = rqPer({ pdal, pal }), pag = document.getElementById('f-pagata').checked, ge = document.getElementById('f-gest').checked;
+    const rec = { numero, data, cliente: cl.value.trim(), piva: document.getElementById('f-piva').value.replace(/\s/g, ''), descrizione: (lines.map(l => l.d).filter(Boolean).join('; ') + (per ? ' (' + per + ')' : '')).trim(), righe: lines, pdal, pal, split: document.getElementById('f-split').value === '1', imponibile: imp, ivaPct: pct, iva: S.iva, totale: tot, scadenza: document.getElementById('f-scad').value || null,
         pagata: pag, dataPagamento: pag ? (document.getElementById('f-datapag').value || fmtDateISO(new Date())) : null, metodo: pag ? document.getElementById('f-metodo').value : null,
         gestionale: ge, dataGestionale: ge ? (document.getElementById('f-datagest').value || fmtDateISO(new Date())) : null, note: document.getElementById('f-note').value.trim(), updatedAt: Date.now() };
-    if (rqPending && Math.abs(rqPending.righe.reduce((a, l) => a + l.t, 0) - imp) < 0.01) Object.assign(rec, rqPending);
     const btn = document.getElementById('btn-save-fatture'); if (btn.disabled) return; btn.disabled = true;
     try {
         if (!agFind(rec.cliente)) { try { await addDoc(collection(db, 'fatture_clienti'), { nome: rec.cliente, piva: rec.piva || '', ivaPct: pct, giorniPag: 30, createdAt: Date.now(), updatedAt: Date.now() }); } catch (e) { console.warn('anagrafica auto', e); } }
