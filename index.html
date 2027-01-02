@@ -4016,12 +4016,12 @@ window.yoyExport = () => {
     const lab = (a, b) => [aiMonthLab(mk) + (partial ? ` (fino al ${upTo.slice(8)})` : ''), aiMonthLab(py) + (partial ? ` (fino al ${cutPy.slice(8)})` : '')];
     const [cL, pL] = lab(); const rows = [];
     const add = (sez, voce, a, b, dec) => { const r = { 'Sezione': sez, 'Voce': voce }; r[cL] = a == null ? '' : +a.toFixed(dec); r[pL] = b == null ? '' : +b.toFixed(dec); r['Differenza'] = a == null || b == null ? '' : +(a - b).toFixed(dec); r['Var. %'] = a == null || !b ? '' : +((a / b - 1) * 100).toFixed(1); rows.push(r); };
-    const iA = sum(ing, inCur), iB = sum(ing, inPy), dA = cnt(ing, inCur), dB = cnt(ing, inPy);
-    add('Nuoto Libero', 'Ingressi totali', iA, iB, 0); add('Nuoto Libero', 'Giorni con ingressi', dA, dB, 0); add('Nuoto Libero', 'Media ingressi al giorno', dA ? iA / dA : null, dB ? iB / dB : null, 1);
     const tA = sum(inc, inCur), tB = sum(inc, inPy), gA = cnt(inc, inCur), gB = cnt(inc, inPy);
     add('Incassi', 'Incasso totale (€)', tA, tB, 2); add('Incassi', 'Giorni con incasso', gA, gB, 0); add('Incassi', 'Incasso medio al giorno (€)', gA ? tA / gA : null, gB ? tB / gB : null, 2);
     ['Corsi', 'Società Sportive', 'Ingressi', 'Abbonamenti', 'Accessori', 'Fatture'].forEach(l => { const f = (o, t) => Object.keys(o).filter(t).reduce((a, d) => a + o[d][l], 0); add('Incassi', l + ' (€)', f(inc2, inCur), f(inc2, inPy), 2); });
-    try { const days = uBuildDays(); U_RES.forEach(([r, l, u]) => { const a = days.filter(d => inCur(d.date) && d[r] != null), b = days.filter(d => inPy(d.date) && d[r] != null); if (!a.length && !b.length) return; add('Utenze', l.slice(2).trim() + ' · media giornaliera (' + u + ')', a.length ? a.reduce((x, d) => x + d[r], 0) / a.length : null, b.length ? b.reduce((x, d) => x + d[r], 0) / b.length : null, 1); }); } catch (e) {}
+    const iA = sum(ing, inCur), iB = sum(ing, inPy), dA = cnt(ing, inCur), dB = cnt(ing, inPy);
+    add('Nuoto Libero', 'Ingressi totali', iA, iB, 0); add('Nuoto Libero', 'Giorni con ingressi', dA, dB, 0); add('Nuoto Libero', 'Media ingressi al giorno', dA ? iA / dA : null, dB ? iB / dB : null, 1);
+    try { const days = uBuildDays(); U_RES.forEach(([r, l, u]) => { const a = days.filter(d => inCur(d.date) && d[r] != null), b = days.filter(d => inPy(d.date) && d[r] != null); if (!a.length && !b.length) return; add('Utenze', l.slice(2).trim() + ' · totale mese (' + u + ')', a.length ? a.reduce((x, d) => x + d[r], 0) : null, b.length ? b.reduce((x, d) => x + d[r], 0) : null, 1); }); } catch (e) {}
     if (!rows.some(r => r[cL] !== '' || r[pL] !== '')) return showToast('Nessun dato per questo mese', 'error');
     const WD = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], dim = +aiMonthEnd(mk).slice(8), det = [];
     for (let g = 1; g <= dim; g++) { const dc = mk + '-' + String(g).padStart(2, '0'), dp = py + '-' + String(g).padStart(2, '0'); if (partial && dc > upTo) break;
@@ -4032,8 +4032,14 @@ window.yoyExport = () => {
     const sheets = [{ name: 'Confronto', rows }, { name: 'Giorno per giorno', rows: det }];
     if (document.getElementById('yoy-format').value === 'xlsx') {
         const wb = XLSX.utils.book_new();
-        sheets.forEach(sh => { const ws = XLSX.utils.json_to_sheet(sh.rows), hd = Object.keys(sh.rows[0]); ws['!cols'] = hd.map(h => ({ wch: Math.max(12, Math.min(34, h.length + 2)) }));
-            hd.forEach((h, ci) => { if (h === 'Var. %') for (let ri = 1; ri <= sh.rows.length; ri++) { const c = ws[XLSX.utils.encode_cell({ r: ri, c: ci })]; if (c && typeof c.v === 'number') c.z = '+0.0"%";-0.0"%";0.0"%"'; } });
+        const EUR = '#,##0.00 "€"';
+        sheets.forEach(sh => { const ws = XLSX.utils.json_to_sheet(sh.rows), hd = Object.keys(sh.rows[0]); ws['!cols'] = hd.map(h => ({ wch: Math.max(14, Math.min(34, h.length + 4)) }));
+            if (sh.name === 'Confronto') ws['!cols'][1] = { wch: 36 };
+            hd.forEach((h, ci) => { const head = ws[XLSX.utils.encode_cell({ r: 0, c: ci })]; if (head) head.s = { font: { bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'D9E2F3' } } };
+                sh.rows.forEach((row, i) => { const c = ws[XLSX.utils.encode_cell({ r: i + 1, c: ci })]; if (!c || typeof c.v !== 'number') return;
+                    if (h === 'Var. %') { c.v = c.v / 100; c.z = c.v > 0 ? '+0.0%' : '0.0%'; }
+                    else if (sh.name !== 'Confronto') { if (h.includes('incasso €')) c.z = EUR; else if (h.includes('ingressi')) c.z = '#,##0'; }
+                    else if (ci > 1) c.z = row['Voce'].includes('(€)') ? EUR : (row['Sezione'] === 'Utenze' || row['Voce'].startsWith('Media') ? '#,##0.0' : '#,##0'); }); });
             XLSX.utils.book_append_sheet(wb, ws, sh.name); });
         XLSX.writeFile(wb, base + '.xlsx');
     } else {
