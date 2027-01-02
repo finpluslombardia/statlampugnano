@@ -4040,6 +4040,7 @@ window.yoyExport = () => {
                     if (h === 'Var. %') { c.v = c.v / 100; c.z = c.v > 0 ? '+0.0%' : '0.0%'; }
                     else if (sh.name !== 'Confronto') { if (h.includes('incasso €')) c.z = EUR; else if (h.includes('ingressi')) c.z = '#,##0'; }
                     else if (ci > 1) c.z = row['Voce'].includes('(€)') ? EUR : (row['Sezione'] === 'Utenze' || row['Voce'].startsWith('Media') ? '#,##0.0' : '#,##0'); }); });
+            if (sh.name === 'Confronto') sh.rows.forEach((row, i) => { const col = { 'Incasso totale (€)': 'AABFDB', 'Ingressi totali': 'ADD4E0' }[row['Voce']]; if (!col) return; hd.forEach((h, ci) => { const a = XLSX.utils.encode_cell({ r: i + 1, c: ci }); if (!ws[a]) ws[a] = { v: '', t: 's' }; ws[a].s = { fill: { patternType: 'solid', fgColor: { rgb: col } } }; }); });
             XLSX.utils.book_append_sheet(wb, ws, sh.name); });
         XLSX.writeFile(wb, base + '.xlsx');
     } else {
