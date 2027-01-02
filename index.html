@@ -2479,12 +2479,12 @@
                 <div style="margin-bottom:16px"><h3 style="margin:0; font-size:1.1rem; font-weight:600">🧾 Nuova fattura</h3><div style="font-size:.84rem; color:#64748b; margin-top:4px">Prepara la richiesta per la commercialista e aggiungila al mese. Per una fattura già emessa (anche vecchia, con data passata) usa «Registra la fattura emessa».</div></div>
                 <div class="fat-grid">
                     <div class="inp-field fat-w2"><label>Società</label><input type="text" id="rq-cliente" list="f-clienti" autocomplete="off" placeholder="Scegli dall'anagrafica o scrivi il nome" oninput="this.classList.remove('inp-err'); rqGen()" onchange="rqPick()"></div>
-                    <div class="inp-field"><label>CIG</label><input type="text" id="rq-cig" maxlength="12" autocomplete="off" placeholder="Se richiesto" style="text-transform:uppercase"></div>
                     <div class="inp-field"><label>Periodo dal</label><input type="date" id="rq-pdal" onchange="rqGen()"></div>
                     <div class="inp-field"><label>Periodo al</label><input type="date" id="rq-pal" onchange="rqGen()"></div>
                     <div class="inp-field"><label>Data</label><input type="date" id="rq-data" onchange="rqDataCh()"></div>
                     <div class="inp-field"><label>Scadenza pagamento</label><input type="date" id="rq-scad" onchange="rqScadSet()"><input type="hidden" id="rq-gg" value="30"></div>
                     <div class="inp-field"><label>Split payment</label><select id="rq-split" onchange="rqGen()"><option value="0" selected>No</option><option value="1">Sì</option></select></div>
+                    <div class="inp-field"><label>CIG</label><input type="text" id="rq-cig" maxlength="12" autocomplete="off" placeholder="Se richiesto"></div>
                 </div>
                 <div style="margin-top:16px; font-weight:700; font-size:.9rem; color:#334155">Voci della fattura</div>
                 <div id="rq-sugg" class="sugg-box"></div>
@@ -2514,11 +2514,10 @@
                     <div class="inp-field"><label>Data emissione</label><input type="date" id="f-data" onchange="fatDueAuto()"></div>
                     <div class="inp-field"><label>Cliente</label><input type="text" id="f-cliente" list="f-clienti" placeholder="Nome / ragione sociale" autocomplete="off" oninput="this.classList.remove('inp-err')" onchange="fatPickCli()"><datalist id="f-clienti"></datalist></div>
                     <div class="inp-field"><label>Partita IVA</label><input type="text" id="f-piva" inputmode="numeric" maxlength="16" placeholder="11 cifre"></div>
-                    <div class="inp-field"><label>CIG</label><input type="text" id="f-cig" maxlength="12" autocomplete="off" placeholder="Se richiesto" style="text-transform:uppercase"></div>
                     <div class="inp-field"><label>Periodo dal</label><input type="date" id="f-pdal"></div>
                     <div class="inp-field"><label>Periodo al</label><input type="date" id="f-pal"></div>
                     <div class="inp-field"><label>Scadenza pagamento</label><input type="date" id="f-scad" oninput="fatDueManual=true"></div>
-                    <div class="inp-field"><label>Split payment</label><select id="f-split" onchange="fvTots()"><option value="0" selected>No</option><option value="1">Sì</option></select></div>
+                    <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:10px; min-width:0"><div class="inp-field"><label>Split payment</label><select id="f-split" onchange="fvTots()"><option value="0" selected>No</option><option value="1">Sì</option></select></div><div class="inp-field"><label>CIG</label><input type="text" id="f-cig" maxlength="12" autocomplete="off" placeholder="Se richiesto"></div></div>
                 </div>
                 <div style="margin-top:14px; font-weight:600">Voci della fattura</div>
                 <div id="fv-sugg" class="sugg-box"></div>
